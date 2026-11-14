@@ -87,7 +87,13 @@ class Handler(SimpleHTTPRequestHandler):
 
             RAW_DIR.mkdir(parents=True, exist_ok=True)
             uploaded = []
-            for part in message.iter_attachments():
+            # Multipart form fields use Content-Disposition: form-data, which
+            # is not always returned by email.message.iter_attachments().
+            # Walk leaf parts instead so browser-uploaded files are detected
+            # consistently across browsers and clients.
+            for part in message.walk():
+                if part.is_multipart():
+                    continue
                 filename = part.get_filename()
                 if not filename:
                     continue

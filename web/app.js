@@ -120,7 +120,9 @@ function renderEvaluation(data) {
   document.querySelector('#evaluation-summary').textContent = `${data.passed}/${data.total} evidence checks passed`;
   document.querySelector('#evaluation-metrics').innerHTML =
     `<div class="metric"><strong>${data.passed}/${data.total}</strong><span>Evidence checks passed</span></div>` +
-    `<div class="metric"><strong>${data.needs_review}</strong><span>Needs review</span></div>`;
+    `<div class="metric"><strong>${data.needs_review}</strong><span>Needs review</span></div>` +
+    `<div class="metric"><strong>${formatPercentage(data.precision_percentage)}</strong><span>Precision @${data.k}</span></div>` +
+    `<div class="metric"><strong>${formatPercentage(data.recall_percentage)}</strong><span>Recall @${data.k}</span></div>`;
   document.querySelector('#evaluation-results').innerHTML = data.results.map(item => evaluationRow(item)).join('');
   addReviewHandlers();
 }
@@ -141,7 +143,14 @@ function evaluationRow(item) {
   const key = encodeURIComponent(item.question);
   const saved = localStorage.getItem(`rag-review-${key}`);
   const details = item.missing_terms.length ? item.missing_terms : item.found_terms;
-  return `<details class="evaluation-row"><summary><span>${escapeHtml(item.question)}</span><span class="${item.passed ? 'pass' : 'fail'}">${item.passed ? 'CORRECT' : 'CHECK'}</span></summary><div class="meta"><strong>Expected answer:</strong> ${escapeHtml(item.expected_answer)}</div><div class="meta"><strong>Retrieved:</strong> ${escapeHtml(item.top_source || 'none')} - chunk ${item.top_chunk ?? '-'}</div><div class="evaluation-evidence">${escapeHtml(item.retrieved_text || 'No chunk was retrieved.')}</div><div class="meta ${item.missing_terms.length ? 'fail' : 'pass'}"><strong>${item.missing_terms.length ? 'Missing:' : 'Found:'}</strong> ${escapeHtml(details.join(', ') || 'none')}</div><div class="review-actions"><span>Manual review:</span><button data-review="correct" data-question="${key}" class="review-button ${saved === 'correct' ? 'selected' : ''}">Correct</button><button data-review="needs-review" data-question="${key}" class="review-button ${saved === 'needs-review' ? 'selected' : ''}">Needs review</button></div></details>`;
+  const metrics = item.precision_percentage == null
+    ? 'Not applicable for this question'
+    : `Precision ${formatPercentage(item.precision_percentage)} · Recall ${formatPercentage(item.recall_percentage)}`;
+  return `<details class="evaluation-row"><summary><span>${escapeHtml(item.question)}</span><span class="${item.passed ? 'pass' : 'fail'}">${item.passed ? 'CORRECT' : 'CHECK'}</span></summary><div class="meta"><strong>Expected answer:</strong> ${escapeHtml(item.expected_answer)}</div><div class="meta"><strong>Retrieved:</strong> ${escapeHtml(item.top_source || 'none')} - chunk ${item.top_chunk ?? '-'}</div><div class="meta"><strong>Retrieval metrics:</strong> ${metrics}</div><div class="evaluation-evidence">${escapeHtml(item.retrieved_text || 'No chunk was retrieved.')}</div><div class="meta ${item.missing_terms.length ? 'fail' : 'pass'}"><strong>${item.missing_terms.length ? 'Missing:' : 'Found:'}</strong> ${escapeHtml(details.join(', ') || 'none')}</div><div class="review-actions"><span>Manual review:</span><button data-review="correct" data-question="${key}" class="review-button ${saved === 'correct' ? 'selected' : ''}">Correct</button><button data-review="needs-review" data-question="${key}" class="review-button ${saved === 'needs-review' ? 'selected' : ''}">Needs review</button></div></details>`;
+}
+
+function formatPercentage(value) {
+  return value == null ? '—' : `${Number(value).toFixed(1)}%`;
 }
 
 function addReviewHandlers() {

@@ -123,6 +123,35 @@ def reciprocal_rank(ranked_ids, relevant_ids):
     return 0
 
 
+def _source_matches(chunk, expected_source):
+    return bool(
+        expected_source
+        and chunk.get("source", "").replace("\\", "/").endswith(expected_source)
+    )
+
+
+def _relevant_chunk_ids(chunks, case):
+    """Build relevance labels from the expected source and answer terms."""
+    expected_source = case.get("source")
+    all_terms = [term.lower() for term in case.get("terms", [])]
+    # Standalone numbers are too broad to label a chunk as relevant (for
+    # example, many course chunks may contain the number "3").
+    expected_terms = [term for term in all_terms if not term.strip().isdigit()] or all_terms
+    if not expected_source or not expected_terms:
+        return []
+
+    return [
+        chunk["id"]
+        for chunk in chunks
+        if _source_matches(chunk, expected_source)
+        and any(term in chunk.get("text", "").lower() for term in expected_terms)
+    ]
+
+
+def _percentage(value):
+    return round(value * 100, 2) if value is not None else None
+
+
 def run_evaluation(retrieve_fn, k=5):
     """Check whether the top evidence chunks contain the expected answer."""
     results = []
@@ -132,11 +161,18 @@ def run_evaluation(retrieve_fn, k=5):
         expected_source = case["source"]
         expected_terms = case["terms"]
         should_answer = case.get("should_answer", True)
-        chunks = retrieve_fn(question, k=k)
+        # Retrieve the full ranked set once so recall has a corpus-wide
+        # denominator while the displayed evidence still uses top-k results.
+        ranked_chunks = retrieve_fn(question, k=max(k, 1000))
+        chunks = ranked_chunks[:k]
+        relevant_ids = _relevant_chunk_ids(ranked_chunks, case)
+        ranked_ids = [chunk["id"] for chunk in ranked_chunks]
+        precision = precision_at_k(ranked_ids, relevant_ids, k) if relevant_ids else None
+        recall = recall_at_k(ranked_ids, relevant_ids, k) if relevant_ids else None
         top_chunk = chunks[0] if chunks else {}
         relevant_chunks = [
             chunk for chunk in chunks
-            if expected_source and chunk.get("source", "").replace("\\", "/").endswith(expected_source)
+            if _source_matches(chunk, expected_source)
         ]
         evidence_text = "\n".join(chunk.get("text", "") for chunk in relevant_chunks).lower()
         found_terms = [term for term in expected_terms if term.lower() in evidence_text]
@@ -154,15 +190,43 @@ def run_evaluation(retrieve_fn, k=5):
             "top_source": top_chunk.get("source"),
             "top_chunk": top_chunk.get("chunk_index"),
             "retrieved_text": "\n".join(chunk.get("text", "") for chunk in relevant_chunks) or top_chunk.get("text", ""),
+            "relevant_chunks": len(relevant_ids),
+            "precision_at_k": round(precision, 4) if precision is not None else None,
+            "recall_at_k": round(recall, 4) if recall is not None else None,
+            "precision_percentage": _percentage(precision),
+            "recall_percentage": _percentage(recall),
         })
 
     passed = sum(result["passed"] for result in results)
+    precision_values = [
+        result["precision_at_k"]
+        for result in results
+        if result["precision_at_k"] is not None
+    ]
+    recall_values = [
+        result["recall_at_k"]
+        for result in results
+        if result["recall_at_k"] is not None
+    ]
+    average_precision = (
+        sum(precision_values) / len(precision_values)
+        if precision_values else None
+    )
+    average_recall = (
+        sum(recall_values) / len(recall_values)
+        if recall_values else None
+    )
 
     return {
         "total": len(results),
         "passed": passed,
         "needs_review": len(results) - passed,
         "k": k,
+        "precision_at_k": round(average_precision, 4) if average_precision is not None else None,
+        "recall_at_k": round(average_recall, 4) if average_recall is not None else None,
+        "precision_percentage": _percentage(average_precision),
+        "recall_percentage": _percentage(average_recall),
+        "metric_cases": len(precision_values),
         "results": results,
     }
 
@@ -217,6 +281,8 @@ if __name__ == "__main__":
     report = run_evaluation(retrieve)
     print(f"Evidence checks passed: {report['passed']}/{report['total']}")
     print(f"Needs review: {report['needs_review']}")
+    print(f"Precision@{report['k']}: {report['precision_percentage']}%")
+    print(f"Recall@{report['k']}: {report['recall_percentage']}%")
     for result in report["results"]:
         status = "CORRECT" if result["passed"] else "CHECK"
         print(f"{status}: {result['question']}")

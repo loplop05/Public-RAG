@@ -32,7 +32,13 @@ def load_documents(paths: str | Path | Iterable[str | Path]) -> list[Document]:
     for raw_path in paths:
         path = Path(raw_path)
         if path.is_dir():
-            files.extend(sorted(p for p in path.rglob("*") if p.is_file()))
+            files.extend(
+                sorted(
+                    p
+                    for p in path.rglob("*")
+                    if p.is_file() and p.suffix.lower() in SUPPORTED_SUFFIXES
+                )
+            )
         else:
             files.append(path)
 
@@ -66,7 +72,23 @@ def load_documents(paths: str | Path | Iterable[str | Path]) -> list[Document]:
     
 
 def _read_text(path: Path) -> str:
-    return path.read_text(encoding="utf-8")
+    data = path.read_bytes()
+
+    # Uploaded text files commonly come from Windows editors and may be
+    # UTF-8, UTF-8 with BOM, UTF-16, or Windows-1252. Try strict decoding in
+    # that order so valid text is preserved without silently dropping bytes.
+    encodings = ("utf-8-sig", "utf-16", "utf-16-le", "utf-16-be", "cp1252")
+    for encoding in encodings:
+        try:
+            return data.decode(encoding)
+        except UnicodeDecodeError:
+            continue
+
+    # cp1252 can decode every byte, so this is defensive for unusual Python
+    # codec failures and keeps the error tied to the document path.
+    raise UnicodeDecodeError(
+        "text", data, 0, len(data), f"Unable to decode text file: {path}"
+    )
 
 
 def _read_pdf(path: Path) -> str:
