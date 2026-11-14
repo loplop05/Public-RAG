@@ -11,7 +11,7 @@ while True:
         break
 
     # STEP 1: Retrieve relevant chunks
-    chunks = retrieve(question, k=3)
+    chunks = retrieve(question, k=5)
 
     if not chunks:
         print("I couldn't find relevant information.")

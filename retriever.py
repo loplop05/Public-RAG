@@ -84,4 +84,5 @@ def retrieve(question: str, k: int = 3, source: str | None = None):
         chunk["score"] = keyword_score * 0.7 + semantic_score * 0.3
 
     chunks.sort(key=lambda chunk: chunk["score"], reverse=True)
-    return chunks[:k]
+    min_score = float(os.getenv("RAG_MIN_SCORE", "0.3"))
+    return [chunk for chunk in chunks[:k] if chunk["score"] >= min_score]

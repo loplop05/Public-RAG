@@ -6,7 +6,7 @@ from urllib.parse import urlparse
 from prompt_builder import build_context
 from retriever import retrieve
 from generator import generate_answer
-from evaluation import run_evaluation
+from evaluation import run_answer_evaluation, run_evaluation
 
 ROOT = Path(__file__).parent
 WEB_DIR = ROOT / "web"
@@ -17,7 +17,17 @@ class Handler(SimpleHTTPRequestHandler):
         super().__init__(*args, directory=str(WEB_DIR), **kwargs)
 
     def do_POST(self):
-        if urlparse(self.path).path != "/api/ask":
+        path = urlparse(self.path).path
+        if path == "/api/evaluate/full":
+            try:
+                report = run_answer_evaluation(
+                    retrieve, build_context, generate_answer
+                )
+                self._json(report)
+            except Exception as error:
+                self._json({"error": str(error)}, status=500)
+            return
+        if path != "/api/ask":
             self.send_error(404)
             return
         try:
@@ -26,7 +36,7 @@ class Handler(SimpleHTTPRequestHandler):
             question = str(payload.get("question", "")).strip()
             if not question:
                 raise ValueError("Question cannot be empty")
-            chunks = retrieve(question, k=3)
+            chunks = retrieve(question, k=5)
             if not chunks:
                 answer = "I don't have enough information to answer this question."
                 sources = []

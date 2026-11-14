@@ -1,38 +1,87 @@
+import re
+
+
 EVAL_CASES = [
     {
         "question": "What are the prerequisites for AI-101?",
         "source": "course.txt",
         "terms": ["prerequisites for ai-101", "basic python", "introductory statistics"],
+        "answer": "Basic Python programming and introductory statistics.",
     },
     {
         "question": "What is the late submission penalty?",
         "source": "university_policy.txt",
         "terms": ["late submission rule", "10 percent", "calendar day"],
+        "answer": "10 percent of the mark per calendar day, with a maximum of 3 calendar days. An approved extension removes the penalty.",
     },
     {
         "question": "How many credit hours is AI-101?",
         "source": "course.txt",
         "terms": ["credit hours", "3"],
+        "answer": "3 credit hours.",
     },
     {
         "question": "What software is required?",
         "source": "course.txt",
         "terms": ["required software", "python 3.11", "chromadb", "sentence transformers"],
+        "answer": "Python 3.11 or later, ChromaDB, and Sentence Transformers.",
     },
     {
         "question": "Can students use AI tools for assignments?",
         "source": "university_policy.txt",
         "terms": ["artificial intelligence rule", "ai tools", "instructor", "assignment"],
+        "answer": "AI tools may be used only when the instructor or assignment allows them.",
     },
     {
         "question": "How long do students have to request a grade review?",
         "source": "university_policy.txt",
         "terms": ["grade review rule", "7 calendar days"],
+        "answer": "Within 7 calendar days of receiving the grade.",
     },
     {
         "question": "What are the final project requirements?",
         "source": "course.txt",
         "terms": ["final project requirement", "two source documents", "ten questions"],
+        "answer": "Use at least two source documents, searchable chunks with metadata, a vector database, at least ten test questions, and a report of results and limitations.",
+    },
+    {
+        "question": "What background knowledge is needed before AI-101?",
+        "source": "course.txt",
+        "terms": ["prerequisites for ai-101", "basic python", "introductory statistics"],
+        "answer": "Basic Python programming and introductory statistics.",
+    },
+    {
+        "question": "How are late assignments handled, including extensions?",
+        "source": "university_policy.txt",
+        "terms": ["late submission rule", "10 percent", "approved extension"],
+        "answer": "Late work loses 10 percent per calendar day; an approved extension removes the penalty.",
+    },
+    {
+        "question": "How are the course assessment percentages divided?",
+        "source": "course.txt",
+        "terms": ["assessment weight", "25 percent", "20 percent", "100 percent"],
+        "answer": "Programming assignments are 25%, laboratories 20%, the midterm 20%, the final project 25%, and participation 10%; the total is 100%.",
+    },
+    {
+        "question": "What is the capital of France?",
+        "source": None,
+        "terms": [],
+        "answer": "I don't have enough information to answer this question.",
+        "should_answer": False,
+    },
+    {
+        "question": "What is the tuition fee?",
+        "source": None,
+        "terms": [],
+        "answer": "I don't have enough information to answer this question.",
+        "should_answer": False,
+    },
+    {
+        "question": "Explain quantum entanglement.",
+        "source": None,
+        "terms": [],
+        "answer": "I don't have enough information to answer this question.",
+        "should_answer": False,
     },
 ]
 
@@ -74,85 +123,90 @@ def reciprocal_rank(ranked_ids, relevant_ids):
     return 0
 
 
-def run_evaluation(retrieve_fn, k=3):
-    """Measure whether retrieval returns the expected evidence and source."""
+def run_evaluation(retrieve_fn, k=5):
+    """Check whether the top evidence chunks contain the expected answer."""
     results = []
 
     for case in EVAL_CASES:
         question = case["question"]
         expected_source = case["source"]
         expected_terms = case["terms"]
+        should_answer = case.get("should_answer", True)
         chunks = retrieve_fn(question, k=k)
+        top_chunk = chunks[0] if chunks else {}
         relevant_chunks = [
             chunk for chunk in chunks
-            if chunk.get("source", "").replace("\\", "/").endswith(expected_source)
-            and any(
-                term.lower() in chunk.get("text", "").lower()
-                for term in expected_terms
-            )
+            if expected_source and chunk.get("source", "").replace("\\", "/").endswith(expected_source)
         ]
-        combined_text = "\n".join(chunk.get("text", "").lower() for chunk in relevant_chunks)
-        found_terms = [term for term in expected_terms if term.lower() in combined_text]
-        missing_terms = [term for term in expected_terms if term.lower() not in combined_text]
-        match_rank = next(
-            (
-                rank for rank, chunk in enumerate(chunks, start=1)
-                if chunk in relevant_chunks and all(
-                    term.lower() in chunk.get("text", "").lower()
-                    for term in expected_terms
-                )
-            ),
-            None,
-        )
-        first_relevant_rank = next(
-            (rank for rank, chunk in enumerate(chunks, start=1) if chunk in relevant_chunks),
-            None,
-        )
-        coverage = len(found_terms) / len(expected_terms)
-        precision = len(relevant_chunks) / len(chunks) if chunks else 0
+        evidence_text = "\n".join(chunk.get("text", "") for chunk in relevant_chunks).lower()
+        found_terms = [term for term in expected_terms if term.lower() in evidence_text]
+        missing_terms = [term for term in expected_terms if term.lower() not in evidence_text]
+        correct = (not chunks) if not should_answer else bool(relevant_chunks) and not missing_terms
         results.append({
             "question": question,
             "expected_source": expected_source,
+            "expected_answer": case["answer"],
+            "should_answer": should_answer,
             "expected_terms": expected_terms,
             "found_terms": found_terms,
             "missing_terms": missing_terms,
-            "coverage": coverage,
-            "precision": precision,
-            "passed": coverage == 1 and first_relevant_rank is not None,
-            "rank": match_rank or first_relevant_rank,
-            "top_source": chunks[0].get("source") if chunks else None,
-            "top_chunk": chunks[0].get("chunk_index") if chunks else None,
-            "retrieved": [
-                {
-                    "source": chunk.get("source"),
-                    "chunk": chunk.get("chunk_index"),
-                    "text": chunk.get("text", "")[:240],
-                }
-                for chunk in chunks
-            ],
+            "passed": correct,
+            "top_source": top_chunk.get("source"),
+            "top_chunk": top_chunk.get("chunk_index"),
+            "retrieved_text": "\n".join(chunk.get("text", "") for chunk in relevant_chunks) or top_chunk.get("text", ""),
         })
 
     passed = sum(result["passed"] for result in results)
-    reciprocal_scores = [
-        1 / result["rank"] for result in results if result["rank"] is not None
-    ]
 
     return {
         "total": len(results),
         "passed": passed,
-        "hit_rate": passed / len(results) if results else 0,
-        "mean_reciprocal_rank": (
-            sum(reciprocal_scores) / len(results) if results else 0
-        ),
-        "evidence_coverage": (
-            sum(result["coverage"] for result in results) / len(results)
-            if results else 0
-        ),
-        "precision_at_k": (
-            sum(result["precision"] for result in results) / len(results)
-            if results else 0
-        ),
+        "needs_review": len(results) - passed,
         "k": k,
+        "results": results,
+    }
+
+
+def run_answer_evaluation(retrieve_fn, build_context_fn, generate_fn, k=5):
+    """Run the slower end-to-end check, including citations in generated answers."""
+    results = []
+    for case in EVAL_CASES:
+        question = case["question"]
+        chunks = retrieve_fn(question, k=k)
+        expected_terms = case["terms"]
+        should_answer = case.get("should_answer", True)
+        if not chunks:
+            answer = "I don't have enough information to answer this question."
+        else:
+            context, _ = build_context_fn(chunks)
+            answer = generate_fn(question, context)
+
+        citations = re.findall(r"\[S(\d+)\]", answer)
+        valid_citations = bool(citations) and all(
+            1 <= int(citation) <= len(chunks) for citation in citations
+        )
+        answer_terms_found = [
+            term for term in expected_terms if term.lower() in answer.lower()
+        ]
+        if should_answer:
+            passed = bool(chunks) and len(answer_terms_found) == len(expected_terms) and valid_citations
+        else:
+            passed = not chunks and "don't have enough information" in answer.lower()
+        results.append({
+            "question": question,
+            "expected_answer": case["answer"],
+            "answer": answer,
+            "passed": passed,
+            "citations": [f"S{citation}" for citation in citations],
+            "valid_citations": valid_citations,
+            "answer_terms_found": answer_terms_found,
+        })
+
+    passed = sum(result["passed"] for result in results)
+    return {
+        "total": len(results),
+        "passed": passed,
+        "needs_review": len(results) - passed,
         "results": results,
     }
 
@@ -161,14 +215,8 @@ if __name__ == "__main__":
     from retriever import retrieve
 
     report = run_evaluation(retrieve)
-    print(f"Retrieval evaluation: {report['passed']}/{report['total']} passed")
-    print(f"Hit rate@{report['k']}: {report['hit_rate']:.1%}")
-    print(f"Precision@{report['k']}: {report['precision_at_k']:.1%}")
-    print(f"Evidence coverage: {report['evidence_coverage']:.1%}")
-    print(f"MRR: {report['mean_reciprocal_rank']:.3f}")
+    print(f"Evidence checks passed: {report['passed']}/{report['total']}")
+    print(f"Needs review: {report['needs_review']}")
     for result in report["results"]:
-        status = "PASS" if result["passed"] else "FAIL"
-        print(
-            f"{status}: {result['question']} "
-            f"(rank {result['rank'] or '-'}, coverage {result['coverage']:.0%})"
-        )
+        status = "CORRECT" if result["passed"] else "CHECK"
+        print(f"{status}: {result['question']}")

@@ -23,11 +23,14 @@
           <button id="ask-button" type="submit">Ask documents <span>→</span></button>
         </div>
       </form>
-      <button id="evaluate-button" class="secondary-button" type="button">Run retrieval evaluation</button>
+      <div class="evaluation-actions">
+        <button id="evaluate-button" class="secondary-button" type="button">Fast retrieval check</button>
+        <button id="full-evaluate-button" class="secondary-button" type="button">Full answer check</button>
+      </div>
     </section>
 
     <section id="evaluation-card" class="card hidden">
-      <div class="section-heading"><h2>Retrieval evaluation</h2><span id="evaluation-summary"></span></div>
+      <div class="section-heading"><h2 id="evaluation-title">Retrieval evaluation</h2><span id="evaluation-summary"></span></div>
       <div id="evaluation-metrics" class="metrics"></div>
       <div id="evaluation-results" class="evaluation-results"></div>
     </section>
