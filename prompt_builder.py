@@ -13,6 +13,7 @@ def build_context(chunks):
             f"""
                 [{source_id}]
                 Source: {source}
+                Chunk: {chunk.get('chunk_index', 'unknown')}
                 Content:
                 {text}
 """
@@ -20,7 +21,8 @@ def build_context(chunks):
 
         sources.append({
             "id": source_id,
-            "source": source
+            "source": source,
+            "chunk_index": chunk.get("chunk_index", "unknown")
         })
 
     context = "\n".join(context_parts)

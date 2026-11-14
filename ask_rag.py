@@ -31,4 +31,7 @@ while True:
     print("\nAVAILABLE SOURCES:")
 
     for source in sources:
-        print(f"[{source['id']}] {source['source']}")
+        print(
+            f"[{source['id']}] {source['source']} "
+            f"(chunk {source['chunk_index']})"
+        )

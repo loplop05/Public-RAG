@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Document RAG Tester</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <p class="eyebrow">RAG WORKBENCH</p>
+      <h1>Ask your documents</h1>
+      <p class="subtitle">Test retrieval quality and inspect the evidence used for every answer.</p>
+    </header>
+
+    <section class="card question-card">
+      <form id="ask-form">
+        <label for="question">Question</label>
+        <textarea id="question" rows="4" placeholder="Ask something about the indexed documents..." required></textarea>
+        <div class="form-row">
+          <span id="status" class="status">Ready</span>
+          <button id="ask-button" type="submit">Ask documents <span>→</span></button>
+        </div>
+      </form>
+      <button id="evaluate-button" class="secondary-button" type="button">Run retrieval evaluation</button>
+    </section>
+
+    <section id="evaluation-card" class="card hidden">
+      <div class="section-heading"><h2>Retrieval evaluation</h2><span id="evaluation-summary"></span></div>
+      <div id="evaluation-metrics" class="metrics"></div>
+      <div id="evaluation-results" class="evaluation-results"></div>
+    </section>
+
+    <section id="result" class="card result-card hidden">
+      <div class="section-heading"><h2>Answer</h2><span id="answer-time"></span></div>
+      <div id="answer" class="answer"></div>
+      <h3>References</h3>
+      <div id="references" class="references"></div>
+    </section>
+
+    <section id="evidence-card" class="card hidden">
+      <div class="section-heading"><h2>Retrieved evidence</h2><span id="evidence-count"></span></div>
+      <div id="evidence" class="evidence-list"></div>
+    </section>
+
+    <p class="hint">Run <code>python web_server.py</code>, then open <code>http://localhost:8000</code>.</p>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

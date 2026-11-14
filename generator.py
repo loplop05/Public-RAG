@@ -10,7 +10,7 @@ MODEL = os.getenv("OPENAI_MODEL")
 if not MODEL:
     raise RuntimeError("Set OPENAI_MODEL in your .env file")
 
-client = OpenAI()
+client = None
 
 
 INSTRUCTIONS = """
@@ -37,6 +37,9 @@ Rules:
 
 
 def generate_answer(question, context):
+    global client
+    if client is None:
+        client = OpenAI()
     response = client.responses.create(
         model=MODEL,
         instructions=INSTRUCTIONS,
@@ -51,6 +54,7 @@ User question:
 {question}
 
 Write an answer based on the reference material.
+Write a direct answer based on the reference material.
 """
     )
 

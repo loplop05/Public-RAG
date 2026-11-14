@@ -1,6 +1,7 @@
 
 import chromadb
 import os
+import re
 from dotenv import load_dotenv
 from sentence_transformers import SentenceTransformer  # type: ignore[import-not-found]
 
@@ -15,6 +16,19 @@ COLLECTION_NAME = os.getenv("RAG_COLLECTION", "rag_documents_v1")
 model = SentenceTransformer(MODEL_NAME)
 client = chromadb.PersistentClient(path=DB_PATH)
 collection = client.get_collection(name=COLLECTION_NAME)
+
+STOP_WORDS = {
+    "what", "when", "where", "which", "who", "how", "does", "do",
+    "is", "are", "the", "a", "an", "of", "for", "to", "in", "on",
+    "and", "or", "can", "i", "my", "with", "about"
+}
+
+
+def _terms(value: str) -> set[str]:
+    return {
+        term for term in re.findall(r"[a-z0-9]+", value.lower())
+        if term not in STOP_WORDS and len(term) > 1
+    }
 
 
 def retrieve(question: str, k: int = 3, source: str | None = None):
@@ -33,10 +47,11 @@ def retrieve(question: str, k: int = 3, source: str | None = None):
         normalize_embeddings=True
     ).tolist()
 
-    # 2. Prepare our search
+    # Retrieve every small document chunk so exact words can beat a merely
+    # related semantic match. This is simple and works well for local indexes.
     options = {
         "query_embeddings": [question_vector],
-        "n_results": min(k, collection.count()),
+        "n_results": collection.count(),
         "include": ["documents", "metadatas", "distances"]
     }
 
@@ -49,6 +64,7 @@ def retrieve(question: str, k: int = 3, source: str | None = None):
 
     # 4. Convert database output into useful records
     chunks = []
+    question_terms = _terms(question)
 
     for i, chunk_id in enumerate(results["ids"][0]):
         metadata = results["metadatas"][0][i] or {}
@@ -57,7 +73,15 @@ def retrieve(question: str, k: int = 3, source: str | None = None):
             "id": chunk_id,
             "text": results["documents"][0][i],
             "source": metadata.get("source", "unknown"),
-            "distance": results["distances"][0][i]
+            "distance": results["distances"][0][i],
+            "chunk_index": metadata.get("chunk_index", i),
         })
 
-    return chunks
+    for chunk in chunks:
+        matching_terms = question_terms & _terms(chunk["text"])
+        keyword_score = len(matching_terms) / max(len(question_terms), 1)
+        semantic_score = max(0.0, 1.0 - chunk["distance"] / 2.0)
+        chunk["score"] = keyword_score * 0.7 + semantic_score * 0.3
+
+    chunks.sort(key=lambda chunk: chunk["score"], reverse=True)
+    return chunks[:k]
