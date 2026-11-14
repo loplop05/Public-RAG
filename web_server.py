@@ -48,10 +48,10 @@ class Handler(SimpleHTTPRequestHandler):
             question = str(payload.get("question", "")).strip()
             if not question:
                 raise ValueError("Question cannot be empty")
-            search_mode = payload.get("search_mode", payload.get("mode"))
-            if search_mode is not None:
-                search_mode = str(search_mode).strip()
-            chunks = retrieve(question, k=5, method=search_mode or None)
+            # The application chooses the best retrieval strategy internally.
+            # Hybrid search combines semantic similarity and BM25 without
+            # asking users to understand or select a retrieval mode.
+            chunks = retrieve(question, k=5, method="hybrid")
             if not chunks:
                 answer = "I don't have enough information to answer this question."
                 sources = []
@@ -62,7 +62,7 @@ class Handler(SimpleHTTPRequestHandler):
                 "answer": answer,
                 "sources": sources,
                 "evidence": chunks,
-                "search_mode": chunks[0].get("search_mode") if chunks else search_mode or "hybrid",
+                "search_mode": "hybrid",
             })
         except Exception as error:
             self._json({"error": str(error)}, status=500)
