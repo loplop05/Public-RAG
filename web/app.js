@@ -4,6 +4,7 @@ const button = document.querySelector('#ask-button');
 const status = document.querySelector('#status');
 const result = document.querySelector('#result');
 const evidenceCard = document.querySelector('#evidence-card');
+const searchMode = document.querySelector('#search-mode');
 const evaluateButton = document.querySelector('#evaluate-button');
 const fullEvaluateButton = document.querySelector('#full-evaluate-button');
 const uploadForm = document.querySelector('#upload-form');
@@ -77,7 +78,7 @@ form.addEventListener('submit', async (event) => {
     const response = await fetch('/api/ask', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({question: value})
+      body: JSON.stringify({question: value, search_mode: searchMode.value})
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'Request failed');
@@ -95,14 +96,31 @@ function render(data) {
   result.classList.remove('hidden');
   evidenceCard.classList.remove('hidden');
   document.querySelector('#answer').textContent = data.answer;
-  document.querySelector('#answer-time').textContent = `${data.evidence.length} chunks used`;
+  document.querySelector('#answer-time').textContent = `${data.evidence.length} chunks · ${formatSearchMode(data.search_mode)}`;
   document.querySelector('#evidence-count').textContent = 'Inspect the retrieved context';
   document.querySelector('#references').innerHTML = data.sources.map(source =>
     `<div class="reference"><strong>[${source.id}]</strong> ${escapeHtml(source.source)} - chunk ${source.chunk_index}</div>`
   ).join('');
   document.querySelector('#evidence').innerHTML = data.evidence.map((item, i) =>
-    `<details class="evidence" ${i === 0 ? 'open' : ''}><summary>[${item.id}] ${escapeHtml(item.source)}</summary><div class="meta">Distance: ${item.distance.toFixed(4)} - Chunk: ${item.chunk_index}</div><p>${escapeHtml(item.text)}</p></details>`
+    `<details class="evidence" ${i === 0 ? 'open' : ''}><summary>[${item.id}] ${escapeHtml(item.source)}</summary><div class="meta">${scoreSummary(item)} · Chunk: ${item.chunk_index}</div><p>${escapeHtml(item.text)}</p></details>`
   ).join('');
+}
+
+function scoreSummary(item) {
+  const distance = item.distance == null ? '' : ` · Distance: ${Number(item.distance).toFixed(4)}`;
+  return `Final: ${formatScore(item.score)} · Semantic: ${formatScore(item.semantic_score)} · BM25: ${formatScore(item.keyword_score)}${distance}`;
+}
+
+function formatScore(value) {
+  return Number(value || 0).toFixed(3);
+}
+
+function formatSearchMode(value) {
+  return ({
+    semantic: 'semantic',
+    keyword: 'BM25',
+    hybrid: 'hybrid'
+  }[value] || value || 'hybrid');
 }
 
 function renderEvaluation(data) {

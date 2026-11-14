@@ -48,14 +48,22 @@ class Handler(SimpleHTTPRequestHandler):
             question = str(payload.get("question", "")).strip()
             if not question:
                 raise ValueError("Question cannot be empty")
-            chunks = retrieve(question, k=5)
+            search_mode = payload.get("search_mode", payload.get("mode"))
+            if search_mode is not None:
+                search_mode = str(search_mode).strip()
+            chunks = retrieve(question, k=5, method=search_mode or None)
             if not chunks:
                 answer = "I don't have enough information to answer this question."
                 sources = []
             else:
                 context, sources = build_context(chunks)
                 answer = generate_answer(question, context)
-            self._json({"answer": answer, "sources": sources, "evidence": chunks})
+            self._json({
+                "answer": answer,
+                "sources": sources,
+                "evidence": chunks,
+                "search_mode": chunks[0].get("search_mode") if chunks else search_mode or "hybrid",
+            })
         except Exception as error:
             self._json({"error": str(error)}, status=500)
 
