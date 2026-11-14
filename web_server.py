@@ -26,7 +26,7 @@ class Handler(SimpleHTTPRequestHandler):
             question = str(payload.get("question", "")).strip()
             if not question:
                 raise ValueError("Question cannot be empty")
-            chunks = retrieve(question, k=5)
+            chunks = retrieve(question, k=3)
             if not chunks:
                 answer = "I don't have enough information to answer this question."
                 sources = []
