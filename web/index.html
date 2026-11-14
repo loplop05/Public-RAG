@@ -23,6 +23,15 @@
           <button id="ask-button" type="submit">Ask documents <span>→</span></button>
         </div>
       </form>
+      <form id="upload-form" class="upload-form">
+        <label for="documents">Add documents</label>
+        <div class="upload-row">
+          <input id="documents" name="documents" type="file" accept=".txt,.md,.pdf" multiple required>
+          <button id="upload-button" class="secondary-button" type="submit">Upload and index</button>
+        </div>
+        <p id="selected-files" class="upload-help">No files selected.</p>
+        <p class="upload-help">Supported: TXT, Markdown, and PDF. Files are processed and moved to <code>data/processed</code>.</p>
+      </form>
       <div class="evaluation-actions">
         <button id="evaluate-button" class="secondary-button" type="button">Fast retrieval check</button>
         <button id="full-evaluate-button" class="secondary-button" type="button">Full answer check</button>

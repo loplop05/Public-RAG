@@ -15,6 +15,7 @@ textarea:focus { border-color: #8ea9ff; box-shadow: 0 0 0 3px rgba(142,169,255,.
 button { border: 0; border-radius: 10px; background: #8ea9ff; color: #0c1220; padding: 12px 17px; font-weight: 800; cursor: pointer; }
 button:disabled { opacity: .6; cursor: wait; }
 .evaluation-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }.secondary-button { background: transparent; border: 1px solid #53678f; color: #b8c8ff; }
+.upload-form { border-top: 1px solid #2b3959; margin-top: 22px; padding-top: 20px; }.upload-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }.upload-row input { flex: 1; min-width: 220px; color: #aebbd3; }.upload-help { color: #71809b; font-size: 12px; margin: 9px 0 0; }
 .status { color: #91a0bb; font-size: 13px; }.status.error { color: #ff9d9d; }
 h2 { margin: 0; font-size: 20px; } h3 { font-size: 14px; margin: 28px 0 10px; }.section-heading span { color: #8492ab; font-size: 12px; }
 .answer { color: #dce4f5; line-height: 1.7; white-space: pre-wrap; }.references, .evidence-list { display: grid; gap: 9px; }

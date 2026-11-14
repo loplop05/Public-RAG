@@ -6,9 +6,44 @@ const result = document.querySelector('#result');
 const evidenceCard = document.querySelector('#evidence-card');
 const evaluateButton = document.querySelector('#evaluate-button');
 const fullEvaluateButton = document.querySelector('#full-evaluate-button');
+const uploadForm = document.querySelector('#upload-form');
+const uploadButton = document.querySelector('#upload-button');
+const documentsInput = document.querySelector('#documents');
+
+documentsInput.addEventListener('change', () => {
+  const names = Array.from(documentsInput.files).map(file => file.name);
+  document.querySelector('#selected-files').textContent = names.length
+    ? `${names.length} file(s) selected: ${names.join(', ')}`
+    : 'No files selected.';
+});
 
 evaluateButton.addEventListener('click', () => runEvaluation(false));
 fullEvaluateButton.addEventListener('click', () => runEvaluation(true));
+
+uploadForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  const files = documentsInput.files;
+  if (!files.length) return;
+  uploadButton.disabled = true;
+  status.textContent = 'Uploading and indexing...';
+  status.className = 'status';
+  try {
+    const response = await fetch('/api/upload', {
+      method: 'POST',
+      body: new FormData(uploadForm)
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Upload failed');
+    status.textContent = `${data.files.length} document(s) indexed`;
+    documentsInput.value = '';
+    document.querySelector('#selected-files').textContent = 'No files selected.';
+  } catch (error) {
+    status.textContent = error.message;
+    status.className = 'status error';
+  } finally {
+    uploadButton.disabled = false;
+  }
+});
 
 async function runEvaluation(full) {
   const activeButton = full ? fullEvaluateButton : evaluateButton;

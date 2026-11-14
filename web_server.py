@@ -1,6 +1,12 @@
 import json
+import mimetypes
+import subprocess
+import sys
+from email import policy
+from email.parser import BytesParser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from threading import Lock
 from urllib.parse import urlparse
 
 from prompt_builder import build_context
@@ -10,6 +16,9 @@ from evaluation import run_answer_evaluation, run_evaluation
 
 ROOT = Path(__file__).parent
 WEB_DIR = ROOT / "web"
+RAW_DIR = ROOT / "data" / "raw"
+ALLOWED_EXTENSIONS = {".txt", ".md", ".pdf"}
+INGEST_LOCK = Lock()
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -18,6 +27,9 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_POST(self):
         path = urlparse(self.path).path
+        if path == "/api/upload":
+            self.handle_upload()
+            return
         if path == "/api/evaluate/full":
             try:
                 report = run_answer_evaluation(
@@ -46,6 +58,60 @@ class Handler(SimpleHTTPRequestHandler):
             self._json({"answer": answer, "sources": sources, "evidence": chunks})
         except Exception as error:
             self._json({"error": str(error)}, status=500)
+
+    def handle_upload(self):
+        try:
+            content_length = int(self.headers.get("Content-Length", 0))
+            if content_length <= 0:
+                raise ValueError("No files were uploaded")
+            if content_length > 25 * 1024 * 1024:
+                raise ValueError("Upload is limited to 25 MB")
+
+            content_type = self.headers.get("Content-Type", "")
+            if not content_type.startswith("multipart/form-data"):
+                raise ValueError("Upload must use multipart/form-data")
+
+            body = self.rfile.read(content_length)
+            message = BytesParser(policy=policy.default).parsebytes(
+                f"Content-Type: {content_type}\r\nMIME-Version: 1.0\r\n\r\n".encode()
+                + body
+            )
+
+            RAW_DIR.mkdir(parents=True, exist_ok=True)
+            uploaded = []
+            for part in message.iter_attachments():
+                filename = part.get_filename()
+                if not filename:
+                    continue
+                safe_name = Path(filename).name
+                extension = Path(safe_name).suffix.lower()
+                if extension not in ALLOWED_EXTENSIONS:
+                    raise ValueError(
+                        f"Unsupported file type: {extension or '<none>'}. "
+                        "Use TXT, MD, or PDF."
+                    )
+                destination = RAW_DIR / safe_name
+                destination.write_bytes(part.get_payload(decode=True) or b"")
+                uploaded.append(safe_name)
+
+            if not uploaded:
+                raise ValueError("No supported documents were uploaded")
+
+            with INGEST_LOCK:
+                process = subprocess.run(
+                    [sys.executable, "ingest.py"],
+                    cwd=ROOT,
+                    capture_output=True,
+                    text=True,
+                    timeout=300,
+                )
+            output = (process.stdout + process.stderr)[-12000:]
+            if process.returncode != 0:
+                raise RuntimeError(output or "Document ingestion failed")
+
+            self._json({"files": uploaded, "message": "Documents indexed successfully", "log": output})
+        except Exception as error:
+            self._json({"error": str(error)}, status=400)
 
     def do_GET(self):
         if urlparse(self.path).path == "/api/evaluate":
