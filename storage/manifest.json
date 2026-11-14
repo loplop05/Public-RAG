@@ -2,7 +2,8 @@
   "config": {
     "model": "sentence-transformers/all-MiniLM-L6-v2",
     "chunk_size": 100,
-    "overlap": 20
+    "overlap": 20,
+    "collection": "rag_documents_v1"
   },
   "files": {
     "course.txt": {

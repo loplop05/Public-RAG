@@ -6,22 +6,28 @@ import json
 import chromadb
 from sentence_transformers import SentenceTransformer
 from chunker import chunk_text
+from dotenv import load_dotenv
+from loader import load_documents
+import os
+
+load_dotenv()
 
 # 1. Configuration
-DOCS = Path("data/raw")
-STORAGE = Path("storage")
+DOCS = Path(os.getenv("RAG_DOCS_DIR", "data/raw"))
+STORAGE = Path(os.getenv("RAG_STORAGE_DIR", "storage"))
 STORAGE.mkdir(exist_ok=True)
 
 MANIFEST_PATH = STORAGE / "manifest.json"
 
-MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
+MODEL_NAME = os.getenv("EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
 CHUNK_SIZE = 100
 OVERLAP = 20
 
 CONFIG = {
     "model": MODEL_NAME,
     "chunk_size": CHUNK_SIZE,
-    "overlap": OVERLAP
+    "overlap": OVERLAP,
+    "collection": os.getenv("RAG_COLLECTION", "rag_documents_v1")
 }
 
 # 2. Open the persistent database
@@ -30,7 +36,7 @@ client = chromadb.PersistentClient(
 )
 
 collection = client.get_or_create_collection(
-    name="university_rag_v1"
+    name=os.getenv("RAG_COLLECTION", "rag_documents_v1")
 )
 if not DOCS.is_dir():
     raise FileNotFoundError(f"Missing documents directory: {DOCS}")
@@ -42,10 +48,8 @@ else:
     manifest = {"config": CONFIG, "files": {}}
 
 if manifest["config"] != CONFIG:
-    raise RuntimeError(
-        "Model or chunk settings changed. "
-        "Rebuild the index with a new collection."
-    )
+    print("Configuration changed; rebuilding the generic document index.")
+    manifest = {"config": CONFIG, "files": {}}
 
 model = None
 current_files = set()
@@ -66,12 +70,11 @@ for path in sorted(DOCS.rglob("*")):
         print("SKIPPED:", source)
         continue
 
-    # Replace this read with your existing loader as needed
-    if path.suffix == ".pdf":
-        # Use a PDF loader here
-        pass
-    else:
-        text = path.read_text(encoding="utf-8")
+    loaded = load_documents(path)
+    if not loaded:
+        print("SKIPPED EMPTY:", source)
+        continue
+    text = loaded[0].text
 
     chunks = chunk_text(text, CHUNK_SIZE, OVERLAP)
 

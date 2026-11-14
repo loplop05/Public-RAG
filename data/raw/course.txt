@@ -25,7 +25,7 @@
 - Learning outcome 3: Explain how embeddings represent the meaning of text.
 - Learning outcome 4: Build a document search system with ChromaDB.
 - Learning outcome 5: Evaluate retrieval accuracy using test questions.
-
+- Modules : 
 - Module 1: Artificial intelligence foundations.
 - Module 2: Supervised and unsupervised learning.
 - Module 3: Python text processing and document loading.

@@ -1,11 +1,15 @@
 
 import chromadb
-from sentence_transformers import SentenceTransformer
+import os
+from dotenv import load_dotenv
+from sentence_transformers import SentenceTransformer  # type: ignore[import-not-found]
+
+load_dotenv()
 
 # Same configuration used during ingestion
-MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
-DB_PATH = "storage/chroma"
-COLLECTION_NAME = "university_rag_v1"
+MODEL_NAME = os.getenv("EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
+DB_PATH = os.path.join(os.getenv("RAG_STORAGE_DIR", "storage"), "chroma")
+COLLECTION_NAME = os.getenv("RAG_COLLECTION", "rag_documents_v1")
 
 # Initialize once
 model = SentenceTransformer(MODEL_NAME)

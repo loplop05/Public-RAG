@@ -1,14 +1,20 @@
 
 import chromadb
+import os
+from dotenv import load_dotenv
 from sentence_transformers import SentenceTransformer
 
-MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
+load_dotenv()
+
+MODEL_NAME = os.getenv("EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
 
 # Load saved data, not source documents
-client = chromadb.PersistentClient(path="storage/chroma")
+client = chromadb.PersistentClient(
+    path=os.path.join(os.getenv("RAG_STORAGE_DIR", "storage"), "chroma")
+)
 
 collection = client.get_collection(
-    name="university_rag_v1"
+    name=os.getenv("RAG_COLLECTION", "rag_documents_v1")
 )
 
 # Load the same embedding model used for indexing
@@ -17,7 +23,7 @@ model = SentenceTransformer(MODEL_NAME)
 print("Stored chunks:", collection.count())
 
 while True:
-    question = input("\nAsk a question (or 'exit'): ").strip()
+    question = input("\nAsk a question about your documents (or 'exit'): ").strip()
 
     if question.lower() == "exit":
         break
