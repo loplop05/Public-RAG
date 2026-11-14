@@ -13,9 +13,11 @@ import os
 load_dotenv()
 
 # 1. Configuration
-DOCS = Path(os.getenv("RAG_DOCS_DIR", "data/raw"))
+RAW_DOCS = Path(os.getenv("RAG_DOCS_DIR", "data/raw"))
+PROCESSED_DOCS = Path(os.getenv("RAG_PROCESSED_DIR", "data/processed"))
 STORAGE = Path(os.getenv("RAG_STORAGE_DIR", "storage"))
 STORAGE.mkdir(exist_ok=True)
+PROCESSED_DOCS.mkdir(parents=True, exist_ok=True)
 
 MANIFEST_PATH = STORAGE / "manifest.json"
 
@@ -27,7 +29,8 @@ CONFIG = {
     "model": MODEL_NAME,
     "chunk_size": CHUNK_SIZE,
     "overlap": OVERLAP,
-    "collection": os.getenv("RAG_COLLECTION", "rag_documents_v1")
+    "collection": os.getenv("RAG_COLLECTION", "rag_documents_v1"),
+    "processed_dir": str(PROCESSED_DOCS)
 }
 
 # 2. Open the persistent database
@@ -38,8 +41,8 @@ client = chromadb.PersistentClient(
 collection = client.get_or_create_collection(
     name=os.getenv("RAG_COLLECTION", "rag_documents_v1")
 )
-if not DOCS.is_dir():
-    raise FileNotFoundError(f"Missing documents directory: {DOCS}")
+if not RAW_DOCS.is_dir():
+    raise FileNotFoundError(f"Missing documents directory: {RAW_DOCS}")
 
 # 3. Read the processing history
 if MANIFEST_PATH.exists():
@@ -54,12 +57,35 @@ if manifest["config"] != CONFIG:
 model = None
 current_files = set()
 
-# 4. Process documents
-for path in sorted(DOCS.rglob("*")):
-    if not path.is_file() or path.suffix not in {".txt", ".md", ".pdf"}:
-        continue
 
-    source = path.relative_to(DOCS).as_posix()
+def document_files():
+    """Yield raw files first, then already processed files.
+
+    The logical source stays relative to either folder, so moving a file
+    from raw to processed does not create a duplicate index entry.
+    """
+    seen = set()
+    for folder, is_new in ((RAW_DOCS, True), (PROCESSED_DOCS, False)):
+        for path in sorted(folder.rglob("*")):
+            if not path.is_file() or path.suffix.lower() not in {".txt", ".md", ".pdf"}:
+                continue
+            source = path.relative_to(folder).as_posix()
+            if source in seen:
+                continue
+            seen.add(source)
+            yield path, source, is_new
+
+
+def move_to_processed(path, source):
+    destination = PROCESSED_DOCS / source
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    # Replace an older processed copy when a raw document with the same
+    # name is re-submitted.
+    path.replace(destination)
+    print("MOVED:", source, "->", destination.as_posix())
+
+# 4. Process documents
+for path, source, is_new in document_files():
     current_files.add(source)
 
     file_hash = sha256(path.read_bytes()).hexdigest()
@@ -68,6 +94,8 @@ for path in sorted(DOCS.rglob("*")):
     # Key optimization: skip unchanged documents!
     if old and old["hash"] == file_hash:
         print("SKIPPED:", source)
+        if is_new:
+            move_to_processed(path, source)
         continue
 
     loaded = load_documents(path)
@@ -116,6 +144,8 @@ for path in sorted(DOCS.rglob("*")):
     }
 
     print("INDEXED:", source, len(chunks), "chunks")
+    if is_new:
+        move_to_processed(path, source)
 
 # 5. Remove records for deleted documents
 for source in list(manifest["files"]):
