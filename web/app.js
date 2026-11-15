@@ -9,37 +9,276 @@ const fullEvaluateButton = document.querySelector('#full-evaluate-button');
 const uploadForm = document.querySelector('#upload-form');
 const uploadButton = document.querySelector('#upload-button');
 const documentsInput = document.querySelector('#documents');
+const uploadDropzone = document.querySelector('#upload-dropzone');
+const uploadStatus = document.querySelector('#upload-status');
+const fileList = document.querySelector('#file-list');
+const fileCount = document.querySelector('#file-count');
+const fileSize = document.querySelector('#file-size');
+const uploadProgressWrap = document.querySelector('#upload-progress-wrap');
+const uploadProgress = document.querySelector('#upload-progress');
+const uploadProgressLabel = document.querySelector('#upload-progress-label');
+const uploadProgressValue = document.querySelector('#upload-progress-value');
+const answerQuestion = document.querySelector('#answer-question');
+const answerState = document.querySelector('#answer-state');
+const chunksCard = document.querySelector('#chunks-card');
+const loadChunksButton = document.querySelector('#load-chunks-button');
+const refreshChunksButton = document.querySelector('#refresh-chunks-button');
+const chunkSource = document.querySelector('#chunk-source');
+const chunkSearch = document.querySelector('#chunk-search');
+const chunksStatus = document.querySelector('#chunks-status');
+const chunksSummary = document.querySelector('#chunks-summary');
+const chunksJson = document.querySelector('#chunks-json');
+const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
+const ALLOWED_EXTENSIONS = new Set(['txt', 'md', 'pdf']);
+let selectedFiles = [];
+let chunkExport = null;
 
 documentsInput.addEventListener('change', () => {
-  const names = Array.from(documentsInput.files).map(file => file.name);
-  document.querySelector('#selected-files').textContent = names.length
-    ? `${names.length} file(s) selected: ${names.join(', ')}`
-    : 'No files selected.';
+  addFiles(documentsInput.files);
 });
+
+['dragenter', 'dragover'].forEach(eventName => uploadDropzone.addEventListener(eventName, event => {
+  event.preventDefault();
+  uploadDropzone.classList.add('is-dragging');
+}));
+
+['dragleave', 'drop'].forEach(eventName => uploadDropzone.addEventListener(eventName, event => {
+  event.preventDefault();
+  uploadDropzone.classList.remove('is-dragging');
+}));
+
+uploadDropzone.addEventListener('drop', event => {
+  addFiles(event.dataTransfer.files);
+});
+
+fileList.addEventListener('click', event => {
+  const removeButton = event.target.closest('[data-remove-file]');
+  if (!removeButton) return;
+  const index = Number(removeButton.dataset.removeFile);
+  selectedFiles.splice(index, 1);
+  syncInputFiles();
+  renderFileQueue();
+  setUploadStatus(selectedFiles.length ? `${selectedFiles.length} document(s) ready to upload.` : 'Ready for documents');
+});
+
+function addFiles(fileListLike) {
+  const incomingFiles = Array.from(fileListLike || []);
+  const nextFiles = [...selectedFiles];
+  let totalBytes = nextFiles.reduce((total, file) => total + file.size, 0);
+  let unsupportedCount = 0;
+  let oversizedCount = 0;
+
+  incomingFiles.forEach(file => {
+    const extension = file.name.includes('.') ? file.name.split('.').pop().toLowerCase() : '';
+    const isDuplicate = nextFiles.some(item => item.name === file.name && item.size === file.size && item.lastModified === file.lastModified);
+    if (isDuplicate) return;
+    if (!ALLOWED_EXTENSIONS.has(extension)) {
+      unsupportedCount += 1;
+      return;
+    }
+    if (totalBytes + file.size > MAX_UPLOAD_BYTES) {
+      oversizedCount += 1;
+      return;
+    }
+    nextFiles.push(file);
+    totalBytes += file.size;
+  });
+
+  selectedFiles = nextFiles;
+  syncInputFiles();
+  renderFileQueue();
+
+  const skipped = [];
+  if (unsupportedCount) skipped.push(`${unsupportedCount} unsupported file(s)`);
+  if (oversizedCount) skipped.push(`${oversizedCount} file(s) over the 25 MB limit`);
+  if (skipped.length) {
+    setUploadStatus(`${skipped.join(' and ')} skipped. ${selectedFiles.length} document(s) ready.`, 'error');
+  } else if (incomingFiles.length) {
+    setUploadStatus(`${selectedFiles.length} document(s) ready to upload.`);
+  }
+}
+
+function syncInputFiles() {
+  try {
+    const transfer = new DataTransfer();
+    selectedFiles.forEach(file => transfer.items.add(file));
+    documentsInput.files = transfer.files;
+  } catch {
+    // The queue remains usable in browsers that do not expose DataTransfer().
+  }
+  documentsInput.setCustomValidity(selectedFiles.length ? '' : 'Choose at least one document.');
+}
+
+function renderFileQueue() {
+  const totalBytes = selectedFiles.reduce((total, file) => total + file.size, 0);
+  fileCount.textContent = selectedFiles.length
+    ? `${selectedFiles.length} document${selectedFiles.length === 1 ? '' : 's'} queued`
+    : 'No files queued';
+  fileSize.textContent = selectedFiles.length ? formatFileSize(totalBytes) : '';
+  fileList.hidden = !selectedFiles.length;
+  fileList.innerHTML = selectedFiles.map((file, index) => {
+    const extension = file.name.includes('.') ? file.name.split('.').pop().toUpperCase() : 'FILE';
+    return `<li class="file-item"><span class="file-icon" aria-hidden="true">${escapeHtml(extension)}</span><span class="file-details"><span class="file-name">${escapeHtml(file.name)}</span><span class="file-meta">${formatFileSize(file.size)} · Ready to index</span></span><button class="remove-file" type="button" data-remove-file="${index}" aria-label="Remove ${escapeHtml(file.name)}">Remove</button></li>`;
+  }).join('');
+  document.querySelector('#selected-files').textContent = selectedFiles.map(file => file.name).join(', ');
+}
+
+function formatFileSize(bytes) {
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function setUploadStatus(message, tone = '') {
+  uploadStatus.textContent = message;
+  uploadStatus.className = `upload-status${tone ? ` ${tone}` : ''}`;
+}
+
+function updateUploadProgress(value, label) {
+  uploadProgressWrap.hidden = false;
+  uploadProgress.value = value;
+  uploadProgressValue.textContent = `${value}%`;
+  if (label) uploadProgressLabel.textContent = label;
+}
+
+function uploadWithProgress(payload) {
+  return new Promise((resolve, reject) => {
+    const request = new XMLHttpRequest();
+    request.open('POST', uploadForm.action || '/api/upload');
+    request.upload.addEventListener('progress', event => {
+      if (!event.lengthComputable) return;
+      const percentage = Math.min(99, Math.round((event.loaded / event.total) * 100));
+      updateUploadProgress(percentage, 'Uploading files...');
+    });
+    request.addEventListener('load', () => {
+      let data;
+      try {
+        data = JSON.parse(request.responseText);
+      } catch {
+        reject(new Error('The server returned an invalid upload response.'));
+        return;
+      }
+      if (request.status >= 200 && request.status < 300) {
+        resolve(data);
+      } else {
+        reject(new Error(data.error || 'Upload failed'));
+      }
+    });
+    request.addEventListener('error', () => reject(new Error('The upload could not reach the server.')));
+    request.addEventListener('abort', () => reject(new Error('The upload was cancelled.')));
+    request.send(payload);
+  });
+}
 
 evaluateButton.addEventListener('click', () => runEvaluation(false));
 fullEvaluateButton.addEventListener('click', () => runEvaluation(true));
+loadChunksButton.addEventListener('click', () => loadChunks());
+refreshChunksButton.addEventListener('click', () => loadChunks());
+chunkSource.addEventListener('change', () => renderFilteredChunks());
+chunkSearch.addEventListener('input', () => renderFilteredChunks());
+
+async function loadChunks() {
+  chunksCard.classList.remove('hidden');
+  chunksCard.setAttribute('aria-busy', 'true');
+  chunksStatus.textContent = 'Loading every indexed chunk...';
+  chunksJson.textContent = 'Loading...';
+  loadChunksButton.disabled = true;
+  refreshChunksButton.disabled = true;
+  try {
+    const response = await fetch('/api/chunks', {cache: 'no-store'});
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Could not load chunks');
+    chunkExport = data;
+    populateChunkSources();
+    renderFilteredChunks();
+    chunksStatus.textContent = 'Live export from the current indexed collection.';
+  } catch (error) {
+    chunksSummary.textContent = 'Unavailable';
+    chunksStatus.textContent = error.message;
+    chunksJson.textContent = JSON.stringify({error: error.message}, null, 2);
+  } finally {
+    chunksCard.setAttribute('aria-busy', 'false');
+    loadChunksButton.disabled = false;
+    refreshChunksButton.disabled = false;
+  }
+  chunksCard.scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+
+function populateChunkSources() {
+  const currentSource = chunkSource.value;
+  chunkSource.replaceChildren(new Option('All documents', ''));
+  (chunkExport.documents || []).forEach(documentRecord => {
+    chunkSource.append(new Option(documentRecord.source, documentRecord.source));
+  });
+  if ([...chunkSource.options].some(option => option.value === currentSource)) {
+    chunkSource.value = currentSource;
+  }
+}
+
+function renderFilteredChunks() {
+  if (!chunkExport) return;
+  const sourceFilter = chunkSource.value;
+  const searchFilter = chunkSearch.value.trim().toLowerCase();
+  const documents = (chunkExport.documents || []).map(documentRecord => {
+    const chunks = (documentRecord.chunks || []).filter(chunk => {
+      if (sourceFilter && documentRecord.source !== sourceFilter) return false;
+      if (!searchFilter) return true;
+      return [
+        documentRecord.source,
+        chunk.id,
+        chunk.section_title,
+        chunk.text,
+      ].some(value => String(value || '').toLowerCase().includes(searchFilter));
+    });
+    return {...documentRecord, chunk_count: chunks.length, chunks};
+  }).filter(documentRecord => documentRecord.chunks.length);
+  const totalChunks = documents.reduce((total, documentRecord) => total + documentRecord.chunk_count, 0);
+  const filteredExport = {
+    ...chunkExport,
+    total_documents: documents.length,
+    total_chunks: totalChunks,
+    documents,
+  };
+  chunksSummary.textContent = `${documents.length} document${documents.length === 1 ? '' : 's'} · ${totalChunks} chunks`;
+  chunksJson.textContent = JSON.stringify(filteredExport, null, 2);
+  if (searchFilter || sourceFilter) {
+    chunksStatus.textContent = totalChunks ? 'Filtered view. Download JSON always contains the full index.' : 'No chunks match the current filter.';
+  }
+}
+
+function invalidateChunkExport() {
+  if (!chunkExport) return;
+  chunkExport = null;
+  chunksSummary.textContent = 'Refresh needed';
+  chunksStatus.textContent = 'New documents were indexed. Refresh to load the updated chunk library.';
+  chunksJson.textContent = '{}';
+}
 
 uploadForm.addEventListener('submit', async event => {
   event.preventDefault();
-  const files = documentsInput.files;
-  if (!files.length) return;
+  if (!selectedFiles.length) {
+    documentsInput.setCustomValidity('Choose at least one document.');
+    documentsInput.reportValidity();
+    setUploadStatus('Choose at least one document to continue.', 'error');
+    return;
+  }
+  documentsInput.setCustomValidity('');
   uploadButton.disabled = true;
-  status.textContent = 'Uploading and indexing...';
-  status.className = 'status';
+  setUploadStatus('Uploading and indexing...');
+  updateUploadProgress(0, 'Preparing upload...');
+  const payload = new FormData();
+  selectedFiles.forEach(file => payload.append('documents', file, file.name));
   try {
-    const response = await fetch('/api/upload', {
-      method: 'POST',
-      body: new FormData(uploadForm)
-    });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || 'Upload failed');
-    status.textContent = `${data.files.length} document(s) indexed`;
+    const data = await uploadWithProgress(payload);
+    updateUploadProgress(100, 'Indexing complete');
+    setUploadStatus(`${data.files.length} document(s) indexed and ready to search.`, 'success');
+    selectedFiles = [];
     documentsInput.value = '';
-    document.querySelector('#selected-files').textContent = 'No files selected.';
+    syncInputFiles();
+    renderFileQueue();
+    invalidateChunkExport();
   } catch (error) {
-    status.textContent = error.message;
-    status.className = 'status error';
+    setUploadStatus(error.message, 'error');
+    updateUploadProgress(0, 'Upload failed');
   } finally {
     uploadButton.disabled = false;
   }
@@ -70,6 +309,9 @@ form.addEventListener('submit', async (event) => {
   event.preventDefault();
   const value = question.value.trim();
   if (!value) return;
+  result.classList.remove('hidden');
+  result.setAttribute('aria-busy', 'true');
+  renderLoading(value);
   button.disabled = true;
   status.textContent = 'Searching documents...';
   status.className = 'status';
@@ -81,9 +323,12 @@ form.addEventListener('submit', async (event) => {
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'Request failed');
-    render(data);
+    render(data, value);
+    result.setAttribute('aria-busy', 'false');
     status.textContent = 'Complete';
   } catch (error) {
+    renderError(error.message, value);
+    result.setAttribute('aria-busy', 'false');
     status.textContent = error.message;
     status.className = 'status error';
   } finally {
@@ -91,18 +336,50 @@ form.addEventListener('submit', async (event) => {
   }
 });
 
-function render(data) {
-  result.classList.remove('hidden');
+function renderLoading(value) {
+  result.dataset.state = 'loading';
+  answerQuestion.textContent = value;
+  answerState.textContent = 'Searching your documents';
+  document.querySelector('#answer-time').textContent = 'Retrieving evidence...';
+  const answer = document.querySelector('#answer');
+  answer.classList.add('is-loading');
+  answer.textContent = 'Looking for the best supporting passages...';
+  document.querySelector('#references').innerHTML = '<div class="reference empty-reference">Matching sources to your question...</div>';
+  document.querySelector('#evidence-card').classList.add('hidden');
+}
+
+function render(data, questionText) {
+  result.dataset.state = 'ready';
   evidenceCard.classList.remove('hidden');
-  document.querySelector('#answer').textContent = data.answer;
-  document.querySelector('#answer-time').textContent = `${data.evidence.length} chunks used`;
+  const evidence = Array.isArray(data.evidence) ? data.evidence : [];
+  answerQuestion.textContent = questionText;
+  answerState.textContent = evidence.length ? 'Grounded answer' : 'No matching evidence';
+  const answer = document.querySelector('#answer');
+  answer.classList.remove('is-loading');
+  answer.textContent = data.answer || 'No answer was generated.';
+  document.querySelector('#answer-time').textContent = evidence.length
+    ? `${evidence.length} chunks · ${data.search_mode || 'hybrid'} retrieval`
+    : 'No supporting chunks found';
   document.querySelector('#evidence-count').textContent = 'Inspect the retrieved context';
-  document.querySelector('#references').innerHTML = data.sources.map(source =>
-    `<div class="reference"><strong>[${source.id}]</strong> ${escapeHtml(source.source)} - chunk ${source.chunk_index}</div>`
-  ).join('');
-  document.querySelector('#evidence').innerHTML = data.evidence.map((item, i) =>
+  const sources = Array.isArray(data.sources) ? data.sources : [];
+  document.querySelector('#references').innerHTML = sources.length
+    ? sources.map(source => `<div class="reference"><strong>[${escapeHtml(source.id)}]</strong> ${escapeHtml(source.source)} - chunk ${escapeHtml(source.chunk_index)}</div>`).join('')
+    : '<div class="reference empty-reference">No direct references were returned for this answer.</div>';
+  document.querySelector('#evidence').innerHTML = evidence.map((item, i) =>
     `<details class="evidence" ${i === 0 ? 'open' : ''}><summary>[${item.id}] ${escapeHtml(item.source)}</summary><div class="meta">${scoreSummary(item)} · Chunk: ${item.chunk_index}</div><p>${escapeHtml(item.text)}</p></details>`
   ).join('');
+}
+
+function renderError(message, questionText) {
+  result.dataset.state = 'error';
+  answerQuestion.textContent = questionText;
+  answerState.textContent = 'Search unavailable';
+  document.querySelector('#answer-time').textContent = 'Try again';
+  const answer = document.querySelector('#answer');
+  answer.classList.remove('is-loading');
+  answer.textContent = message;
+  document.querySelector('#references').innerHTML = '<div class="reference empty-reference">References will appear when the request succeeds.</div>';
+  evidenceCard.classList.add('hidden');
 }
 
 function scoreSummary(item) {

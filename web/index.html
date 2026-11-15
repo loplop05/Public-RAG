@@ -15,7 +15,6 @@
         <span class="brand-mark" aria-hidden="true">R</span>
         <span>RAG Workbench</span>
       </a>
-      <span class="workspace-pill"><span class="status-dot" aria-hidden="true"></span> Local workspace</span>
     </header>
 
     <main id="content" tabindex="-1">
@@ -46,10 +45,26 @@
             </form>
           </section>
 
-          <section id="result" class="card result-card hidden" aria-labelledby="answer-title">
-            <div class="section-heading"><div><span class="section-kicker">RESULT</span><h2 id="answer-title">Answer</h2></div><span id="answer-time"></span></div>
-            <div id="answer" class="answer"></div>
-            <h3>References</h3>
+          <section id="result" class="card result-card hidden" aria-labelledby="answer-title" aria-busy="false">
+            <div class="section-heading result-heading">
+              <div>
+                <span class="section-kicker">RESULT</span>
+                <h2 id="answer-title">Answer</h2>
+              </div>
+              <div class="answer-status" aria-live="polite">
+                <span class="answer-status-dot" aria-hidden="true"></span>
+                <span id="answer-time">Waiting for a question</span>
+              </div>
+            </div>
+            <div class="answer-shell">
+              <div class="answer-context">
+                <span class="answer-context-label">Question</span>
+                <span id="answer-question"></span>
+              </div>
+              <div class="answer-label"><span class="answer-icon" aria-hidden="true">&#10022;</span><span id="answer-state">Grounded answer</span></div>
+              <div id="answer" class="answer"></div>
+            </div>
+            <div class="result-divider"><span>Sources</span></div>
             <div id="references" class="references"></div>
           </section>
 
@@ -68,12 +83,27 @@
             </div>
             <form id="upload-form" class="upload-form" action="/api/upload" method="post" enctype="multipart/form-data" aria-labelledby="upload-title">
               <label for="documents">Choose files</label>
-              <p id="upload-help" class="field-help">TXT, Markdown, or PDF. Multiple files are supported.</p>
-              <div class="upload-row">
-                <input id="documents" name="documents" type="file" accept=".txt,.md,.pdf" aria-describedby="upload-help selected-files" multiple required>
+              <p id="upload-help" class="field-help">Add one or more source documents to your local knowledge base.</p>
+              <div id="upload-dropzone" class="upload-dropzone">
+                <input id="documents" name="documents" class="visually-hidden" type="file" accept=".txt,.md,.pdf" aria-describedby="upload-help upload-restrictions selected-files" multiple required>
+                <label for="documents" class="dropzone-label">
+                  <span class="upload-icon" aria-hidden="true">&#8593;</span>
+                  <span class="dropzone-copy"><strong>Drop documents here</strong><span>or browse from your computer</span></span>
+                  <span class="dropzone-action">Browse files</span>
+                </label>
+                <p id="upload-restrictions" class="upload-restrictions">PDF, TXT, or MD <span aria-hidden="true">&#183;</span> Up to 25 MB total</p>
+              </div>
+              <div class="upload-queue-head"><span id="file-count">No files queued</span><span id="file-size"></span></div>
+              <ul id="file-list" class="file-list" aria-live="polite"></ul>
+              <div id="upload-progress-wrap" class="upload-progress-wrap" hidden>
+                <div class="progress-heading"><span id="upload-progress-label">Uploading files...</span><span id="upload-progress-value">0%</span></div>
+                <progress id="upload-progress" max="100" value="0" aria-label="Document upload progress"></progress>
+              </div>
+              <div class="upload-actions">
+                <p id="upload-status" class="upload-status" role="status" aria-live="polite">Ready for documents</p>
                 <button id="upload-button" class="secondary-button" type="submit">Upload and index</button>
               </div>
-              <p id="selected-files" class="selected-files" role="status" aria-live="polite">No files selected.</p>
+              <p id="selected-files" class="selected-files" hidden></p>
               <p class="upload-help upload-note">Files are processed through the normal pipeline and moved to <code>data/processed</code>.</p>
             </form>
           </section>
@@ -102,8 +132,43 @@
               <button id="full-evaluate-button" class="text-button" type="button">Full answer check <span aria-hidden="true">&#8594;</span></button>
             </div>
           </section>
+          <section class="card chunk-intro" aria-labelledby="chunk-intro-title">
+            <span class="section-kicker">INDEXED DATA</span>
+            <h2 id="chunk-intro-title">Explore every chunk</h2>
+            <p>Inspect the exact JSON sent into retrieval, grouped by document and ready to download.</p>
+            <div class="chunk-intro-actions">
+              <button id="load-chunks-button" class="secondary-button" type="button">View all chunks</button>
+              <a class="text-button download-link" href="/api/chunks?download=1" download="rag-chunks.json">Download JSON <span aria-hidden="true">&#8595;</span></a>
+            </div>
+          </section>
         </aside>
       </div>
+
+      <section id="chunks-card" class="card hidden results-section chunks-card" aria-labelledby="chunks-title" aria-busy="false">
+        <div class="section-heading">
+          <div>
+            <span class="section-kicker">CHUNK LIBRARY</span>
+            <h2 id="chunks-title">All indexed chunks</h2>
+          </div>
+          <span id="chunks-summary">Not loaded</span>
+        </div>
+        <div class="chunks-toolbar">
+          <div class="chunk-filter">
+            <label for="chunk-source">Document</label>
+            <select id="chunk-source" name="chunk-source">
+              <option value="">All documents</option>
+            </select>
+          </div>
+          <div class="chunk-filter chunk-search">
+            <label for="chunk-search">Find in chunks</label>
+            <input id="chunk-search" name="chunk-search" type="search" placeholder="Search text, section, or ID" autocomplete="off">
+          </div>
+          <button id="refresh-chunks-button" class="secondary-button" type="button">Refresh</button>
+          <a class="secondary-button download-link" href="/api/chunks?download=1" download="rag-chunks.json">Download JSON</a>
+        </div>
+        <p id="chunks-status" class="chunks-status" role="status" aria-live="polite">Load the current index to view its chunks.</p>
+        <pre id="chunks-json" class="chunks-json" tabindex="0" aria-label="All indexed chunks in JSON">{}</pre>
+      </section>
 
       <section id="evaluation-card" class="card hidden results-section" aria-labelledby="evaluation-title">
         <div class="section-heading"><div><span class="section-kicker">QUALITY REPORT</span><h2 id="evaluation-title">Retrieval evaluation</h2></div><span id="evaluation-summary"></span></div>

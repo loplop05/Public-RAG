@@ -1,7 +1,8 @@
 import math
 import os
 import re
-from collections import Counter
+from collections import Counter, defaultdict
+from datetime import datetime, timezone
 from pathlib import Path
 
 import chromadb
@@ -60,6 +61,56 @@ def refresh_collection() -> None:
     global client, collection
     client = chromadb.PersistentClient(path=DB_PATH)
     collection = client.get_collection(name=COLLECTION_NAME)
+
+
+def get_chunk_export() -> dict:
+    """Return every indexed chunk grouped under its source document."""
+    records = _records_from_chroma(
+        collection.get(include=["documents", "metadatas"])
+    )
+    records.sort(key=lambda record: (
+        record.get("source", ""),
+        record.get("chunk_index", 0),
+        record.get("id", ""),
+    ))
+
+    documents_by_source = defaultdict(list)
+    for record in records:
+        documents_by_source[record.get("source", "unknown")].append(record)
+
+    documents = []
+    for source, source_records in documents_by_source.items():
+        first_record = source_records[0]
+        documents.append({
+            "source": source,
+            "file_name": first_record.get("file_name", ""),
+            "file_type": first_record.get("file_type", ""),
+            "chunk_count": len(source_records),
+            "chunks": [
+                {
+                    "id": record.get("id"),
+                    "chunk_index": record.get("chunk_index"),
+                    "section_title": record.get("section_title", ""),
+                    "word_start": record.get("word_start"),
+                    "word_end": record.get("word_end"),
+                    "text": record.get("text", ""),
+                }
+                for record in source_records
+            ],
+        })
+
+    return {
+        "schema_version": "1.0",
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "collection": COLLECTION_NAME,
+        "chunking": {
+            "chunk_size": int(os.getenv("RAG_CHUNK_SIZE", "180")),
+            "overlap": int(os.getenv("RAG_CHUNK_OVERLAP", "30")),
+        },
+        "total_documents": len(documents),
+        "total_chunks": len(records),
+        "documents": documents,
+    }
 
 STOP_WORDS = {
     "what", "when", "where", "which", "who", "how", "does", "do",

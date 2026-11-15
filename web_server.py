@@ -7,10 +7,10 @@ from email.parser import BytesParser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Lock
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 from rag.prompt_builder import build_context
-from rag.retriever import refresh_collection, retrieve
+from rag.retriever import get_chunk_export, refresh_collection, retrieve
 from rag.generator import generate_answer
 from rag.evaluation import record_evaluation_run, run_answer_evaluation, run_evaluation
 from rag.config import RAG_TOP_K
@@ -135,7 +135,19 @@ class Handler(SimpleHTTPRequestHandler):
             self._json({"error": str(error)}, status=400)
 
     def do_GET(self):
-        if urlparse(self.path).path == "/api/evaluate":
+        path = urlparse(self.path).path
+        if path == "/api/chunks":
+            try:
+                export = get_chunk_export()
+                wants_download = parse_qs(urlparse(self.path).query).get("download") == ["1"]
+                self._json(
+                    export,
+                    download_name="rag-chunks.json" if wants_download else None,
+                )
+            except Exception as error:
+                self._json({"error": str(error)}, status=500)
+            return
+        if path == "/api/evaluate":
             try:
                 report = run_evaluation(retrieve)
                 record_evaluation_run(report)
@@ -145,11 +157,16 @@ class Handler(SimpleHTTPRequestHandler):
             return
         super().do_GET()
 
-    def _json(self, body, status=200):
+    def _json(self, body, status=200, download_name=None):
         encoded = json.dumps(body).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(encoded)))
+        if download_name:
+            self.send_header(
+                "Content-Disposition",
+                f'attachment; filename="{download_name}"',
+            )
         self.end_headers()
         self.wfile.write(encoded)
 
