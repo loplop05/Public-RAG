@@ -9,12 +9,13 @@ from pathlib import Path
 from threading import Lock
 from urllib.parse import urlparse
 
-from prompt_builder import build_context
-from retriever import retrieve
-from generator import generate_answer
-from evaluation import run_answer_evaluation, run_evaluation
+from rag.prompt_builder import build_context
+from rag.retriever import refresh_collection, retrieve
+from rag.generator import generate_answer
+from rag.evaluation import record_evaluation_run, run_answer_evaluation, run_evaluation
+from rag.config import RAG_TOP_K
 
-ROOT = Path(__file__).parent
+ROOT = Path(__file__).resolve().parent
 WEB_DIR = ROOT / "web"
 RAW_DIR = ROOT / "data" / "raw"
 ALLOWED_EXTENSIONS = {".txt", ".md", ".pdf"}
@@ -35,6 +36,7 @@ class Handler(SimpleHTTPRequestHandler):
                 report = run_answer_evaluation(
                     retrieve, build_context, generate_answer
                 )
+                record_evaluation_run(report, run_type="full")
                 self._json(report)
             except Exception as error:
                 self._json({"error": str(error)}, status=500)
@@ -51,12 +53,13 @@ class Handler(SimpleHTTPRequestHandler):
             # The application chooses the best retrieval strategy internally.
             # Hybrid search combines semantic similarity and BM25 without
             # asking users to understand or select a retrieval mode.
-            chunks = retrieve(question, k=5, method="hybrid")
+            # Keep the application context window aligned with evaluation.
+            chunks = retrieve(question, k=RAG_TOP_K, method="hybrid")
             if not chunks:
                 answer = "I don't have enough information to answer this question."
                 sources = []
             else:
-                context, sources = build_context(chunks)
+                context, sources = build_context(chunks, question=question)
                 answer = generate_answer(question, context)
             self._json({
                 "answer": answer,
@@ -123,6 +126,10 @@ class Handler(SimpleHTTPRequestHandler):
             if process.returncode != 0:
                 raise RuntimeError(output or "Document ingestion failed")
 
+            # Ingestion runs in a child process. Reload the collection so the
+            # long-running web server sees newly added or replaced documents.
+            refresh_collection()
+
             self._json({"files": uploaded, "message": "Documents indexed successfully", "log": output})
         except Exception as error:
             self._json({"error": str(error)}, status=400)
@@ -130,7 +137,9 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         if urlparse(self.path).path == "/api/evaluate":
             try:
-                self._json(run_evaluation(retrieve))
+                report = run_evaluation(retrieve)
+                record_evaluation_run(report)
+                self._json(report)
             except Exception as error:
                 self._json({"error": str(error)}, status=500)
             return

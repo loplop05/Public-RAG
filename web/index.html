@@ -96,38 +96,20 @@
           <section class="card evaluation-intro" aria-labelledby="evaluation-intro-title">
             <span class="section-kicker">QUALITY CHECKS</span>
             <h2 id="evaluation-intro-title">Test the retrieval</h2>
-            <p>Run a quick evidence check or a slower end-to-end answer check against the built-in test questions.</p>
+            <p>Run a retrieval report with percentages, counts, and explanations showing why the RAG system is working well or where it needs improvement.</p>
             <div class="evaluation-actions">
-              <button id="evaluate-button" class="secondary-button" type="button">Fast retrieval check</button>
+              <button id="evaluate-button" class="secondary-button" type="button">Run retrieval report</button>
               <button id="full-evaluate-button" class="text-button" type="button">Full answer check <span aria-hidden="true">&#8594;</span></button>
             </div>
-          </section>
-          <section class="card metrics-guide" aria-labelledby="metrics-guide-title">
-            <span class="section-kicker">RETRIEVAL METRICS</span>
-            <h2 id="metrics-guide-title">Recall &amp; Precision</h2>
-            <p class="metrics-guide-intro">These metrics explain whether the retriever finds the right evidence and keeps irrelevant results out.</p>
-            <div class="metric-explanations">
-              <article class="metric-explanation">
-                <div class="metric-label"><span class="metric-symbol" aria-hidden="true">R</span><h3>Recall</h3></div>
-                <p>Of all the relevant chunks that exist, how many did we retrieve?</p>
-                <code>relevant chunks retrieved &divide; all relevant chunks</code>
-                <p class="metric-example"><strong>High recall:</strong> fewer important facts are missed.</p>
-              </article>
-              <article class="metric-explanation">
-                <div class="metric-label"><span class="metric-symbol" aria-hidden="true">P</span><h3>Precision</h3></div>
-                <p>Of the chunks we retrieved, how many are actually relevant?</p>
-                <code>relevant chunks retrieved &divide; chunks retrieved</code>
-                <p class="metric-example"><strong>High precision:</strong> less distracting evidence reaches the answer.</p>
-              </article>
-            </div>
-            <p class="metrics-note"><strong>In practice:</strong> Recall helps prevent missing context; Precision helps keep answers focused. The fast retrieval check reports Precision@5 and Recall@5 from the built-in labeled questions.</p>
           </section>
         </aside>
       </div>
 
       <section id="evaluation-card" class="card hidden results-section" aria-labelledby="evaluation-title">
         <div class="section-heading"><div><span class="section-kicker">QUALITY REPORT</span><h2 id="evaluation-title">Retrieval evaluation</h2></div><span id="evaluation-summary"></span></div>
+        <div id="evaluation-quality" class="quality-banner"></div>
         <div id="evaluation-metrics" class="metrics"></div>
+        <p id="evaluation-explanation" class="evaluation-explanation"></p>
         <div id="evaluation-results" class="evaluation-results"></div>
       </section>
 
