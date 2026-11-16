@@ -1,6 +1,7 @@
 
 import json
 import os
+import re
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -108,6 +109,27 @@ def _clean_answer(raw_content):
     return answer.replace("*", "").strip() or UNSUPPORTED_ANSWER
 
 
+def _context_source_ids(context):
+    return set(re.findall(
+        r"(?m)^[ \t]*\[(S\d+)\][ \t]*\r?\n[ \t]*Source:",
+        context or "",
+    ))
+
+
+def _enforce_grounding(answer, context):
+    if answer == UNSUPPORTED_ANSWER:
+        return answer
+
+    allowed_ids = _context_source_ids(context)
+    cited_ids = {
+        f"S{number}"
+        for number in re.findall(r"\[S(\d+)\]", answer)
+    }
+    if not allowed_ids or not cited_ids or not cited_ids <= allowed_ids:
+        return UNSUPPORTED_ANSWER
+    return answer
+
+
 def _request_completion(question, context, max_tokens, retry=False):
     retry_instruction = ""
     if retry:
@@ -181,7 +203,8 @@ def generate_answer(question, context):
         "attempts": 2 if retry_used else 1,
     }
     raw_content = final_choice.message.content or ""
-    return _clean_answer(raw_content)
+    answer = _clean_answer(raw_content)
+    return _enforce_grounding(answer, context)
 
 
 def get_last_generation_metadata() -> dict:

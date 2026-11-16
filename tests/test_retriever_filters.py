@@ -1,6 +1,6 @@
 import unittest
 
-from rag.retriever import _is_duplicate_chunk, _postprocess_results
+from rag.retriever import _eligible_chunks, _is_duplicate_chunk, _postprocess_results
 
 
 class RetrieverFilterTests(unittest.TestCase):
@@ -39,6 +39,22 @@ class RetrieverFilterTests(unittest.TestCase):
         })
         filtered = _postprocess_results(chunks, 5, comprehensive=False)
         self.assertLessEqual(sum(item["source"] == "a.txt" for item in filtered), 3)
+
+    def test_low_confidence_chunks_are_rejected(self):
+        eligible, comprehensive = _eligible_chunks(
+            [{"score": 0.0}, {"score": 0.29}],
+            "What is the capital of France?",
+        )
+        self.assertFalse(comprehensive)
+        self.assertEqual(eligible, [])
+
+    def test_comprehensive_queries_use_the_lower_cutoff(self):
+        eligible, comprehensive = _eligible_chunks(
+            [{"score": 0.25}],
+            "List all course requirements",
+        )
+        self.assertTrue(comprehensive)
+        self.assertEqual(len(eligible), 1)
 
 
 if __name__ == "__main__":

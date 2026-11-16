@@ -8,7 +8,11 @@ from pathlib import Path
 import chromadb
 from dotenv import load_dotenv
 from sentence_transformers import CrossEncoder, SentenceTransformer  # type: ignore[import-not-found]
-from rag.config import RAG_TOP_K
+from rag.config import (
+    RAG_COMPREHENSIVE_MIN_SCORE,
+    RAG_MIN_SCORE,
+    RAG_TOP_K,
+)
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 ENV_FILE = PROJECT_ROOT / ".env"
@@ -34,9 +38,6 @@ RERANK_MODEL_NAME = os.getenv(
     "cross-encoder/ms-marco-MiniLM-L-6-v2",
 )
 RERANK_CANDIDATES = max(int(os.getenv("RAG_RERANK_CANDIDATES", "10")), 1)
-COMPREHENSIVE_MIN_SCORE = float(
-    os.getenv("RAG_COMPREHENSIVE_MIN_SCORE", "0.2")
-)
 MAX_CHUNKS_PER_SOURCE = max(int(os.getenv("RAG_MAX_CHUNKS_PER_SOURCE", "3")), 0)
 RERANK_MIN_SCORE = (
     float(os.getenv("RAG_RERANK_MIN_SCORE"))
@@ -372,6 +373,16 @@ def _is_comprehensive(question: str) -> bool:
     return False
 
 
+def _eligible_chunks(chunks: list[dict], question: str) -> tuple[list[dict], bool]:
+    comprehensive = _is_comprehensive(question)
+    minimum_score = (
+        min(RAG_MIN_SCORE, RAG_COMPREHENSIVE_MIN_SCORE)
+        if comprehensive
+        else RAG_MIN_SCORE
+    )
+    return [chunk for chunk in chunks if chunk["score"] >= minimum_score], comprehensive
+
+
 def _postprocess_results(chunks: list[dict], k: int, comprehensive: bool) -> list[dict]:
     unique: list[dict] = []
     for chunk in chunks:
@@ -454,14 +465,7 @@ def retrieve(
         ),
         reverse=True,
     )
-    min_score = float(os.getenv("RAG_MIN_SCORE", "0.3"))
-    is_comprehensive = _is_comprehensive(question)
-    effective_min_score = (
-        min(min_score, COMPREHENSIVE_MIN_SCORE)
-        if is_comprehensive
-        else min_score
-    )
-    eligible = [chunk for chunk in chunks if chunk["score"] >= effective_min_score]
+    eligible, is_comprehensive = _eligible_chunks(chunks, question)
 
     if RERANK_ENABLED and eligible:
         candidates = eligible[:max(k, RERANK_CANDIDATES)]

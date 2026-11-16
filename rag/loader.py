@@ -4,6 +4,7 @@ import logging
 from pathlib import Path
 from typing import Iterable
 import re
+from collections import Counter
 
 from pypdf import PdfReader
 
@@ -98,7 +99,6 @@ def _read_pdf(path: Path) -> str:
     raw_pages = [page.extract_text() or "" for page in reader.pages]
     cleaned_pages = []
     page_lines = []
-    repeated_lines = {}
 
     for page_number, raw_page in enumerate(raw_pages, start=1):
         non_printable = sum(
@@ -129,9 +129,23 @@ def _read_pdf(path: Path) -> str:
                 lines.append("")
                 continue
             lines.append(line)
-            normalized = line.casefold()
-            repeated_lines[normalized] = repeated_lines.get(normalized, 0) + 1
         page_lines.append(lines)
+
+    header_lines = Counter()
+    footer_lines = Counter()
+    for lines in page_lines:
+        non_empty = [line.casefold() for line in lines if line]
+        header_lines.update(non_empty[:2])
+        footer_lines.update(non_empty[-2:])
+    repeated_edge_lines = {
+        line
+        for line, count in header_lines.items()
+        if count >= 2
+    } | {
+        line
+        for line, count in footer_lines.items()
+        if count >= 2
+    }
 
     for lines in page_lines:
         cleaned_lines = []
@@ -141,7 +155,7 @@ def _read_pdf(path: Path) -> str:
             is_repeated_header_or_footer = (
                 bool(line)
                 and len(line) <= 120
-                and repeated_lines.get(normalized, 0) >= 2
+                and normalized in repeated_edge_lines
             )
             if is_page_marker or is_repeated_header_or_footer:
                 continue

@@ -24,7 +24,7 @@ def _runtime_evaluation_config(k):
         "search_mode": retriever.DEFAULT_SEARCH_MODE,
         "hybrid_semantic_weight": retriever.HYBRID_SEMANTIC_WEIGHT,
         "min_score": float(os.getenv("RAG_MIN_SCORE", "0.3")),
-        "comprehensive_min_score": retriever.COMPREHENSIVE_MIN_SCORE,
+        "comprehensive_min_score": retriever.RAG_COMPREHENSIVE_MIN_SCORE,
         "rerank_enabled": retriever.RERANK_ENABLED,
         "rerank_model": retriever.RERANK_MODEL_NAME,
         "rerank_candidates": retriever.RERANK_CANDIDATES,
