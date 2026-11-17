@@ -12,4 +12,5 @@ env/
 storage/chroma/
 storage/manifest.json
 storage/*.tmp
+data/failed/
 .DS_Store

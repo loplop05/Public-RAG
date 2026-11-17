@@ -111,7 +111,16 @@ for path, source, is_new in document_files():
 
     loaded = load_documents(path)
     if not loaded:
+        old_ids = set(old.get("ids", [])) if old else set()
+        if old_ids:
+            collection.delete(ids=list(old_ids))
+        manifest["files"][source] = {
+            "hash": file_hash,
+            "ids": [],
+        }
         print("SKIPPED EMPTY:", source)
+        if is_new:
+            move_to_processed(path, source)
         continue
     text = loaded[0].text
 

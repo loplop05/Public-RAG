@@ -2,6 +2,7 @@ import json
 import mimetypes
 import subprocess
 import sys
+from uuid import uuid4
 from email import policy
 from email.parser import BytesParser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -18,8 +19,29 @@ from rag.config import RAG_TOP_K
 ROOT = Path(__file__).resolve().parent
 WEB_DIR = ROOT / "web"
 RAW_DIR = ROOT / "data" / "raw"
+FAILED_DIR = ROOT / "data" / "failed"
 ALLOWED_EXTENSIONS = {".txt", ".md", ".pdf"}
 INGEST_LOCK = Lock()
+
+
+def _quarantine_failed_files(paths, failed_dir=None):
+    destination_dir = Path(failed_dir or FAILED_DIR)
+    moved = []
+    existing_names = set()
+    for path in paths:
+        path = Path(path)
+        if not path.exists():
+            continue
+        destination_dir.mkdir(parents=True, exist_ok=True)
+        destination = destination_dir / path.name
+        if destination.name in existing_names or destination.exists():
+            destination = destination_dir / (
+                f"{path.stem}-{uuid4().hex}{path.suffix}"
+            )
+        path.replace(destination)
+        existing_names.add(destination.name)
+        moved.append(destination)
+    return moved
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -71,6 +93,7 @@ class Handler(SimpleHTTPRequestHandler):
             self._json({"error": str(error)}, status=500)
 
     def handle_upload(self):
+        written_paths = []
         try:
             content_length = int(self.headers.get("Content-Length", 0))
             if content_length <= 0:
@@ -88,33 +111,45 @@ class Handler(SimpleHTTPRequestHandler):
                 + body
             )
 
-            RAW_DIR.mkdir(parents=True, exist_ok=True)
             uploaded = []
-            # Multipart form fields use Content-Disposition: form-data, which
-            # is not always returned by email.message.iter_attachments().
-            # Walk leaf parts instead so browser-uploaded files are detected
-            # consistently across browsers and clients.
-            for part in message.walk():
-                if part.is_multipart():
-                    continue
-                filename = part.get_filename()
-                if not filename:
-                    continue
-                safe_name = Path(filename).name
-                extension = Path(safe_name).suffix.lower()
-                if extension not in ALLOWED_EXTENSIONS:
-                    raise ValueError(
-                        f"Unsupported file type: {extension or '<none>'}. "
-                        "Use TXT, MD, or PDF."
-                    )
-                destination = RAW_DIR / safe_name
-                destination.write_bytes(part.get_payload(decode=True) or b"")
-                uploaded.append(safe_name)
-
-            if not uploaded:
-                raise ValueError("No supported documents were uploaded")
-
             with INGEST_LOCK:
+                RAW_DIR.mkdir(parents=True, exist_ok=True)
+                names = set()
+                # Multipart form fields use Content-Disposition: form-data,
+                # which is not always returned by iter_attachments(). Walk
+                # leaf parts so browser uploads are detected consistently.
+                for part in message.walk():
+                    if part.is_multipart():
+                        continue
+                    filename = part.get_filename()
+                    if not filename:
+                        continue
+                    safe_name = Path(filename).name
+                    extension = Path(safe_name).suffix.lower()
+                    if extension not in ALLOWED_EXTENSIONS:
+                        raise ValueError(
+                            f"Unsupported file type: {extension or '<none>'}. "
+                            "Use TXT, MD, or PDF."
+                        )
+                    if safe_name in names:
+                        raise ValueError(
+                            f"Duplicate filename in upload: {safe_name}"
+                        )
+                    destination = RAW_DIR / safe_name
+                    if destination.exists():
+                        raise ValueError(
+                            f"File is already queued for indexing: {safe_name}"
+                        )
+                    destination.write_bytes(
+                        part.get_payload(decode=True) or b""
+                    )
+                    written_paths.append(destination)
+                    names.add(safe_name)
+                    uploaded.append(safe_name)
+
+                if not uploaded:
+                    raise ValueError("No supported documents were uploaded")
+
                 process = subprocess.run(
                     [sys.executable, "ingest.py"],
                     cwd=ROOT,
@@ -132,6 +167,11 @@ class Handler(SimpleHTTPRequestHandler):
 
             self._json({"files": uploaded, "message": "Documents indexed successfully", "log": output})
         except Exception as error:
+            quarantined = _quarantine_failed_files(written_paths)
+            if quarantined:
+                error = RuntimeError(
+                    f"{error} Failed files were moved to {FAILED_DIR}."
+                )
             self._json({"error": str(error)}, status=400)
 
     def do_GET(self):
