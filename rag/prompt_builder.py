@@ -1,11 +1,17 @@
 
+import re
+
+
 def build_context(chunks, question=None):
     if question:
         comprehensive_terms = (
             "list", "all", "each", "every", "divided", "breakdown",
             "requirements", "modules", "percentages", "percentage",
         )
-        if any(term in question.lower() for term in comprehensive_terms):
+        if any(
+            re.search(rf"\b{re.escape(term)}\b", question, re.IGNORECASE)
+            for term in comprehensive_terms
+        ):
             chunks = sorted(
                 chunks,
                 key=lambda chunk: (

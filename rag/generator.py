@@ -105,8 +105,7 @@ def _clean_answer(raw_content):
         lines = answer.splitlines()
         answer = "\n".join(lines[1:-1]).strip()
 
-    # Keep the display consistent with the user's no-asterisks preference.
-    return answer.replace("*", "").strip() or UNSUPPORTED_ANSWER
+    return answer
 
 
 def _context_source_ids(context):

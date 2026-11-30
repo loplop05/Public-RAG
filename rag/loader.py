@@ -77,10 +77,30 @@ def load_documents(paths: str | Path | Iterable[str | Path]) -> list[Document]:
 def _read_text(path: Path) -> str:
     data = path.read_bytes()
 
-    # Uploaded text files commonly come from Windows editors and may be
-    # UTF-8, UTF-8 with BOM, UTF-16, or Windows-1252. Try strict decoding in
-    # that order so valid text is preserved without silently dropping bytes.
-    encodings = ("utf-8-sig", "utf-16", "utf-16-le", "utf-16-be", "cp1252")
+    # Detect BOM-less UTF-16 before UTF-8, which can decode its NUL bytes.
+    if data.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return data.decode("utf-16")
+
+    sample = data[:4096]
+    even_bytes = sample[::2]
+    odd_bytes = sample[1::2]
+    even_null_ratio = even_bytes.count(0) / max(len(even_bytes), 1)
+    odd_null_ratio = odd_bytes.count(0) / max(len(odd_bytes), 1)
+    if odd_null_ratio >= 0.75:
+        utf16_encodings = ("utf-16-le", "utf-16-be")
+    elif even_null_ratio >= 0.75:
+        utf16_encodings = ("utf-16-be", "utf-16-le")
+    else:
+        utf16_encodings = ()
+
+    for encoding in utf16_encodings:
+        try:
+            return data.decode(encoding)
+        except UnicodeDecodeError:
+            continue
+
+    # Uploaded text files also commonly use UTF-8 with a BOM or Windows-1252.
+    encodings = ("utf-8-sig", "cp1252")
     for encoding in encodings:
         try:
             return data.decode(encoding)

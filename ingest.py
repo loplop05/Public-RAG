@@ -1,28 +1,25 @@
 
-from pathlib import Path
-from hashlib import sha256
 import json
+import os
+from hashlib import sha256
+from pathlib import Path
 
 import chromadb
 from sentence_transformers import SentenceTransformer
-from rag.chunker import chunk_text_with_metadata
 from dotenv import load_dotenv
+
+from rag.chunker import chunk_text_with_metadata
+from rag.config import resolve_project_path
 from rag.loader import PDF_CLEANUP_VERSION, load_documents
-import os
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 ENV_FILE = PROJECT_ROOT / ".env"
 load_dotenv(dotenv_path=ENV_FILE)
 
 # 1. Configuration
-def project_path(env_name, default):
-    path = Path(os.getenv(env_name) or default)
-    return path if path.is_absolute() else PROJECT_ROOT / path
-
-
-RAW_DOCS = project_path("RAG_DOCS_DIR", "data/raw")
-PROCESSED_DOCS = project_path("RAG_PROCESSED_DIR", "data/processed")
-STORAGE = project_path("RAG_STORAGE_DIR", "storage")
+RAW_DOCS = resolve_project_path("RAG_DOCS_DIR", "data/raw")
+PROCESSED_DOCS = resolve_project_path("RAG_PROCESSED_DIR", "data/processed")
+STORAGE = resolve_project_path("RAG_STORAGE_DIR", "storage")
 STORAGE.mkdir(exist_ok=True)
 PROCESSED_DOCS.mkdir(parents=True, exist_ok=True)
 

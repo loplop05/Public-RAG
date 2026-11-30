@@ -31,6 +31,11 @@ def _bounded_float(name: str, default: float) -> float:
     return value
 
 
+def resolve_project_path(env_name: str, default: str) -> Path:
+    path = Path(os.getenv(env_name) or default)
+    return path if path.is_absolute() else PROJECT_ROOT / path
+
+
 RAG_TOP_K = _positive_int("RAG_TOP_K", 5)
 RAG_MIN_SCORE = _bounded_float("RAG_MIN_SCORE", 0.3)
 RAG_COMPREHENSIVE_MIN_SCORE = _bounded_float(

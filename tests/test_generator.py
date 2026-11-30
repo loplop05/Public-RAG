@@ -41,6 +41,12 @@ class GeneratorTests(unittest.TestCase):
             generator.UNSUPPORTED_ANSWER,
         )
 
+    def test_answer_cleanup_preserves_asterisks_in_technical_text(self):
+        self.assertEqual(
+            generator._clean_answer("Use *.py and calculate 2 * 3 [S1]."),
+            "Use *.py and calculate 2 * 3 [S1].",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

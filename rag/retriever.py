@@ -383,7 +383,12 @@ def _eligible_chunks(chunks: list[dict], question: str) -> tuple[list[dict], boo
     return [chunk for chunk in chunks if chunk["score"] >= minimum_score], comprehensive
 
 
-def _postprocess_results(chunks: list[dict], k: int, comprehensive: bool) -> list[dict]:
+def _postprocess_results(
+    chunks: list[dict],
+    k: int,
+    comprehensive: bool,
+    limit: int | None = None,
+) -> list[dict]:
     unique: list[dict] = []
     for chunk in chunks:
         if not _is_duplicate_chunk(chunk, unique):
@@ -400,7 +405,7 @@ def _postprocess_results(chunks: list[dict], k: int, comprehensive: bool) -> lis
             limited.append(chunk)
         unique = limited
 
-    return unique[:k]
+    return unique[:limit if limit is not None else k]
 
 
 def retrieve(
@@ -468,7 +473,12 @@ def retrieve(
     eligible, is_comprehensive = _eligible_chunks(chunks, question)
 
     if RERANK_ENABLED and eligible:
-        candidates = eligible[:max(k, RERANK_CANDIDATES)]
+        candidates = _postprocess_results(
+            eligible,
+            k,
+            is_comprehensive,
+            limit=max(k, RERANK_CANDIDATES),
+        )
         try:
             pairs = [(question, chunk["text"]) for chunk in candidates]
             rerank_scores = _get_reranker().predict(

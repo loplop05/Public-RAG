@@ -85,7 +85,7 @@ def chunk_text_with_metadata(
         title = _section_title(lines, plain_pdf=plain_pdf)
 
         # Keep a document title with its first content section.
-        if lines and lines[0].startswith("#") and index + 1 < len(raw_sections):
+        if len(lines) == 1 and lines[0].startswith("#") and index + 1 < len(raw_sections):
             next_lines = [
                 line.strip()
                 for line in raw_sections[index + 1].splitlines()

@@ -40,6 +40,35 @@ class RetrieverFilterTests(unittest.TestCase):
         filtered = _postprocess_results(chunks, 5, comprehensive=False)
         self.assertLessEqual(sum(item["source"] == "a.txt" for item in filtered), 3)
 
+    def test_rerank_pool_applies_source_cap_before_candidate_limit(self):
+        chunks = [
+            {
+                "source": "a.txt",
+                "chunk_index": index,
+                "word_start": index * 10,
+                "word_end": index * 10 + 5,
+                "section_title": f"Section {index}",
+                "text": f"Unique evidence {index}",
+            }
+            for index in range(10)
+        ]
+        chunks.extend([
+            {
+                "source": "b.txt",
+                "chunk_index": index,
+                "word_start": index * 10,
+                "word_end": index * 10 + 5,
+                "section_title": f"Other {index}",
+                "text": f"Other evidence {index}",
+            }
+            for index in range(2)
+        ])
+
+        candidates = _postprocess_results(chunks, 5, False, limit=10)
+
+        self.assertEqual(len(candidates), 5)
+        self.assertIn("b.txt", {chunk["source"] for chunk in candidates})
+
     def test_low_confidence_chunks_are_rejected(self):
         eligible, comprehensive = _eligible_chunks(
             [{"score": 0.0}, {"score": 0.29}],
