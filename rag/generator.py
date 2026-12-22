@@ -1,25 +1,13 @@
 
 import json
-import os
 import re
-from pathlib import Path
 
-from dotenv import load_dotenv
 from openai import OpenAI
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-ENV_FILE = PROJECT_ROOT / ".env"
-load_dotenv(dotenv_path=ENV_FILE)
-
-MODEL = (os.getenv("OPENAI_MODEL") or "gpt-4o-mini").strip()
-MAX_OUTPUT_TOKENS = int(os.getenv("OPENAI_MAX_OUTPUT_TOKENS") or "512")
-RETRY_MAX_OUTPUT_TOKENS = max(
-    int(os.getenv("OPENAI_RETRY_MAX_OUTPUT_TOKENS") or "2048"),
-    MAX_OUTPUT_TOKENS,
+from rag.config import (
+    ENV_FILE, MODEL, MAX_OUTPUT_TOKENS, RETRY_MAX_OUTPUT_TOKENS,
+    TEMPERATURE, API_KEY, BASE_URL,
 )
-TEMPERATURE = float(os.getenv("OPENAI_TEMPERATURE") or "0.2")
-API_KEY = os.getenv("OPENAI_API_KEY", "").strip()
-BASE_URL = (os.getenv("OPENAI_BASE_URL") or "").strip()
 
 if not MODEL:
     raise RuntimeError("Set OPENAI_MODEL in your .env file")

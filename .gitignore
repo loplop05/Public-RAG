@@ -11,6 +11,8 @@ env/
 .ruff_cache/
 storage/chroma/
 storage/manifest.json
+storage/evaluation_history.jsonl
+storage/answer_evaluation_cache.json
 storage/*.tmp
 data/failed/
 .DS_Store

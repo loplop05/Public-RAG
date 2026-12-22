@@ -1,52 +1,16 @@
 import math
-import os
 import re
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
-from pathlib import Path
 
 import chromadb
-from dotenv import load_dotenv
 from sentence_transformers import CrossEncoder, SentenceTransformer  # type: ignore[import-not-found]
 from rag.config import (
-    RAG_COMPREHENSIVE_MIN_SCORE,
-    RAG_MIN_SCORE,
-    RAG_TOP_K,
-)
-
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-ENV_FILE = PROJECT_ROOT / ".env"
-load_dotenv(dotenv_path=ENV_FILE)
-
-# The embedding configuration is shared with ingestion.
-MODEL_NAME = os.getenv("EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
-STORAGE_DIR = Path(os.getenv("RAG_STORAGE_DIR") or "storage")
-if not STORAGE_DIR.is_absolute():
-    STORAGE_DIR = PROJECT_ROOT / STORAGE_DIR
-DB_PATH = str(STORAGE_DIR / "chroma")
-COLLECTION_NAME = os.getenv("RAG_COLLECTION", "rag_documents_v1")
-
-DEFAULT_SEARCH_MODE = (os.getenv("RAG_SEARCH_MODE") or "hybrid").strip().lower()
-HYBRID_SEMANTIC_WEIGHT = float(os.getenv("RAG_HYBRID_SEMANTIC_WEIGHT", "0.65"))
-if not 0 <= HYBRID_SEMANTIC_WEIGHT <= 1:
-    raise ValueError("RAG_HYBRID_SEMANTIC_WEIGHT must be between 0 and 1")
-RERANK_ENABLED = (os.getenv("RAG_RERANK_ENABLED") or "true").strip().lower() in {
-    "1", "true", "yes", "on"
-}
-RERANK_MODEL_NAME = os.getenv(
-    "RAG_RERANK_MODEL",
-    "cross-encoder/ms-marco-MiniLM-L-6-v2",
-)
-RERANK_CANDIDATES = max(int(os.getenv("RAG_RERANK_CANDIDATES", "10")), 1)
-MAX_CHUNKS_PER_SOURCE = max(int(os.getenv("RAG_MAX_CHUNKS_PER_SOURCE", "3")), 0)
-RERANK_MIN_SCORE = (
-    float(os.getenv("RAG_RERANK_MIN_SCORE"))
-    if os.getenv("RAG_RERANK_MIN_SCORE") not in {None, ""}
-    else None
-)
-RERANK_RELATIVE_CUTOFF = max(
-    float(os.getenv("RAG_RERANK_RELATIVE_CUTOFF", "2.0")),
-    0.0,
+    CHUNK_SIZE, OVERLAP, MODEL_NAME, DB_PATH, COLLECTION_NAME,
+    DEFAULT_SEARCH_MODE, HYBRID_SEMANTIC_WEIGHT, RERANK_ENABLED,
+    RERANK_MODEL_NAME, RERANK_CANDIDATES, MAX_CHUNKS_PER_SOURCE,
+    RERANK_MIN_SCORE, RERANK_RELATIVE_CUTOFF,
+    RAG_COMPREHENSIVE_MIN_SCORE, RAG_MIN_SCORE, RAG_TOP_K,
 )
 
 # Initialize the database immediately, but load the embedding model only when
@@ -105,8 +69,8 @@ def get_chunk_export() -> dict:
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "collection": COLLECTION_NAME,
         "chunking": {
-            "chunk_size": int(os.getenv("RAG_CHUNK_SIZE", "180")),
-            "overlap": int(os.getenv("RAG_CHUNK_OVERLAP", "30")),
+            "chunk_size": CHUNK_SIZE,
+            "overlap": OVERLAP,
         },
         "total_documents": len(documents),
         "total_chunks": len(records),

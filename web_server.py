@@ -13,11 +13,11 @@ from rag.prompt_builder import build_context
 from rag.retriever import get_chunk_export, refresh_collection, retrieve
 from rag.generator import generate_answer
 from rag.evaluation import record_evaluation_run, run_answer_evaluation, run_evaluation
-from rag.config import RAG_TOP_K, resolve_project_path
+from rag.config import PROJECT_ROOT, RAG_TOP_K, RAW_DOCS
 
-ROOT = Path(__file__).resolve().parent
+ROOT = PROJECT_ROOT
 WEB_DIR = ROOT / "web"
-RAW_DIR = resolve_project_path("RAG_DOCS_DIR", "data/raw")
+RAW_DIR = RAW_DOCS
 FAILED_DIR = ROOT / "data" / "failed"
 ALLOWED_EXTENSIONS = {".txt", ".md", ".pdf"}
 INGEST_LOCK = Lock()

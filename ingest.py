@@ -1,39 +1,28 @@
 
 import json
-import os
 from hashlib import sha256
-from pathlib import Path
 
 import chromadb
 from sentence_transformers import SentenceTransformer
-from dotenv import load_dotenv
 
 from rag.chunker import chunk_text_with_metadata
-from rag.config import resolve_project_path
+from rag.config import (
+    RAW_DOCS, PROCESSED_DOCS, STORAGE_DIR as STORAGE,
+    MODEL_NAME, CHUNK_SIZE, OVERLAP, COLLECTION_NAME,
+)
 from rag.loader import PDF_CLEANUP_VERSION, load_documents
 
-PROJECT_ROOT = Path(__file__).resolve().parent
-ENV_FILE = PROJECT_ROOT / ".env"
-load_dotenv(dotenv_path=ENV_FILE)
-
 # 1. Configuration
-RAW_DOCS = resolve_project_path("RAG_DOCS_DIR", "data/raw")
-PROCESSED_DOCS = resolve_project_path("RAG_PROCESSED_DIR", "data/processed")
-STORAGE = resolve_project_path("RAG_STORAGE_DIR", "storage")
 STORAGE.mkdir(exist_ok=True)
 PROCESSED_DOCS.mkdir(parents=True, exist_ok=True)
 
 MANIFEST_PATH = STORAGE / "manifest.json"
 
-MODEL_NAME = os.getenv("EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
-CHUNK_SIZE = int(os.getenv("RAG_CHUNK_SIZE", "180"))
-OVERLAP = int(os.getenv("RAG_CHUNK_OVERLAP", "30"))
-
 CONFIG = {
     "model": MODEL_NAME,
     "chunk_size": CHUNK_SIZE,
     "overlap": OVERLAP,
-    "collection": os.getenv("RAG_COLLECTION", "rag_documents_v1"),
+    "collection": COLLECTION_NAME,
     "processed_dir": str(PROCESSED_DOCS),
     "text_cleanup": PDF_CLEANUP_VERSION,
 }
@@ -44,7 +33,7 @@ client = chromadb.PersistentClient(
 )
 
 collection = client.get_or_create_collection(
-    name=os.getenv("RAG_COLLECTION", "rag_documents_v1")
+    name=COLLECTION_NAME
 )
 if not RAW_DOCS.is_dir():
     raise FileNotFoundError(f"Missing documents directory: {RAW_DOCS}")

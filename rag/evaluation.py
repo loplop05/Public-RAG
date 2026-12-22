@@ -1,6 +1,5 @@
 import hashlib
 import json
-import os
 import re
 import sys
 import time
@@ -8,13 +7,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
-from rag.config import PROJECT_ROOT, RAG_TOP_K
-
-
-FULL_EVAL_CACHE_PATH = PROJECT_ROOT / "storage" / "answer_evaluation_cache.json"
-EVALUATION_HISTORY_PATH = PROJECT_ROOT / "storage" / "evaluation_history.jsonl"
-FULL_EVAL_DELAY = max(float(os.getenv("RAG_FULL_EVAL_DELAY", "0.25")), 0.0)
-FULL_EVAL_RETRIES = max(int(os.getenv("RAG_FULL_EVAL_RETRIES", "2")), 0)
+from rag.config import (
+    RAG_TOP_K, RAG_MIN_SCORE, CHUNK_SIZE, OVERLAP,
+    FULL_EVAL_CACHE_PATH, EVALUATION_HISTORY_PATH,
+    FULL_EVAL_DELAY, FULL_EVAL_RETRIES, evaluation_model,
+)
 
 
 def _runtime_evaluation_config(k):
@@ -23,7 +20,7 @@ def _runtime_evaluation_config(k):
     return {
         "search_mode": retriever.DEFAULT_SEARCH_MODE,
         "hybrid_semantic_weight": retriever.HYBRID_SEMANTIC_WEIGHT,
-        "min_score": float(os.getenv("RAG_MIN_SCORE", "0.3")),
+        "min_score": RAG_MIN_SCORE,
         "comprehensive_min_score": retriever.RAG_COMPREHENSIVE_MIN_SCORE,
         "rerank_enabled": retriever.RERANK_ENABLED,
         "rerank_model": retriever.RERANK_MODEL_NAME,
@@ -31,8 +28,8 @@ def _runtime_evaluation_config(k):
         "rerank_min_score": retriever.RERANK_MIN_SCORE,
         "rerank_relative_cutoff": retriever.RERANK_RELATIVE_CUTOFF,
         "max_chunks_per_source": retriever.MAX_CHUNKS_PER_SOURCE,
-        "chunk_size": int(os.getenv("RAG_CHUNK_SIZE", "180")),
-        "overlap": int(os.getenv("RAG_CHUNK_OVERLAP", "30")),
+        "chunk_size": CHUNK_SIZE,
+        "overlap": OVERLAP,
         "k": k,
     }
 
@@ -1020,7 +1017,7 @@ def run_answer_evaluation(
     cases = EVAL_CASES[:limit] if limit is not None else EVAL_CASES
     cache_path = Path(cache_path or FULL_EVAL_CACHE_PATH)
     cache = _load_answer_cache(cache_path)
-    model = model or os.getenv("OPENAI_MODEL") or ""
+    model = model or evaluation_model()
     delay = FULL_EVAL_DELAY if delay is None else max(float(delay), 0.0)
     retries = FULL_EVAL_RETRIES if retries is None else max(int(retries), 0)
     results = []
