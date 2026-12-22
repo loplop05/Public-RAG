@@ -1,9 +1,11 @@
 import math
 import re
+from pathlib import Path
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 
 import chromadb
+from rag.index_store import IndexReader
 from sentence_transformers import CrossEncoder, SentenceTransformer  # type: ignore[import-not-found]
 from rag.config import (
     CHUNK_SIZE, OVERLAP, MODEL_NAME, DB_PATH, COLLECTION_NAME,
@@ -15,17 +17,21 @@ from rag.config import (
 
 # Initialize the database immediately, but load the embedding model only when
 # semantic or hybrid search is requested. Keyword-only queries do not need it.
-client = chromadb.PersistentClient(path=DB_PATH)
-collection = client.get_collection(name=COLLECTION_NAME)
+_reader = IndexReader(Path(DB_PATH).parent, COLLECTION_NAME)
+collection = _reader.open()
+client = _reader.client
 _model = None
 _reranker = None
 
 
 def refresh_collection() -> None:
     """Reload the Chroma collection after another process ingests documents."""
-    global client, collection
-    client = chromadb.PersistentClient(path=DB_PATH)
-    collection = client.get_collection(name=COLLECTION_NAME)
+    global client, collection, _reader
+    replacement = IndexReader(Path(DB_PATH).parent, COLLECTION_NAME)
+    refreshed = replacement.open()
+    previous = _reader
+    _reader, collection, client = replacement, refreshed, replacement.client
+    previous.close()
 
 
 def get_chunk_export() -> dict:

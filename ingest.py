@@ -1,185 +1,26 @@
+"""Command-line indexing, explicit migration, and pointer-only rollback."""
 
-import json
-from hashlib import sha256
-
-import chromadb
-from sentence_transformers import SentenceTransformer
-
-from rag.chunker import chunk_text_with_metadata
-from rag.config import (
-    RAW_DOCS, PROCESSED_DOCS, STORAGE_DIR as STORAGE,
-    MODEL_NAME, CHUNK_SIZE, OVERLAP, COLLECTION_NAME,
-)
-from rag.loader import PDF_CLEANUP_VERSION, load_documents
-
-# 1. Configuration
-STORAGE.mkdir(exist_ok=True)
-PROCESSED_DOCS.mkdir(parents=True, exist_ok=True)
-
-MANIFEST_PATH = STORAGE / "manifest.json"
-
-CONFIG = {
-    "model": MODEL_NAME,
-    "chunk_size": CHUNK_SIZE,
-    "overlap": OVERLAP,
-    "collection": COLLECTION_NAME,
-    "processed_dir": str(PROCESSED_DOCS),
-    "text_cleanup": PDF_CLEANUP_VERSION,
-}
-
-# 2. Open the persistent database
-client = chromadb.PersistentClient(
-    path=str(STORAGE / "chroma")
-)
-
-collection = client.get_or_create_collection(
-    name=COLLECTION_NAME
-)
-if not RAW_DOCS.is_dir():
-    raise FileNotFoundError(f"Missing documents directory: {RAW_DOCS}")
-
-# 3. Read the processing history
-if MANIFEST_PATH.exists():
-    manifest = json.loads(MANIFEST_PATH.read_text())
-else:
-    manifest = {"config": CONFIG, "files": {}}
-
-if manifest["config"] != CONFIG:
-    print("Configuration changed; rebuilding the generic document index.")
-    existing_ids = collection.get().get("ids", [])
-    if existing_ids:
-        collection.delete(ids=existing_ids)
-    manifest = {"config": CONFIG, "files": {}}
-
-model = None
-current_files = set()
+import argparse
+from rag import config
+from rag.index_store import IndexStore
+from rag.indexing import ingest
 
 
-def document_files():
-    """Yield raw files first, then already processed files.
-
-    The logical source stays relative to either folder, so moving a file
-    from raw to processed does not create a duplicate index entry.
-    """
-    seen = set()
-    for folder, is_new in ((RAW_DOCS, True), (PROCESSED_DOCS, False)):
-        for path in sorted(folder.rglob("*")):
-            if not path.is_file() or path.suffix.lower() not in {".txt", ".md", ".pdf"}:
-                continue
-            source = path.relative_to(folder).as_posix()
-            if source in seen:
-                continue
-            seen.add(source)
-            yield path, source, is_new
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    operation = parser.add_mutually_exclusive_group()
+    operation.add_argument("--migrate", action="store_true", help="Build a separate version without modifying the old database")
+    operation.add_argument("--rollback", action="store_true", help="Activate the preceding index version")
+    args = parser.parse_args(argv)
+    if args.rollback:
+        generation = IndexStore(config.STORAGE_DIR).rollback()
+        print("Active index:", generation or "legacy")
+        return generation
+    result = ingest(migrate=args.migrate)
+    print(result["log"], end="")
+    print("Active index:", result["generation"])
+    return result
 
 
-def move_to_processed(path, source):
-    destination = PROCESSED_DOCS / source
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    # Replace an older processed copy when a raw document with the same
-    # name is re-submitted.
-    path.replace(destination)
-    print("MOVED:", source, "->", destination.as_posix())
-
-# 4. Process documents
-for path, source, is_new in document_files():
-    current_files.add(source)
-
-    file_hash = sha256(path.read_bytes()).hexdigest()
-    old = manifest["files"].get(source)
-
-    # Key optimization: skip unchanged documents!
-    if old and old["hash"] == file_hash:
-        print("SKIPPED:", source)
-        if is_new:
-            move_to_processed(path, source)
-        continue
-
-    loaded = load_documents(path)
-    if not loaded:
-        old_ids = set(old.get("ids", [])) if old else set()
-        if old_ids:
-            collection.delete(ids=list(old_ids))
-        manifest["files"][source] = {
-            "hash": file_hash,
-            "ids": [],
-        }
-        print("SKIPPED EMPTY:", source)
-        if is_new:
-            move_to_processed(path, source)
-        continue
-    text = loaded[0].text
-
-    chunk_records = chunk_text_with_metadata(
-        text,
-        CHUNK_SIZE,
-        OVERLAP,
-        plain_pdf=path.suffix.lower() == ".pdf",
-    )
-    chunks = [record["text"] for record in chunk_records]
-
-    ids = [
-        sha256(f"{source}:{i}".encode()).hexdigest()
-        for i in range(len(chunks))
-    ]
-
-    if chunks:
-        # Load the model only when embedding is needed
-        if model is None:
-            model = SentenceTransformer(MODEL_NAME)
-
-        vectors = model.encode(
-            chunks,
-            normalize_embeddings=True
-        ).tolist()
-
-        collection.upsert(
-            ids=ids,
-            documents=chunks,
-            embeddings=vectors,
-            metadatas=[
-                {
-                    "source": source,
-                    "file_name": path.name,
-                    "file_type": path.suffix.lower().lstrip("."),
-                    "chunk_index": i,
-                    "section_title": record["section_title"],
-                    "word_start": record["word_start"],
-                    "word_end": record["word_end"],
-                }
-                for i, record in enumerate(chunk_records)
-            ]
-        )
-
-    # Delete obsolete chunks from the old version
-    old_ids = set(old["ids"]) if old else set()
-    stale_ids = list(old_ids - set(ids))
-
-    if stale_ids:
-        collection.delete(ids=stale_ids)
-
-    manifest["files"][source] = {
-        "hash": file_hash,
-        "ids": ids
-    }
-
-    print("INDEXED:", source, len(chunks), "chunks")
-    if is_new:
-        move_to_processed(path, source)
-
-# 5. Remove records for deleted documents
-for source in list(manifest["files"]):
-    if source not in current_files:
-        old_ids = manifest["files"][source]["ids"]
-        if old_ids:
-            collection.delete(ids=old_ids)
-
-        del manifest["files"][source]
-        print("REMOVED:", source)
-
-# 6. Save processing history
-temp_path = MANIFEST_PATH.with_suffix(".tmp")
-temp_path.write_text(json.dumps(manifest, indent=2))
-temp_path.replace(MANIFEST_PATH)
-
-print("Total stored chunks:", collection.count())
+if __name__ == "__main__":
+    main()

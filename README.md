@@ -42,11 +42,26 @@ Index the included documents, then start the existing local server:
 .\.venv\Scripts\python.exe web_server.py
 ```
 
+Existing indexes created before chunker versioning require an explicit migration:
+
+```powershell
+.\.venv\Scripts\python.exe ingest.py --migrate
+# Return to the preceding version if necessary:
+.\.venv\Scripts\python.exe ingest.py --rollback
+```
+
+Index builds use new `storage/versions/<generation>/` directories. Only a validated
+build is selected by an atomic `storage/active-index.json` pointer. Outdated
+manifests are refused rather than silently reused or rebuilt in place. Migration
+retains the original database and documents; rollback changes only the pointer.
+Readers use disposable snapshots because opening Chroma can write database bytes.
+Retained versions and incomplete builds are not automatically deleted.
+
 Open `http://localhost:8000`. Stop the server with Ctrl+C. Ingestion must run before
 startup on a fresh checkout because retrieval opens an existing Chroma collection.
 Additional `.txt`, `.md`, and `.pdf` files can be placed in `data/raw/`; ingestion
 moves them to `data/processed/`. Unchanged files are skipped on subsequent runs.
-Changing index configuration can rebuild the index, as before.
+Changing index configuration requires an explicit migration to a new version.
 
 ## Tests and retrieval evaluation
 

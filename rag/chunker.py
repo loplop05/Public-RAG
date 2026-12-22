@@ -1,5 +1,7 @@
 import re
 
+CHUNKER_VERSION = "markdown-sections-v2"
+
 
 def _looks_like_pdf_heading(lines: list[str], index: int) -> bool:
     if index >= len(lines):

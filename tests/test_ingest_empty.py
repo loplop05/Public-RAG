@@ -42,6 +42,7 @@ class EmptyDocumentIngestTests(unittest.TestCase):
                 "collection": "rag_documents_v1",
                 "processed_dir": str(processed_dir),
                 "text_cleanup": "pdf-cleanup-v1",
+                "chunker_version": "markdown-sections-v2",
             }
             manifest = {
                 "config": config,
@@ -83,12 +84,13 @@ class EmptyDocumentIngestTests(unittest.TestCase):
                     sys.executable,
                     "-c",
                     (
-                        "import chromadb, sys; "
-                        "client = chromadb.PersistentClient(path=sys.argv[1]); "
-                        "collection = client.get_collection('rag_documents_v1'); "
-                        "assert collection.get(ids=['old-id'])['ids'] == []"
+                        "import sys; from pathlib import Path; "
+                        "from rag.index_store import IndexReader; "
+                        "reader = IndexReader(Path(sys.argv[1]), 'rag_documents_v1'); "
+                        "collection = reader.open(); "
+                        "assert collection.get(ids=['old-id'])['ids'] == []; reader.close()"
                     ),
-                    str(storage_dir / "chroma"),
+                    str(storage_dir),
                 ],
                 capture_output=True,
                 text=True,
@@ -96,9 +98,12 @@ class EmptyDocumentIngestTests(unittest.TestCase):
             )
             self.assertEqual(verification.returncode, 0, verification.stderr)
             saved = json.loads(
-                (storage_dir / "manifest.json").read_text(encoding="utf-8")
+                (storage_dir / "versions" / json.loads((storage_dir / "active-index.json").read_text())["active"] / "manifest.json").read_text(encoding="utf-8")
             )
             self.assertEqual(saved["files"]["doc.txt"]["ids"], [])
+            from rag.index_store import IndexStore
+            store = IndexStore(storage_dir)
+            store.verify(store.state()["active"])
 
 
 if __name__ == "__main__":

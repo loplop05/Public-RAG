@@ -13,6 +13,9 @@ storage/chroma/
 storage/manifest.json
 storage/evaluation_history.jsonl
 storage/answer_evaluation_cache.json
+storage/versions/
+storage/active-index.json
+storage/.index.lock
 storage/*.tmp
 data/failed/
 .DS_Store
