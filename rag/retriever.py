@@ -1,12 +1,16 @@
+from __future__ import annotations
+
 import math
 import re
 from pathlib import Path
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
+from typing import TYPE_CHECKING, Self
+from rag.contracts import Evidence
 
-import chromadb
 from rag.index_store import IndexReader
-from sentence_transformers import CrossEncoder, SentenceTransformer  # type: ignore[import-not-found]
+if TYPE_CHECKING:
+    from sentence_transformers import CrossEncoder, SentenceTransformer
 from rag.config import (
     CHUNK_SIZE, OVERLAP, MODEL_NAME, DB_PATH, COLLECTION_NAME,
     DEFAULT_SEARCH_MODE, HYBRID_SEMANTIC_WEIGHT, RERANK_ENABLED,
@@ -14,74 +18,6 @@ from rag.config import (
     RERANK_MIN_SCORE, RERANK_RELATIVE_CUTOFF,
     RAG_COMPREHENSIVE_MIN_SCORE, RAG_MIN_SCORE, RAG_TOP_K,
 )
-
-# Initialize the database immediately, but load the embedding model only when
-# semantic or hybrid search is requested. Keyword-only queries do not need it.
-_reader = IndexReader(Path(DB_PATH).parent, COLLECTION_NAME)
-collection = _reader.open()
-client = _reader.client
-_model = None
-_reranker = None
-
-
-def refresh_collection() -> None:
-    """Reload the Chroma collection after another process ingests documents."""
-    global client, collection, _reader
-    replacement = IndexReader(Path(DB_PATH).parent, COLLECTION_NAME)
-    refreshed = replacement.open()
-    previous = _reader
-    _reader, collection, client = replacement, refreshed, replacement.client
-    previous.close()
-
-
-def get_chunk_export() -> dict:
-    """Return every indexed chunk grouped under its source document."""
-    records = _records_from_chroma(
-        collection.get(include=["documents", "metadatas"])
-    )
-    records.sort(key=lambda record: (
-        record.get("source", ""),
-        record.get("chunk_index", 0),
-        record.get("id", ""),
-    ))
-
-    documents_by_source = defaultdict(list)
-    for record in records:
-        documents_by_source[record.get("source", "unknown")].append(record)
-
-    documents = []
-    for source, source_records in documents_by_source.items():
-        first_record = source_records[0]
-        documents.append({
-            "source": source,
-            "file_name": first_record.get("file_name", ""),
-            "file_type": first_record.get("file_type", ""),
-            "chunk_count": len(source_records),
-            "chunks": [
-                {
-                    "id": record.get("id"),
-                    "chunk_index": record.get("chunk_index"),
-                    "section_title": record.get("section_title", ""),
-                    "word_start": record.get("word_start"),
-                    "word_end": record.get("word_end"),
-                    "text": record.get("text", ""),
-                }
-                for record in source_records
-            ],
-        })
-
-    return {
-        "schema_version": "1.0",
-        "generated_at": datetime.now(timezone.utc).isoformat(),
-        "collection": COLLECTION_NAME,
-        "chunking": {
-            "chunk_size": CHUNK_SIZE,
-            "overlap": OVERLAP,
-        },
-        "total_documents": len(documents),
-        "total_chunks": len(records),
-        "documents": documents,
-    }
 
 STOP_WORDS = {
     "what", "when", "where", "which", "who", "how", "does", "do",
@@ -128,20 +64,6 @@ def _keep_token(token: str) -> bool:
 
 def _terms(value: str) -> set[str]:
     return {token for token in _tokenize(value) if _keep_token(token)}
-
-
-def _get_model() -> SentenceTransformer:
-    global _model
-    if _model is None:
-        _model = SentenceTransformer(MODEL_NAME)
-    return _model
-
-
-def _get_reranker() -> CrossEncoder:
-    global _reranker
-    if _reranker is None:
-        _reranker = CrossEncoder(RERANK_MODEL_NAME)
-    return _reranker
 
 
 def _canonical_search_mode(
@@ -193,31 +115,6 @@ def _records_from_chroma(result: dict, nested: bool = False) -> list[dict]:
             "word_end": (metadata or {}).get("word_end"),
         })
     return records
-
-
-def _load_records(question: str, mode: str, source: str | None) -> list[dict]:
-    where = {"source": source} if source is not None else None
-
-    if mode in {"semantic", "hybrid"}:
-        question_vector = _get_model().encode(
-            question,
-            normalize_embeddings=True,
-        ).tolist()
-        options = {
-            "query_embeddings": [question_vector],
-            "n_results": collection.count(),
-            "include": ["documents", "metadatas", "distances"],
-        }
-        if where is not None:
-            options["where"] = where
-        return _records_from_chroma(collection.query(**options), nested=True)
-
-    options = {
-        "include": ["documents", "metadatas"],
-    }
-    if where is not None:
-        options["where"] = where
-    return _records_from_chroma(collection.get(**options))
 
 
 def _bm25_scores(question: str, records: list[dict]) -> list[float]:
@@ -378,106 +275,261 @@ def _postprocess_results(
     return unique[:limit if limit is not None else k]
 
 
-def retrieve(
-    question: str,
-    k: int | None = None,
-    source: str | None = None,
-    method: str | None = None,
-    mode: str | None = None,
-    search_type: str | None = None,
-):
-    """Retrieve relevant chunks with semantic, BM25, or hybrid ranking.
+class Retriever:
+    """Instance-owned retrieval resources; construction never opens a database."""
 
-    ``hybrid`` is the default and combines normalized semantic similarity with
-    normalized BM25 scores. ``method``, ``mode``, and ``search_type`` are
-    accepted as aliases so callers can use the name that fits their API.
-    """
-    question = question or ""
-    if not question.strip():
-        return []
-    if k is None:
-        k = RAG_TOP_K
-    if k < 1:
-        raise ValueError("k must be at least 1")
-    if collection.count() == 0:
-        return []
+    def __init__(self, storage=None, collection_name=COLLECTION_NAME,
+                 model_name=MODEL_NAME, rerank_model_name=RERANK_MODEL_NAME):
+        self.storage = Path(storage) if storage is not None else Path(DB_PATH).parent
+        self.collection_name = collection_name
+        self.model_name = model_name
+        self.rerank_model_name = rerank_model_name
+        self.collection = None
+        self.client = None
+        self._reader = None
+        self._model = None
+        self._reranker = None
 
-    selected_mode = _canonical_search_mode(method, mode, search_type)
-    chunks = _load_records(question, selected_mode, source)
-    if not chunks:
-        return []
+    def initialize(self) -> Self:
+        if self.collection is None:
+            self.refresh_collection()
+        return self
 
-    raw_keyword_scores = _bm25_scores(question, chunks)
-    keyword_scores = _normalize_scores(raw_keyword_scores)
-    semantic_scores = [
-        _semantic_score(chunk["distance"])
-        if selected_mode in {"semantic", "hybrid"}
-        else 0.0
-        for chunk in chunks
-    ]
+    def _require_initialized(self) -> None:
+        if self.collection is None:
+            raise RuntimeError("Initialize the retriever before using it")
 
-    for index, chunk in enumerate(chunks):
-        if selected_mode == "semantic":
-            final_score = semantic_scores[index]
-        elif selected_mode == "keyword":
-            final_score = keyword_scores[index]
-        else:
-            final_score = (
-                HYBRID_SEMANTIC_WEIGHT * semantic_scores[index]
-                + (1 - HYBRID_SEMANTIC_WEIGHT) * keyword_scores[index]
-            )
-        chunk["semantic_score"] = round(semantic_scores[index], 6)
-        chunk["keyword_score"] = round(keyword_scores[index], 6)
-        chunk["bm25_score"] = round(raw_keyword_scores[index], 6)
-        chunk["score"] = round(final_score, 6)
-        chunk["search_mode"] = selected_mode
+    def refresh_collection(self) -> None:
+        replacement = IndexReader(self.storage, self.collection_name)
+        refreshed = replacement.open()
+        previous = self._reader
+        self._reader, self.collection, self.client = replacement, refreshed, replacement.client
+        if previous is not None:
+            previous.close()
 
-    chunks.sort(
-        key=lambda chunk: (
-            chunk["score"],
-            chunk["keyword_score"],
-            chunk["semantic_score"],
-        ),
-        reverse=True,
-    )
-    eligible, is_comprehensive = _eligible_chunks(chunks, question)
+    def close(self) -> None:
+        if self._reader is not None:
+            self._reader.close()
+        self._reader = self.collection = self.client = None
+        self._model = self._reranker = None
 
-    if RERANK_ENABLED and eligible:
-        candidates = _postprocess_results(
-            eligible,
-            k,
-            is_comprehensive,
-            limit=max(k, RERANK_CANDIDATES),
+    def get_chunk_export(self) -> dict:
+        """Return every indexed chunk grouped under its source document."""
+        self._require_initialized()
+        records = _records_from_chroma(
+            self.collection.get(include=["documents", "metadatas"])
         )
-        try:
-            pairs = [(question, chunk["text"]) for chunk in candidates]
-            rerank_scores = _get_reranker().predict(
-                pairs,
-                show_progress_bar=False,
-            )
-            for chunk, rerank_score in zip(candidates, rerank_scores):
-                chunk["rerank_score"] = round(float(rerank_score), 6)
-            candidates.sort(
-                key=lambda chunk: (
-                    chunk["rerank_score"],
-                    chunk["score"],
-                ),
-                reverse=True,
-            )
-            if not is_comprehensive and k <= RAG_TOP_K and candidates:
-                top_rerank_score = candidates[0]["rerank_score"]
-                candidates = [
-                    chunk for chunk in candidates
-                    if (
-                        RERANK_MIN_SCORE is None
-                        or chunk["rerank_score"] >= RERANK_MIN_SCORE
-                    )
-                    and chunk["rerank_score"] >= top_rerank_score - RERANK_RELATIVE_CUTOFF
-                ]
-            return _postprocess_results(candidates, k, is_comprehensive)
-        except Exception as error:
-            # Retrieval remains usable if the optional reranker model cannot
-            # be downloaded or loaded in the current environment.
-            print(f"Reranker unavailable; using hybrid ranking: {error}")
+        records.sort(key=lambda record: (
+            record.get("source", ""),
+            record.get("chunk_index", 0),
+            record.get("id", ""),
+        ))
 
-    return _postprocess_results(eligible, k, is_comprehensive)
+        documents_by_source = defaultdict(list)
+        for record in records:
+            documents_by_source[record.get("source", "unknown")].append(record)
+
+        documents = []
+        for source, source_records in documents_by_source.items():
+            first_record = source_records[0]
+            documents.append({
+                "source": source,
+                "file_name": first_record.get("file_name", ""),
+                "file_type": first_record.get("file_type", ""),
+                "chunk_count": len(source_records),
+                "chunks": [
+                    {
+                        "id": record.get("id"),
+                        "chunk_index": record.get("chunk_index"),
+                        "section_title": record.get("section_title", ""),
+                        "word_start": record.get("word_start"),
+                        "word_end": record.get("word_end"),
+                        "text": record.get("text", ""),
+                    }
+                    for record in source_records
+                ],
+            })
+
+        return {
+            "schema_version": "1.0",
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "collection": self.collection_name,
+            "chunking": {
+                "chunk_size": CHUNK_SIZE,
+                "overlap": OVERLAP,
+            },
+            "total_documents": len(documents),
+            "total_chunks": len(records),
+            "documents": documents,
+        }
+
+    def _get_model(self) -> SentenceTransformer:
+        from sentence_transformers import SentenceTransformer
+        if self._model is None:
+            self._model = SentenceTransformer(self.model_name)
+        return self._model
+
+    def _get_reranker(self) -> CrossEncoder:
+        from sentence_transformers import CrossEncoder
+        if self._reranker is None:
+            self._reranker = CrossEncoder(self.rerank_model_name)
+        return self._reranker
+
+    def _load_records(self, question: str, mode: str, source: str | None) -> list[dict]:
+        where = {"source": source} if source is not None else None
+
+        if mode in {"semantic", "hybrid"}:
+            question_vector = self._get_model().encode(
+                question,
+                normalize_embeddings=True,
+            ).tolist()
+            options = {
+                "query_embeddings": [question_vector],
+                "n_results": self.collection.count(),
+                "include": ["documents", "metadatas", "distances"],
+            }
+            if where is not None:
+                options["where"] = where
+            return _records_from_chroma(self.collection.query(**options), nested=True)
+
+        options = {
+            "include": ["documents", "metadatas"],
+        }
+        if where is not None:
+            options["where"] = where
+        return _records_from_chroma(self.collection.get(**options))
+
+    def retrieve(
+        self,
+        question: str,
+        k: int | None = None,
+        source: str | None = None,
+        method: str | None = None,
+        mode: str | None = None,
+        search_type: str | None = None,
+    ) -> list[Evidence]:
+        """Retrieve relevant chunks with semantic, BM25, or hybrid ranking.
+
+        ``hybrid`` combines normalized semantic similarity with normalized BM25
+        scores. ``method``, ``mode``, and ``search_type`` are accepted aliases.
+        """
+        self._require_initialized()
+        question = question or ""
+        if not question.strip():
+            return []
+        if k is None:
+            k = RAG_TOP_K
+        if k < 1:
+            raise ValueError("k must be at least 1")
+        if self.collection.count() == 0:
+            return []
+
+        selected_mode = _canonical_search_mode(method, mode, search_type)
+        chunks = self._load_records(question, selected_mode, source)
+        if not chunks:
+            return []
+
+        raw_keyword_scores = _bm25_scores(question, chunks)
+        keyword_scores = _normalize_scores(raw_keyword_scores)
+        semantic_scores = [
+            _semantic_score(chunk["distance"])
+            if selected_mode in {"semantic", "hybrid"}
+            else 0.0
+            for chunk in chunks
+        ]
+
+        for index, chunk in enumerate(chunks):
+            if selected_mode == "semantic":
+                final_score = semantic_scores[index]
+            elif selected_mode == "keyword":
+                final_score = keyword_scores[index]
+            else:
+                final_score = (
+                    HYBRID_SEMANTIC_WEIGHT * semantic_scores[index]
+                    + (1 - HYBRID_SEMANTIC_WEIGHT) * keyword_scores[index]
+                )
+            chunk["semantic_score"] = round(semantic_scores[index], 6)
+            chunk["keyword_score"] = round(keyword_scores[index], 6)
+            chunk["bm25_score"] = round(raw_keyword_scores[index], 6)
+            chunk["score"] = round(final_score, 6)
+            chunk["search_mode"] = selected_mode
+
+        chunks.sort(
+            key=lambda chunk: (
+                chunk["score"],
+                chunk["keyword_score"],
+                chunk["semantic_score"],
+            ),
+            reverse=True,
+        )
+        eligible, is_comprehensive = _eligible_chunks(chunks, question)
+
+        if RERANK_ENABLED and eligible:
+            candidates = _postprocess_results(
+                eligible,
+                k,
+                is_comprehensive,
+                limit=max(k, RERANK_CANDIDATES),
+            )
+            try:
+                pairs = [(question, chunk["text"]) for chunk in candidates]
+                rerank_scores = self._get_reranker().predict(
+                    pairs,
+                    show_progress_bar=False,
+                )
+                for chunk, rerank_score in zip(candidates, rerank_scores):
+                    chunk["rerank_score"] = round(float(rerank_score), 6)
+                candidates.sort(
+                    key=lambda chunk: (
+                        chunk["rerank_score"],
+                        chunk["score"],
+                    ),
+                    reverse=True,
+                )
+                if not is_comprehensive and k <= RAG_TOP_K and candidates:
+                    top_rerank_score = candidates[0]["rerank_score"]
+                    candidates = [
+                        chunk for chunk in candidates
+                        if (
+                            RERANK_MIN_SCORE is None
+                            or chunk["rerank_score"] >= RERANK_MIN_SCORE
+                        )
+                        and chunk["rerank_score"] >= top_rerank_score - RERANK_RELATIVE_CUTOFF
+                    ]
+                return _postprocess_results(candidates, k, is_comprehensive)
+            except Exception as error:
+                # Retrieval remains usable if the optional reranker model cannot
+                # be downloaded or loaded in the current environment.
+                print(f"Reranker unavailable; using hybrid ranking: {error}")
+
+        return _postprocess_results(eligible, k, is_comprehensive)
+
+
+_default = None
+
+
+def initialize(storage=None):
+    global _default
+    replacement = Retriever(storage).initialize()
+    previous, _default = _default, replacement
+    if previous is not None:
+        previous.close()
+    return replacement
+
+
+def _initialized_default():
+    if _default is None:
+        raise RuntimeError("Call rag.retriever.initialize() before retrieval")
+    return _default
+
+
+def retrieve(question, k=None, source=None, method=None, mode=None, search_type=None):
+    return _initialized_default().retrieve(question, k, source, method, mode, search_type)
+
+
+def refresh_collection():
+    _initialized_default().refresh_collection()
+
+
+def get_chunk_export():
+    return _initialized_default().get_chunk_export()

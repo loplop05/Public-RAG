@@ -961,6 +961,11 @@ def _call_with_backoff(generate_fn, question, context, retries):
 
 
 def _generation_metadata(generate_fn):
+    owner = getattr(generate_fn, "__self__", None)
+    getter = getattr(owner, "get_last_generation_metadata", None)
+    if callable(getter):
+        metadata = getter()
+        return metadata if isinstance(metadata, dict) else {}
     module = sys.modules.get(getattr(generate_fn, "__module__", ""))
     if module is None:
         return {}
@@ -1149,9 +1154,10 @@ def run_answer_evaluation(
 
 
 if __name__ == "__main__":
-    from rag.retriever import retrieve
+    from rag.services import RAGService
 
-    report = run_evaluation(retrieve)
+    with RAGService() as service:
+        report = service.evaluate(record=False)
     print(f"Evidence checks passed: {report['passed']}/{report['total']}")
     print(f"Needs review: {report['needs_review']}")
     print(f"Precision@{report['k']}: {report['precision_percentage']}%")

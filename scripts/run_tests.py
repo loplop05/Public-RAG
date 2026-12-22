@@ -1,4 +1,4 @@
-"""Run the existing suite against a temporary, empty Chroma collection."""
+"""Run the suite with isolated settings and storage, without a prebuilt index."""
 
 import os
 import subprocess
@@ -21,16 +21,6 @@ def main():
             "RAG_STORAGE_DIR": directory,
             "OPENAI_API_KEY": "your_openai_api_key_here",
         })
-        # Separate processes release Chroma's file handles before cleanup on Windows.
-        subprocess.run(
-            [sys.executable, "-c", (
-                "import chromadb; "
-                "from rag.config import STORAGE_DIR, COLLECTION_NAME; "
-                "client = chromadb.PersistentClient(path=str(STORAGE_DIR / 'chroma')); "
-                "client.get_or_create_collection(name=COLLECTION_NAME)"
-            )],
-            cwd=ROOT, env=environment, check=True,
-        )
         return subprocess.run(
             [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"],
             cwd=ROOT, env=environment, check=False,

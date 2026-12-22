@@ -9,9 +9,6 @@ from rag.config import (
     TEMPERATURE, API_KEY, BASE_URL,
 )
 
-if not MODEL:
-    raise RuntimeError("Set OPENAI_MODEL in your .env file")
-
 client = None
 UNSUPPORTED_ANSWER = "- I don't have enough information to answer this question."
 LAST_GENERATION_METADATA = {
@@ -117,22 +114,35 @@ def _enforce_grounding(answer, context):
     return answer
 
 
-def _request_completion(question, context, max_tokens, retry=False):
-    retry_instruction = ""
-    if retry:
-        retry_instruction = """
+class AnswerGenerator:
+    def __init__(self, api_key=API_KEY, model=MODEL, base_url=BASE_URL, client=None):
+        self.api_key, self.model, self.base_url, self.client = api_key, model, base_url, client
+        self.last_metadata = {"finish_reason": None, "initial_finish_reason": None,
+                              "truncated": False, "retry_used": False, "attempts": 0}
+        if not model:
+            raise RuntimeError("Set OPENAI_MODEL in your .env file")
+
+    def close(self):
+        if self.client is not None:
+            self.client.close()
+            self.client = None
+
+    def _request_completion(self, question, context, max_tokens, retry=False):
+        retry_instruction = ""
+        if retry:
+            retry_instruction = """
 The previous attempt was cut off before it finished. Rewrite the complete
 answer from the reference material. Include every requested point, finish
 the last bullet, and do not mention this retry.
 """
 
-    return client.chat.completions.create(
-        model=MODEL,
-        max_tokens=max_tokens,
-        temperature=TEMPERATURE,
-        messages=[
-            {"role": "system", "content": INSTRUCTIONS},
-            {"role": "user", "content": f"""
+        return self.client.chat.completions.create(
+            model=self.model,
+            max_tokens=max_tokens,
+            temperature=TEMPERATURE,
+            messages=[
+                {"role": "system", "content": INSTRUCTIONS},
+                {"role": "user", "content": f"""
 Reference material:
 
 <context>
@@ -145,55 +155,66 @@ User question:
 Return only the final answer text, with no code fence or extra text.
 {retry_instruction}
 """},
-        ],
-    )
+            ],
+        )
+
+    def generate_answer(self, question: str, context: str) -> str:
+        question = question or ""
+        context = context or ""
+        if not self.api_key or self.api_key == "your_openai_api_key_here":
+            raise RuntimeError(
+                f"OPENAI_API_KEY is missing or still uses the placeholder. "
+                f"Check {ENV_FILE} before asking questions."
+            )
+        if self.client is None:
+            client_options = {"api_key": self.api_key}
+            if self.base_url:
+                client_options["base_url"] = self.base_url
+            self.client = OpenAI(**client_options)
+        response = self._request_completion(
+            question,
+            context,
+            MAX_OUTPUT_TOKENS,
+        )
+        choice = response.choices[0]
+        initial_finish_reason = getattr(choice, "finish_reason", None)
+        retry_used = False
+        if initial_finish_reason in {"length", "max_tokens"}:
+            retry_used = True
+            response = self._request_completion(
+                question,
+                context,
+                RETRY_MAX_OUTPUT_TOKENS,
+                retry=True,
+            )
+
+        final_choice = response.choices[0]
+        final_finish_reason = getattr(final_choice, "finish_reason", None)
+        self.last_metadata = {
+            "finish_reason": final_finish_reason,
+            "initial_finish_reason": initial_finish_reason,
+            "truncated": final_finish_reason in {"length", "max_tokens"},
+            "retry_used": retry_used,
+            "attempts": 2 if retry_used else 1,
+        }
+        raw_content = final_choice.message.content or ""
+        answer = _clean_answer(raw_content)
+        return _enforce_grounding(answer, context)
+
+    def get_last_generation_metadata(self) -> dict:
+        """Expose finish/truncation information without changing answer callers."""
+        return dict(self.last_metadata)
 
 
 def generate_answer(question, context):
+    """Compatibility adapter; services use their own AnswerGenerator instance."""
     global client, LAST_GENERATION_METADATA
-    question = question or ""
-    context = context or ""
-    if not API_KEY or API_KEY == "your_openai_api_key_here":
-        raise RuntimeError(
-            f"OPENAI_API_KEY is missing or still uses the placeholder. "
-            f"Check {ENV_FILE} before asking questions."
-        )
-    if client is None:
-        client_options = {"api_key": API_KEY}
-        if BASE_URL:
-            client_options["base_url"] = BASE_URL
-        client = OpenAI(**client_options)
-    response = _request_completion(
-        question,
-        context,
-        MAX_OUTPUT_TOKENS,
-    )
-    choice = response.choices[0]
-    initial_finish_reason = getattr(choice, "finish_reason", None)
-    retry_used = False
-    if initial_finish_reason in {"length", "max_tokens"}:
-        retry_used = True
-        response = _request_completion(
-            question,
-            context,
-            RETRY_MAX_OUTPUT_TOKENS,
-            retry=True,
-        )
-
-    final_choice = response.choices[0]
-    final_finish_reason = getattr(final_choice, "finish_reason", None)
-    LAST_GENERATION_METADATA = {
-        "finish_reason": final_finish_reason,
-        "initial_finish_reason": initial_finish_reason,
-        "truncated": final_finish_reason in {"length", "max_tokens"},
-        "retry_used": retry_used,
-        "attempts": 2 if retry_used else 1,
-    }
-    raw_content = final_choice.message.content or ""
-    answer = _clean_answer(raw_content)
-    return _enforce_grounding(answer, context)
+    generator = AnswerGenerator(api_key=API_KEY, model=MODEL, base_url=BASE_URL, client=client)
+    try:
+        return generator.generate_answer(question, context)
+    finally:
+        client, LAST_GENERATION_METADATA = generator.client, generator.last_metadata
 
 
-def get_last_generation_metadata() -> dict:
-    """Expose finish/truncation information without changing answer callers."""
+def get_last_generation_metadata():
     return dict(LAST_GENERATION_METADATA)

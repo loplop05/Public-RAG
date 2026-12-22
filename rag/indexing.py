@@ -9,6 +9,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from rag import config
+from rag.contracts import IngestionResult
 from rag.chunker import CHUNKER_VERSION, chunk_text_with_metadata
 from rag.index_store import IndexStore, IndexVersionError, write_json
 from rag.loader import PDF_CLEANUP_VERSION, load_documents
@@ -35,7 +36,7 @@ def document_files(raw: Path, processed: Path):
                 yield path, source, is_new
 
 
-def ingest(*, storage=None, raw=None, processed=None, migrate=False) -> dict:
+def ingest(*, storage=None, raw=None, processed=None, migrate=False, timeout=None) -> IngestionResult:
     storage = Path(storage or config.STORAGE_DIR).resolve()
     raw = Path(raw or config.RAW_DOCS).resolve()
     processed = Path(processed or config.PROCESSED_DOCS).resolve()
@@ -43,9 +44,11 @@ def ingest(*, storage=None, raw=None, processed=None, migrate=False) -> dict:
         raise FileNotFoundError(f"Missing documents directory: {raw}")
     store = IndexStore(storage)
     with store.writer():
-        active = store.active_path()
+        # An explicit rebuild need not open or trust the previous database or
+        # manifest. Keep that generation in history even if it is damaged.
+        active = store.path_for(store.state()["active"]) if migrate else store.active_path()
         manifest_path = active / "manifest.json"
-        previous = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else None
+        previous = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() and not migrate else None
         expected = index_config(processed)
         exists = manifest_path.exists() or (active / "chroma").exists()
         if exists and (previous is None or previous.get("config") != expected) and not migrate:
@@ -72,7 +75,7 @@ def ingest(*, storage=None, raw=None, processed=None, migrate=False) -> dict:
                                                 "previous": previous if not migrate else None})
             result = subprocess.run(
                 [sys.executable, "-m", "rag.indexing", "--worker", str(candidate)],
-                cwd=config.PROJECT_ROOT, capture_output=True, text=True, encoding="utf-8",
+                cwd=config.PROJECT_ROOT, capture_output=True, text=True, encoding="utf-8", timeout=timeout,
             )
             if result.returncode:
                 raise RuntimeError(result.stderr or result.stdout or "Index worker failed")

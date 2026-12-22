@@ -83,20 +83,16 @@ def main(argv=None):
                 )
         return runs
 
-    from rag.retriever import retrieve
+    from rag.services import RAGService
+
+    service = RAGService().initialize()
 
     if args.full:
-        from rag.generator import MODEL, generate_answer
-        from rag.prompt_builder import build_context
-
-        report = run_answer_evaluation(
-            retrieve,
-            build_context,
-            generate_answer,
-            limit=args.limit,
-            model=MODEL,
-        )
-        record = record_evaluation_run(report, run_type="full", history_path=args.history_path)
+        try:
+            report = service.evaluate(full=True, limit=args.limit, history_path=args.history_path)
+            record = service.last_evaluation_run
+        finally:
+            service.close()
         print(f"Full answer checks passed: {report['passed']}/{report['total']}")
         print(f"Needs review: {report['needs_review']}")
         print(f"Term completeness: {report['term_completeness_percentage']}%")
@@ -108,8 +104,11 @@ def main(argv=None):
         print(f"Run ID: {record['run_id']}")
         return report
 
-    report = run_evaluation(retrieve)
-    record = record_evaluation_run(report, history_path=args.history_path)
+    try:
+        report = service.evaluate(history_path=args.history_path)
+        record = service.last_evaluation_run
+    finally:
+        service.close()
     print(f"Evidence checks passed: {report['passed']}/{report['total']}")
     print(f"Needs review: {report['needs_review']}")
     print(f"Precision@{report['k']}: {report['precision_percentage']}%")

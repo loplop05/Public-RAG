@@ -1,6 +1,4 @@
 import json
-import subprocess
-import sys
 from uuid import uuid4
 from email import policy
 from email.parser import BytesParser
@@ -9,11 +7,9 @@ from pathlib import Path
 from threading import Lock
 from urllib.parse import parse_qs, urlparse
 
-from rag.prompt_builder import build_context
-from rag.retriever import get_chunk_export, refresh_collection, retrieve
-from rag.generator import generate_answer
-from rag.evaluation import record_evaluation_run, run_answer_evaluation, run_evaluation
-from rag.config import PROJECT_ROOT, RAG_TOP_K, RAW_DOCS
+from rag.services import RAGService, IngestionService
+from rag.contracts import AskRequest
+from rag.config import PROJECT_ROOT, RAW_DOCS
 
 ROOT = PROJECT_ROOT
 WEB_DIR = ROOT / "web"
@@ -54,10 +50,7 @@ class Handler(SimpleHTTPRequestHandler):
             return
         if path == "/api/evaluate/full":
             try:
-                report = run_answer_evaluation(
-                    retrieve, build_context, generate_answer
-                )
-                record_evaluation_run(report, run_type="full")
+                report = self.server.rag_service.evaluate(full=True)
                 self._json(report)
             except Exception as error:
                 self._json({"error": str(error)}, status=500)
@@ -71,23 +64,7 @@ class Handler(SimpleHTTPRequestHandler):
             question = str(payload.get("question", "")).strip()
             if not question:
                 raise ValueError("Question cannot be empty")
-            # The application chooses the best retrieval strategy internally.
-            # Hybrid search combines semantic similarity and BM25 without
-            # asking users to understand or select a retrieval mode.
-            # Keep the application context window aligned with evaluation.
-            chunks = retrieve(question, k=RAG_TOP_K, method="hybrid")
-            if not chunks:
-                answer = "I don't have enough information to answer this question."
-                sources = []
-            else:
-                context, sources = build_context(chunks, question=question)
-                answer = generate_answer(question, context)
-            self._json({
-                "answer": answer,
-                "sources": sources,
-                "evidence": chunks,
-                "search_mode": "hybrid",
-            })
+            self._json(self.server.rag_service.ask(AskRequest(question)))
         except Exception as error:
             self._json({"error": str(error)}, status=500)
 
@@ -149,20 +126,9 @@ class Handler(SimpleHTTPRequestHandler):
                 if not uploaded:
                     raise ValueError("No supported documents were uploaded")
 
-                process = subprocess.run(
-                    [sys.executable, "ingest.py"],
-                    cwd=ROOT,
-                    capture_output=True,
-                    text=True,
-                    timeout=300,
-                )
-            output = (process.stdout + process.stderr)[-12000:]
-            if process.returncode != 0:
-                raise RuntimeError(output or "Document ingestion failed")
-
-            # Ingestion runs in a child process. Reload the collection so the
-            # long-running web server sees newly added or replaced documents.
-            refresh_collection()
+                result = self.server.ingestion_service.ingest(timeout=300)
+            output = result["log"][-12000:]
+            self.server.rag_service.refresh()
 
             self._json({"files": uploaded, "message": "Documents indexed successfully", "log": output})
         except Exception as error:
@@ -177,7 +143,7 @@ class Handler(SimpleHTTPRequestHandler):
         path = urlparse(self.path).path
         if path == "/api/chunks":
             try:
-                export = get_chunk_export()
+                export = self.server.rag_service.export_chunks()
                 wants_download = parse_qs(urlparse(self.path).query).get("download") == ["1"]
                 self._json(
                     export,
@@ -188,8 +154,7 @@ class Handler(SimpleHTTPRequestHandler):
             return
         if path == "/api/evaluate":
             try:
-                report = run_evaluation(retrieve)
-                record_evaluation_run(report)
+                report = self.server.rag_service.evaluate()
                 self._json(report)
             except Exception as error:
                 self._json({"error": str(error)}, status=500)
@@ -210,6 +175,28 @@ class Handler(SimpleHTTPRequestHandler):
         self.wfile.write(encoded)
 
 
-if __name__ == "__main__":
+def create_server(host="localhost", port=8000, *, rag_service=None, ingestion_service=None):
+    service = rag_service if rag_service is not None else RAGService()
+    service.initialize()
+    try:
+        server = ThreadingHTTPServer((host, port), Handler)
+    except BaseException:
+        service.close()
+        raise
+    server.rag_service = service
+    server.ingestion_service = ingestion_service if ingestion_service is not None else IngestionService()
+    return server
+
+
+def main():
+    server = create_server()
     print("RAG web tester: http://localhost:8000")
-    ThreadingHTTPServer(("localhost", 8000), Handler).serve_forever()
+    try:
+        server.serve_forever()
+    finally:
+        server.server_close()
+        server.rag_service.close()
+
+
+if __name__ == "__main__":
+    main()

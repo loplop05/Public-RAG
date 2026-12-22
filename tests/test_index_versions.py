@@ -2,6 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from rag.index_store import IndexStore, IndexVersionError, IndexBusyError, write_json
@@ -78,3 +79,23 @@ class IndexVersionTests(unittest.TestCase):
         self.assertEqual(legacy.read_bytes(), b"legacy")
         operation = next((self.store.root / "versions").glob("*/operation.json"))
         self.assertEqual(json.loads(operation.read_text())["state"], "failed")
+
+    def test_explicit_migration_does_not_trust_a_damaged_previous_generation(self):
+        generation = "c" * 32
+        old = self.ready(generation)
+        self.store.publish(generation)
+        (old / "manifest.json").write_text("damaged")
+
+        def worker(arguments, **unused):
+            candidate = Path(arguments[-1])
+            (candidate / "chroma").mkdir()
+            (candidate / "chroma/example").write_bytes(b"new candidate")
+            write_json(candidate / "manifest.json", {"config": index_config(self.processed), "files": {}})
+            write_json(candidate / "result.json", {"chunks": 0, "indexed": [], "skipped": []})
+            return SimpleNamespace(returncode=0, stdout="", stderr="")
+
+        with patch("rag.indexing.subprocess.run", side_effect=worker):
+            result = ingest(storage=self.store.root, raw=self.raw, processed=self.processed, migrate=True)
+        self.assertEqual(self.store.state()["active"], result["generation"])
+        self.assertEqual((old / "manifest.json").read_text(), "damaged")
+        self.assertEqual(self.store.state()["history"][-1], generation)
