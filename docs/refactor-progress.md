@@ -42,9 +42,47 @@ Detailed local captures: `.foundation/phase15-v2/` and
 `.foundation/phase15-tests.log`. An initial verification exposed Chroma's query-time
 SQLite writes; reader snapshots corrected this before Phase 1.5 acceptance.
 
+Phase 1.5 was committed as `b34e4c0` on `refactor/foundation` before creating
+`refactor/service-layer`.
+
 ## Phase 2 — service layer
 
-Pending branch creation from the verified Phase 1.5 commit. Planned scope:
-explicit retrieval initialization, instance-owned runtime resources, `RAGService`,
-`IngestionService`, typed service contracts, thin CLI/HTTP adapters, and parity
-verification. No frontend or API framework changes. Stop before Phase 3.
+Implemented on `refactor/service-layer` from the verified Phase 1.5 state:
+service implementation commit `16085be`.
+
+- `rag/contracts.py`: typed request/result structures and injected backend protocols.
+- `rag/services.py`: `RAGService` and `IngestionService` application use cases,
+  explicit lifecycle, per-service synchronization, and storage-scoped evaluation output.
+- `rag/retriever.py`: instance-owned database reader, embedding model, and reranker;
+  no database/model initialization on import or construction. Scoring and filtering
+  calculations remain unchanged. Compatibility functions require explicit initialization.
+- `rag/generator.py`: instance-owned API client and generation metadata, preserving
+  prompts, grounding, token limits, and retry behavior. Legacy function adapters remain.
+- `web_server.py`, `ingest.py`, `evaluation.py`: thin service adapters; existing
+  endpoints, response fields, upload validation/quarantine, and CLI flags remain.
+- `rag/evaluation.py`: reads metadata from injected generator instances and supports
+  explicit service initialization when run directly. Metric calculations are unchanged.
+- `scripts/run_tests.py`: no prebuilt/bootstrapped database needed by the test suite.
+
+Verification:
+
+| Check | Phase 1.5 | Phase 2 |
+| --- | --- | --- |
+| Tests | 36/36 | 47/47 |
+| Canonical chunks | 97 | 97 |
+| Evaluation checks | 73/74 | 73/74 |
+| Complete reports and 148 retrieval outputs | Baseline | Exactly equal |
+| Keyword/semantic/hybrid, with/without source filter | Original controls | Exactly equal |
+| Generation prompts/parameters, retries and metadata | Original adapter | Exactly equal using mocked completions |
+| HTTP payloads, downloads, full/retrieval evaluation and error responses | Existing contract | Passed adapter integration tests |
+| Upload orchestration, refresh and failure quarantine | Existing contract | Passed |
+| Import/construction without database or model initialization | Not available | Passed in fresh subprocess |
+| Original documents/database hashes | Unchanged | Unchanged |
+
+An additional migration guard test confirms an explicit rebuild can replace a
+damaged previous manifest without opening or overwriting that generation.
+
+See [Phase 2 verification](phase2-verification.md) for evidence, commands, and limits.
+**Phase 3 has not begun.** The existing missing-explanation case, unbounded semantic
+candidate retrieval, repeated BM25 work, and duplicate-filter costs remain visible
+for a later authorized performance/reliability phase.

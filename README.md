@@ -71,11 +71,11 @@ Run all tests without using or modifying your local index or `.env`:
 .\.venv\Scripts\python.exe scripts/run_tests.py
 ```
 
-The runner uses default settings and a temporary empty collection, then runs
-`python -m unittest discover -s tests -v`. No API calls or model downloads are
-needed for this suite. The GitHub Actions workflow runs the same command on
-Windows with Python 3.11. Direct unittest discovery requires an existing collection
-and uses your current runtime settings.
+The runner uses default settings and temporary storage, then runs
+`python -m unittest discover -s tests -v`. A prebuilt index is no longer required:
+imports and service construction do not open databases. No API calls or model
+downloads are needed for this suite. The GitHub Actions workflow runs the same
+command on Windows with Python 3.11. Direct discovery uses your current settings.
 
 After indexing, run the complete retrieval metrics report:
 
@@ -94,6 +94,36 @@ for the comparison method, full metrics, file evidence, and remaining limitation
 The [index reproducibility investigation](docs/index-reproducibility-investigation.md)
 traces the 94-versus-97 difference to unversioned historical chunking and explains
 why 97 chunks with the existing 73/74 result is the current canonical baseline.
+Phase 1.5 and Phase 2 verification are recorded in
+[refactor progress](docs/refactor-progress.md) and the
+[service-layer verification summary](docs/phase2-verification.md).
+
+## Service API
+
+HTTP routes and JSON response shapes are unchanged. The CLI and HTTP entry points
+initialize services explicitly; importing them no longer opens Chroma or loads
+embedding/reranking models. For Python callers:
+
+```python
+from rag.contracts import AskRequest
+from rag.services import RAGService, IngestionService
+
+# Indexing is explicit. Use migrate=True only to create a replacement version.
+indexing = IngestionService()
+indexing.ingest()
+
+with RAGService() as rag:
+    response = rag.ask(AskRequest("What does pandas read_csv return?"))
+    print(response["answer"])
+```
+
+`RAGService` supports `ask`, `export_chunks`, `evaluate`, `refresh`, and `close`.
+`IngestionService` supports `ingest(migrate=...)` and `rollback`. Storage and
+document paths can be supplied to constructors for isolated use. Services accept
+injected retrieval/generation backends through typed protocols for testing.
+Restart the server or call `refresh()` after CLI ingestion or rollback to select
+the new active version. The compatibility `rag.retriever.retrieve` function now
+requires an explicit `rag.retriever.initialize()` call first.
 
 ## Environment variables
 
@@ -106,9 +136,10 @@ The project uses a local Sentence Transformers model for document embeddings and
 Settings are loaded once by `rag/config.py` from the repository-root `.env`;
 existing process environment variables take precedence. Restart processes after
 changing settings. Relative document and database paths resolve from the repository
-root. To preserve existing behavior, evaluation history and answer cache defaults
-remain under the repository's `storage/` even when `RAG_STORAGE_DIR` is customized;
-use `evaluation.py --history-path <path>` to override CLI history output.
+root. Service/CLI evaluation history and answer caches follow `RAG_STORAGE_DIR`,
+so isolated services keep their output with their own indexes. Use
+`evaluation.py --history-path <path>` to override CLI history output. Low-level
+evaluation functions retain their legacy repository-storage defaults.
 
 Keep `.env`, `storage/chroma/`, `storage/manifest.json`,
 `storage/evaluation_history.jsonl`, and `storage/answer_evaluation_cache.json`
