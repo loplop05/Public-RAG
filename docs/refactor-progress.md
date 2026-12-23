@@ -100,6 +100,10 @@ reuse the verified 97-chunk/73-of-74 index and prior retrieval captures.
    Index/version/ingestion/service tests: 16/16; injected-provider tests: 3/3.
    The complete report and 148 retrieval outputs plus source/mode controls match
    Phase 2 exactly: 97 chunks, 73/74 checks. Canonical seals remain unchanged.
-3. HTTP separation and test organization are the next increments.
+3. Moved HTTP handling to `api/server.py`, extracted request conversion into
+   `api/schemas.py`, and retained `web_server.py` as an executable/import alias.
+   Added a migration-script adapter. HTTP/upload tests: 4/4; architecture/import
+   contracts: 5/5, including both import orders and no initialization writes.
+4. Test organization and final documentation/verification are the remaining steps.
    Evaluation extraction remains a later independent increment; no placeholder
    evaluation or benchmark modules will be created during this work.
