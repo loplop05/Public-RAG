@@ -15,7 +15,7 @@ No application correction, database migration, document edit, expectation edit,
 or Phase 2 work was performed. Investigation changes consist of this report,
 [exact chunk evidence](index-chunk-differences.md), a snapshot-only
 [comparison tool](../scripts/compare_indexes.py), and four
-[comparison regression tests](../tests/test_index_comparison.py).
+[comparison regression tests](../tests/unit/test_index_comparison.py).
 
 ## Root cause and provenance
 

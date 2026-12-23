@@ -1,0 +1,203 @@
+# Modular architecture
+
+This restructuring continues from the verified service-layer state `3964701`.
+Index versioning, safe migration and rollback were already complete; they were
+relocated without changing their rules. Current working branch:
+`refactor/modular-architecture`.
+
+## Actual application layout
+
+Generated caches, corpus filenames and unchanged editor configuration are omitted.
+The dependency lockfile and existing workflow retain their actual names.
+
+```text
+Public-RAG/
+├── api/
+│   ├── __init__.py
+│   ├── schemas.py
+│   └── server.py
+├── rag/
+│   ├── __init__.py
+│   ├── config.py
+│   ├── models.py
+│   ├── core/
+│   │   ├── __init__.py
+│   │   ├── loader.py
+│   │   ├── chunker.py
+│   │   ├── retriever.py
+│   │   └── prompt_builder.py
+│   ├── services/
+│   │   ├── __init__.py
+│   │   ├── rag_service.py
+│   │   └── ingestion_service.py
+│   ├── infrastructure/
+│   │   ├── __init__.py
+│   │   ├── vector_store.py
+│   │   ├── embeddings.py
+│   │   ├── reranker.py
+│   │   ├── llm_client.py
+│   │   └── manifest.py
+│   ├── evaluation.py          # unchanged evaluation responsibilities; split deferred
+│   ├── loader.py              # compatibility alias
+│   ├── chunker.py             # compatibility alias
+│   ├── retriever.py           # compatibility alias
+│   ├── prompt_builder.py      # compatibility alias
+│   ├── generator.py           # compatibility alias
+│   ├── contracts.py           # compatibility alias
+│   ├── indexing.py            # compatibility alias and worker entry point
+│   └── index_store.py         # compatibility exports
+├── tests/
+│   ├── __init__.py
+│   ├── unit/
+│   │   ├── __init__.py
+│   │   ├── test_config.py
+│   │   ├── test_generator.py
+│   │   ├── test_index_comparison.py
+│   │   ├── test_infrastructure_adapters.py
+│   │   ├── test_prompt_builder.py
+│   │   └── test_retriever_filters.py
+│   ├── integration/
+│   │   ├── __init__.py
+│   │   ├── test_architecture_contracts.py
+│   │   ├── test_http_services.py
+│   │   ├── test_index_versions.py
+│   │   ├── test_ingest_empty.py
+│   │   ├── test_services.py
+│   │   └── test_upload_safety.py
+│   └── regression/
+│       ├── __init__.py
+│       ├── test_chunker_loader.py
+│       └── test_evaluation.py
+├── scripts/
+│   ├── __init__.py
+│   ├── compare_indexes.py
+│   ├── migrate_index.py
+│   └── run_tests.py
+├── web/                      # existing index.html, app.js and style.css, unchanged
+├── data/                     # existing documents, unchanged
+├── storage/                  # local generated data, unchanged by restructuring
+├── docs/
+│   ├── architecture.md
+│   ├── refactor-progress.md
+│   ├── phase2-verification.md
+│   ├── foundation-baseline.md
+│   ├── index-reproducibility-investigation.md
+│   └── index-chunk-differences.md
+├── .github/workflows/tests.yml
+├── ingest.py
+├── evaluation.py
+├── web_server.py
+├── .env.example
+├── .gitignore
+├── .python-version
+├── requirements.txt
+├── requirements-lock.txt
+└── README.md
+```
+
+## Responsibility and dependency boundaries
+
+- **API** converts requests, validates transport input, stages multipart uploads,
+  returns existing response shapes and starts/stops services. It does not perform
+  retrieval, construct prompts or call model/database libraries directly.
+- **Services** own ask/evaluate/index/migrate/rollback workflows and resource
+  lifetimes. The ingestion worker, configuration checks and document snapshot
+  orchestration now live in `rag/services/ingestion_service.py`.
+- **Core** owns loading/chunking, lexical and hybrid scoring, evidence filtering,
+  retrieval decisions, and prompt construction. The loader retains its existing
+  PDF/text decoding implementation. Retrieval calls typed collection/model ports;
+  its default factories select lightweight infrastructure adapters for compatibility.
+- **Infrastructure** owns Chroma construction and snapshots, model/client creation,
+  manifest persistence, writer locks, sealed generations and atomic pointer updates.
+- **Models** define typed service payloads and backend protocols. **Configuration**
+  remains in `rag/config.py`, including existing dotenv precedence and defaults.
+  Reading settings does not create storage or model clients.
+
+Core retrieval accepts reader, embedding and reranker factories. Tests can inject
+all three and execute the real scoring pipeline without a database or ML model.
+`RAGService` retains its higher-level retrieval/generation injection interfaces.
+No injection framework or alternate database implementation was introduced.
+
+Embedding and reranking adapters construct their models only on the first encode
+or predict call, preserve the selected model names, and forward the same options.
+Ingestion and retrieval share the embedding adapter. Existing normalization,
+candidate counts, scoring, reranking and duplicate filtering remain unchanged.
+
+## Compatibility and lifecycle
+
+The old core/model/generator modules alias the actual implementation module rather
+than copying names. This preserves module identity and mutable patch targets such
+as `rag.generator.API_KEY`. `rag.index_store` re-exports the same persistence and
+reader classes. `from rag.services import RAGService, IngestionService` is retained
+through package exports, alongside imports from the specific service modules.
+
+Existing entry points remain:
+
+```powershell
+.\.venv\Scripts\python.exe ingest.py
+.\.venv\Scripts\python.exe ingest.py --migrate
+.\.venv\Scripts\python.exe ingest.py --rollback
+.\.venv\Scripts\python.exe evaluation.py
+.\.venv\Scripts\python.exe web_server.py
+```
+
+`api.server` is the canonical HTTP implementation. The root `web_server.py` forwards
+execution and aliases imports, so existing handler imports and patch targets keep
+working. `scripts/migrate_index.py` defaults to explicit migration and also accepts
+`--rollback`. The `rag.indexing` worker entry point delegates to the ingestion service.
+
+Importing packages/entry points or constructing services does not open databases,
+load models, create API clients or initialize filesystem storage. Initialization
+and cleanup remain explicit. The pinned Chroma client is opened only on disposable
+reader snapshots or unpublished build candidates; retained index files are preserved.
+
+## Verification and evidence
+
+| Check | Before | After |
+| --- | --- | --- |
+| Full suite | 47/47 | 55/55, all original tests retained |
+| Canonical chunks / evidence checks | 97 / 73 of 74 | Unchanged |
+| Precision / recall / MRR | 24.12% / 97.89% / 93.63% | Unchanged |
+| Full report and 148 ordered retrieval outputs | Phase 2 captures | Exactly equal, including scores |
+| Semantic, keyword, hybrid and source filtering | Phase 2 controls | Exactly equal |
+| Prompts, request options, retry and generation metadata | Mocked original requests | Exactly equal |
+| Structural equivalence | Original definitions | 47 unchanged definitions |
+| Import compatibility and both import orders | Public paths | Passed, without DB/model/file creation |
+| HTTP and uploads | Existing routes/payloads | Passed, including failures and quarantine |
+| Original document/database hashes and canonical seals | Preserved | Unchanged |
+| Dependency compatibility | Existing lockfile | No broken requirements |
+
+No evaluation labels or thresholds were changed. The known Python file-opening
+case still fails because its explanation chunk falls below the existing threshold.
+
+Run the complete suite or one organized group:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/run_tests.py
+.\.venv\Scripts\python.exe -m unittest discover -s tests/unit -t . -v
+```
+
+The suite runs in isolated storage with placeholder credentials. Full retrieval
+parity uses the preserved canonical generation under `.foundation/phase15-v2/`,
+with outputs in `.foundation/architecture-results.json` and `architecture-parity.log`.
+Other local captures: `architecture-before-tests.log`, `architecture-final-tests.log`,
+and the structural/generation parity harnesses. No live paid API calls were made.
+
+## Deferred work and limitations
+
+The target evaluation package is intentionally deferred to its own independently
+verified increment. `rag/evaluation.py`, its dataset and expectations remain intact;
+no empty evaluation modules or duplicated dataset were created. A retrieval benchmark
+script belongs to the later performance work and was not added as a placeholder.
+
+This is a modular monolith using the existing HTTP server. No FastAPI, frontend
+redesign, authentication behavior change, extra dependency, microservice, or retrieval
+optimization was introduced. Snapshot disk overhead, Chroma's internal cleanup API,
+model revision provenance and the known evidence failure retain the limitations
+documented in [Phase 2 verification](phase2-verification.md).
+
+Architecture checks cover import order and observable initialization behavior, not
+an external static type-checker run. The verified platform remains Windows x64 with
+Python 3.11 and the existing lockfile. Hosted CI and live LLM interoperability were
+not exercised here. **Stop point: architecture restructuring, before retrieval
+optimization.**

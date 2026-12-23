@@ -1,9 +1,7 @@
 import importlib
 import subprocess
 import sys
-import tempfile
 import unittest
-from pathlib import Path
 from unittest.mock import patch
 
 from api.schemas import parse_ask_payload
@@ -60,16 +58,20 @@ class ArchitectureContractTests(unittest.TestCase):
             "rag.contracts", "rag.retriever", "ingest", "evaluation", "web_server", "scripts.migrate_index",
         ]
         script = """
-import importlib, os, sys
-from pathlib import Path
+import importlib, io, os, sys
 from unittest.mock import patch
 sys.dont_write_bytecode = True
 real_open = open
+real_os_open = os.open
 def guarded_open(file, mode='r', *args, **kwargs):
     if any(flag in mode for flag in ('w', 'a', 'x', '+')):
         raise AssertionError('import attempted filesystem write')
     return real_open(file, mode, *args, **kwargs)
-with patch('builtins.open', side_effect=guarded_open), patch('pathlib.Path.mkdir', side_effect=AssertionError('mkdir')), patch('os.makedirs', side_effect=AssertionError('makedirs')):
+def guarded_os_open(file, flags, *args, **kwargs):
+    if flags & (os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_APPEND):
+        raise AssertionError('import attempted filesystem write')
+    return real_os_open(file, flags, *args, **kwargs)
+with patch('builtins.open', side_effect=guarded_open), patch('io.open', side_effect=guarded_open), patch('os.open', side_effect=guarded_os_open), patch('pathlib.Path.mkdir', side_effect=AssertionError('mkdir')), patch('os.makedirs', side_effect=AssertionError('makedirs')):
     for name in sys.argv[1:]:
         importlib.import_module(name)
     from rag.services import RAGService, IngestionService

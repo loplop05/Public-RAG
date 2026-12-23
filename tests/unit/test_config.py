@@ -9,7 +9,7 @@ from unittest.mock import patch
 from dotenv import dotenv_values
 
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def load_config(environment=None):
@@ -105,7 +105,7 @@ class ConfigurationTests(unittest.TestCase):
 
     def test_example_covers_all_application_environment_variables(self):
         names = set()
-        for path in [ROOT / "ingest.py", ROOT / "web_server.py", *(ROOT / "rag").glob("*.py")]:
+        for path in [ROOT / "ingest.py", ROOT / "web_server.py", *(ROOT / "rag").rglob("*.py"), *(ROOT / "api").rglob("*.py")]:
             for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
                 if isinstance(node, ast.Call) and node.args and isinstance(node.args[0], ast.Constant):
                     function = node.func

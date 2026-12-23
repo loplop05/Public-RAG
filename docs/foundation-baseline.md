@@ -104,7 +104,7 @@ retrieval behavior or evaluation labels in Phase 1.
 | [`.gitignore`](../.gitignore) | Adds generated evaluation history and answer-cache exclusions alongside existing database/manifest rules. |
 | `storage/chroma/chroma.sqlite3`, `storage/manifest.json`, `storage/evaluation_history.jsonl` | Removed from the Git index with `git rm --cached`. Local files remain present. Chroma segment files are already covered by the existing directory ignore rule. |
 | [`scripts/run_tests.py`](../scripts/run_tests.py) | Runs the complete unittest suite with default settings and a temporary empty collection, independent of local `.env`, API keys, or tracked database artifacts. |
-| [`tests/test_config.py`](../tests/test_config.py) | Tests original defaults, overrides/clamps, path resolution, validation, dotenv precedence, and exhaustive template coverage. |
+| [`tests/test_config.py`](../tests/unit/test_config.py) | Tests original defaults, overrides/clamps, path resolution, validation, dotenv precedence, and exhaustive template coverage. |
 | [`.github/workflows/tests.yml`](../.github/workflows/tests.yml) | Runs locked installation, dependency checks, and all tests on pushes and pull requests with Windows/Python 3.11. |
 | [`README.md`](../README.md), this report | Documents the supported setup, test runner, startup dependency on ingestion, configuration lifecycle, metrics, and limitations. |
 

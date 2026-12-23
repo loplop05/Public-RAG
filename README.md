@@ -2,14 +2,24 @@
 
 ## Project layout
 
-- `rag/` — reusable RAG code: loading, chunking, retrieval, prompting, generation, and evaluation.
+- `rag/core/` — loading, chunking, retrieval algorithms and prompt construction.
+- `rag/services/` — RAG and ingestion application workflows.
+- `rag/infrastructure/` — vector storage, local models, LLM clients and manifest persistence.
+- `rag/models.py`, `rag/config.py` — typed contracts and centralized settings.
+- `rag/evaluation.py` — existing evaluation implementation; extraction is deferred.
+- `api/` — HTTP handling and request conversion.
 - `ingest.py` — command-line entry point for indexing documents.
-- `web_server.py` — local web application entry point.
+- `web_server.py` — compatibility entry point for the existing local web application.
 - `evaluation.py` — compatibility entry point for the retrieval quality report.
 - `web/` — browser interface.
 - `data/raw/` — temporary upload queue.
 - `data/processed/` — indexed source documents.
 - `storage/` — local Chroma database and manifest; generated locally and ignored by Git.
+- `tests/unit/`, `tests/integration/`, `tests/regression/` — organized test suite.
+
+Legacy `rag.loader`, `rag.chunker`, `rag.retriever`, `rag.prompt_builder`,
+`rag.generator`, `rag.contracts`, `rag.indexing`, and `rag.index_store` imports
+remain supported. See [architecture and actual layout](docs/architecture.md).
 
 ## Run the project
 
@@ -72,7 +82,7 @@ Run all tests without using or modifying your local index or `.env`:
 ```
 
 The runner uses default settings and temporary storage, then runs
-`python -m unittest discover -s tests -v`. A prebuilt index is no longer required:
+`python -m unittest discover -s tests -t . -v`. A prebuilt index is no longer required:
 imports and service construction do not open databases. No API calls or model
 downloads are needed for this suite. The GitHub Actions workflow runs the same
 command on Windows with Python 3.11. Direct discovery uses your current settings.
@@ -97,6 +107,8 @@ why 97 chunks with the existing 73/74 result is the current canonical baseline.
 Phase 1.5 and Phase 2 verification are recorded in
 [refactor progress](docs/refactor-progress.md) and the
 [service-layer verification summary](docs/phase2-verification.md).
+Architecture restructuring retains all 47 prior tests and adds eight checks:
+55/55 pass; the 97-chunk/73-of-74 baseline and retrieval outputs remain unchanged.
 
 ## Service API
 
@@ -105,7 +117,7 @@ initialize services explicitly; importing them no longer opens Chroma or loads
 embedding/reranking models. For Python callers:
 
 ```python
-from rag.contracts import AskRequest
+from rag.models import AskRequest
 from rag.services import RAGService, IngestionService
 
 # Indexing is explicit. Use migrate=True only to create a replacement version.
@@ -124,6 +136,10 @@ injected retrieval/generation backends through typed protocols for testing.
 Restart the server or call `refresh()` after CLI ingestion or rollback to select
 the new active version. The compatibility `rag.retriever.retrieve` function now
 requires an explicit `rag.retriever.initialize()` call first.
+
+`scripts/migrate_index.py` delegates to the same migration CLI: running it without
+arguments selects explicit migration; `--rollback` selects rollback. No index is
+modified merely by importing an entry point or service package.
 
 ## Environment variables
 

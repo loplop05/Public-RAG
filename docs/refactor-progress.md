@@ -104,6 +104,33 @@ reuse the verified 97-chunk/73-of-74 index and prior retrieval captures.
    `api/schemas.py`, and retained `web_server.py` as an executable/import alias.
    Added a migration-script adapter. HTTP/upload tests: 4/4; architecture/import
    contracts: 5/5, including both import orders and no initialization writes.
-4. Test organization and final documentation/verification are the remaining steps.
-   Evaluation extraction remains a later independent increment; no placeholder
-   evaluation or benchmark modules will be created during this work.
+4. Organized the original tests into unit/integration/regression packages, retaining
+   every test. Discovery uses `-s tests -t .`. Environment coverage now includes
+   nested modules and API code. Complete suite: 55/55 (47 original + 8 new).
+5. Added [architecture and actual layout](architecture.md), updated compatibility
+   and service documentation, and repaired relocated test links in prior reports.
+
+Final evidence:
+
+| Check | Before restructuring | After restructuring |
+| --- | --- | --- |
+| Complete suite | 47/47 | 55/55 |
+| Canonical index / evaluation | 97 chunks / 73 of 74 | Unchanged |
+| Complete report + 148 ordered retrieval outputs | Phase 2 captures | Exactly equal |
+| Keyword, semantic, hybrid and source-filter controls | Phase 2 captures | Exactly equal |
+| Generation prompts, parameters, retry and metadata | Original mocked requests | Exactly equal |
+| Structural comparison | Prior module definitions | 47 definitions unchanged |
+| Legacy imports, mutable patch targets and entry points | Existing contracts | Passed |
+| Import orders / initialization | Existing explicit lifecycle | Both orders pass; no DB/model/file creation |
+| Canonical seals and original local data hashes | Preserved | Unchanged |
+| Dependency compatibility | Pinned existing lockfile | No broken requirements |
+
+Local captures: `.foundation/architecture-before-tests.log`,
+`architecture-final-tests.log`, `architecture-parity.log`, and
+`architecture-results.json`. Implementation increments: `d175f67` (packages and
+aliases), `5f87af2` (infrastructure/ingestion), `76caa28` (HTTP separation).
+
+Evaluation extraction remains a later independent increment; the existing
+`rag/evaluation.py` is retained without changing cases, metrics or expectations.
+No placeholder evaluation/benchmark modules were added. **Architecture
+restructuring is complete; retrieval optimization and Phase 3 have not begun.**
