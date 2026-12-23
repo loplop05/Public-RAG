@@ -37,7 +37,15 @@ Public-RAG/
 │   │   ├── reranker.py
 │   │   ├── llm_client.py
 │   │   └── manifest.py
-│   ├── evaluation.py          # unchanged evaluation responsibilities; split deferred
+│   ├── evaluation_layer/
+│   │   ├── __init__.py
+│   │   ├── dataset.py
+│   │   ├── metrics.py
+│   │   ├── retrieval.py
+│   │   ├── answer.py
+│   │   ├── history.py
+│   │   └── cache.py
+│   ├── evaluation.py          # legacy facade and module entry point
 │   ├── loader.py              # compatibility alias
 │   ├── chunker.py             # compatibility alias
 │   ├── retriever.py           # compatibility alias
@@ -59,6 +67,7 @@ Public-RAG/
 │   ├── integration/
 │   │   ├── __init__.py
 │   │   ├── test_architecture_contracts.py
+│   │   ├── test_evaluation_interfaces.py
 │   │   ├── test_http_services.py
 │   │   ├── test_index_versions.py
 │   │   ├── test_ingest_empty.py
@@ -66,8 +75,11 @@ Public-RAG/
 │   │   └── test_upload_safety.py
 │   └── regression/
 │       ├── __init__.py
+│       ├── evaluation_scenarios.py
+│       ├── fixtures/evaluation-extraction.json
 │       ├── test_chunker_loader.py
-│       └── test_evaluation.py
+│       ├── test_evaluation.py
+│       └── test_evaluation_extraction.py
 ├── scripts/
 │   ├── __init__.py
 │   ├── compare_indexes.py
@@ -79,6 +91,7 @@ Public-RAG/
 ├── docs/
 │   ├── architecture.md
 │   ├── refactor-progress.md
+│   ├── evaluation-extraction-verification.md
 │   ├── phase2-verification.md
 │   ├── foundation-baseline.md
 │   ├── index-reproducibility-investigation.md
@@ -183,12 +196,38 @@ with outputs in `.foundation/architecture-results.json` and `architecture-parity
 Other local captures: `architecture-before-tests.log`, `architecture-final-tests.log`,
 and the structural/generation parity harnesses. No live paid API calls were made.
 
+## Independent evaluation layer extraction
+
+The subsequent evaluation-only increment starts at `68520f2` on the same branch.
+The evaluation package is now implemented, with one-way dependencies:
+
+- `dataset.py` owns the sole ordered 74-case dataset; `metrics.py` owns formulas.
+- `retrieval.py` depends on dataset/metrics/configuration and injected retrieval.
+- `answer.py` depends on dataset/metrics/cache/configuration and injected callbacks.
+- `history.py` owns JSONL persistence, comparisons and runtime configuration capture.
+- `cache.py` owns answer fingerprints and atomic JSON persistence.
+- `rag/evaluation.py` depends on those modules and preserves legacy imports,
+  attribute-based patch targets and the existing module entry point. Extracted
+  modules do not import the facade, services, CLI or API during initialization.
+
+Functions are exported by identity with unchanged signatures. A small module facade
+forwards assignments to legacy globals to each extracted consumer of that binding;
+this preserves `EVAL_CASES` rebinding, configuration overrides and patched helpers.
+In-place dataset mutations also retain the shared list identity. Dataset literals
+are not duplicated into another implementation or JSON dataset.
+
+The CLI, API, service orchestration and retrieval/model code remain untouched.
+All 30 original evaluation functions retain exactly equal ASTs. Tests increased
+from 55 to 72, with all original tests retained. The canonical report, all 148
+retrieval outputs, mode/source controls and 97-chunk/73-of-74 baseline remain exact.
+See [evaluation extraction verification](evaluation-extraction-verification.md)
+for test coverage, real CLI checks, integrity evidence and compatibility limits.
+
 ## Deferred work and limitations
 
-The target evaluation package is intentionally deferred to its own independently
-verified increment. `rag/evaluation.py`, its dataset and expectations remain intact;
-no empty evaluation modules or duplicated dataset were created. A retrieval benchmark
-script belongs to the later performance work and was not added as a placeholder.
+The independent evaluation extraction is complete. Evaluation cases, formulas,
+thresholds, expected failures and persistence formats remain intact. A retrieval
+benchmark script belongs to later performance work and was not added as a placeholder.
 
 This is a modular monolith using the existing HTTP server. No FastAPI, frontend
 redesign, authentication behavior change, extra dependency, microservice, or retrieval
@@ -199,5 +238,5 @@ documented in [Phase 2 verification](phase2-verification.md).
 Architecture checks cover import order and observable initialization behavior, not
 an external static type-checker run. The verified platform remains Windows x64 with
 Python 3.11 and the existing lockfile. Hosted CI and live LLM interoperability were
-not exercised here. **Stop point: architecture restructuring, before retrieval
-optimization.**
+not exercised here. **Stop point: independent evaluation extraction, before
+retrieval optimization and Phase 3.**

@@ -134,3 +134,40 @@ Evaluation extraction remains a later independent increment; the existing
 `rag/evaluation.py` is retained without changing cases, metrics or expectations.
 No placeholder evaluation/benchmark modules were added. **Architecture
 restructuring is complete; retrieval optimization and Phase 3 have not begun.**
+
+## Independent evaluation layer extraction
+
+Continued on `refactor/modular-architecture` from `68520f2`, as a separate increment
+before Phase 3. Preflight confirmed the branch, clean working tree, 55 passing
+tests, canonical generation/seals, 97 chunks across 12 documents and availability
+of the accepted report/148-call and mode/source verification artifacts.
+
+Extracted `rag/evaluation_layer/{dataset,metrics,retrieval,answer,history,cache}.py`
+with an inert package initializer. All 30 function ASTs, signatures and the sole
+ordered 74-case dataset are preserved. `rag/evaluation.py` is a compatibility
+facade that preserves legacy imports, globals/settings rebinding, helper patch
+targets and `python -m rag.evaluation`. Root CLI, services and API code are unchanged.
+
+| Gate | Before | After |
+| --- | --- | --- |
+| Complete suite | 55/55 | 72/72; all original tests retained |
+| Canonical documents/chunks | 12/97 | Unchanged |
+| Retrieval checks | 73/74 | Unchanged |
+| Precision / recall / MRR | 24.12% / 97.89% / 93.63% | Unchanged |
+| Complete canonical report and 148 ordered retrieval records | Accepted capture | Exactly equal |
+| Keyword/semantic/hybrid and source filters | Accepted controls | Exactly equal |
+| Deterministic full-answer/cache/retry/metadata behavior | Monolith golden capture | Exactly equal |
+| Cases/order, formulas and function signatures | Monolith | Exactly equal |
+| Legacy globals, helper patches, import safety and CLI/API/service contracts | Existing contracts | Passed |
+| Original files and complete canonical inventory/seals | Preserved | Unchanged |
+
+Evidence: `.foundation/evaluation-before-tests.log`, `evaluation-after-tests.log`,
+`evaluation-before.py`, `evaluation-golden.json`, `evaluation-parity.log`,
+`evaluation-results.json`, and real CLI smoke logs. Golden regression fixtures
+contain hashes/signatures, not a duplicate authoritative dataset. All history
+and cache writes during verification use isolated temporary storage. No paid API
+calls, index rebuilds, threshold changes or failed-case fixes were performed.
+
+See [evaluation extraction verification](evaluation-extraction-verification.md)
+for module boundaries, compatibility behavior, commands and remaining limitations.
+**Stop point: this increment is complete; Phase 3 has not begun.**

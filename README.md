@@ -6,7 +6,8 @@
 - `rag/services/` — RAG and ingestion application workflows.
 - `rag/infrastructure/` — vector storage, local models, LLM clients and manifest persistence.
 - `rag/models.py`, `rag/config.py` — typed contracts and centralized settings.
-- `rag/evaluation.py` — existing evaluation implementation; extraction is deferred.
+- `rag/evaluation_layer/` — dataset, metrics, retrieval/answer checks, history and cache.
+- `rag/evaluation.py` — compatible evaluation imports and module entry point.
 - `api/` — HTTP handling and request conversion.
 - `ingest.py` — command-line entry point for indexing documents.
 - `web_server.py` — compatibility entry point for the existing local web application.
