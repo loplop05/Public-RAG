@@ -1,28 +1,11 @@
-"""Application use cases independent of HTTP handlers and CLI parsing."""
+"""RAG application workflows with an explicit resource lifecycle."""
 
 from pathlib import Path
 from threading import RLock
 from typing import Any, Self
 
 from rag import config
-from rag.contracts import AskRequest, AskResult, IngestionResult, RetrieverBackend, GeneratorBackend
-from rag.index_store import IndexStore
-
-
-class IngestionService:
-    def __init__(self, storage: Path | None = None, raw: Path | None = None,
-                 processed: Path | None = None):
-        self.storage = Path(storage) if storage is not None else config.STORAGE_DIR
-        self.raw = Path(raw) if raw is not None else config.RAW_DOCS
-        self.processed = Path(processed) if processed is not None else config.PROCESSED_DOCS
-
-    def ingest(self, *, migrate: bool = False, timeout: float | None = None) -> IngestionResult:
-        from rag.indexing import ingest
-        return ingest(storage=self.storage, raw=self.raw, processed=self.processed, migrate=migrate, timeout=timeout)
-
-    def rollback(self) -> str | None:
-        return IndexStore(self.storage).rollback()
-
+from rag.models import AskRequest, AskResult, RetrieverBackend, GeneratorBackend
 
 class RAGService:
     def __init__(self, storage: Path | None = None, *, retriever: RetrieverBackend | None = None,
@@ -38,7 +21,7 @@ class RAGService:
         with self._lock:
             if not self._initialized:
                 if self.retriever is None:
-                    from rag.retriever import Retriever
+                    from rag.core.retriever import Retriever
                     self.retriever = Retriever(self.storage)
                 self.retriever.initialize()
                 self._initialized = True
@@ -50,12 +33,12 @@ class RAGService:
 
     def _generator(self) -> GeneratorBackend:
         if self.generator is None:
-            from rag.generator import AnswerGenerator
+            from rag.infrastructure.llm_client import AnswerGenerator
             self.generator = AnswerGenerator()
         return self.generator
 
     def ask(self, request: AskRequest) -> AskResult:
-        from rag.prompt_builder import build_context
+        from rag.core.prompt_builder import build_context
 
         with self._lock:
             self._require_initialized()
@@ -87,7 +70,7 @@ class RAGService:
     def evaluate(self, *, full: bool = False, limit: int | None = None,
                  history_path: Path | None = None, record: bool = True) -> dict[str, Any]:
         from rag.evaluation import run_evaluation, run_answer_evaluation, record_evaluation_run
-        from rag.prompt_builder import build_context
+        from rag.core.prompt_builder import build_context
 
         with self._lock:
             self._require_initialized()
@@ -123,3 +106,4 @@ class RAGService:
 
     def __exit__(self, *unused):
         self.close()
+

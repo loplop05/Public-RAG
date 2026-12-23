@@ -8,7 +8,7 @@ from threading import Lock
 from urllib.parse import parse_qs, urlparse
 
 from rag.services import RAGService, IngestionService
-from rag.contracts import AskRequest
+from rag.models import AskRequest
 from rag.config import PROJECT_ROOT, RAW_DOCS
 
 ROOT = PROJECT_ROOT

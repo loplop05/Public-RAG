@@ -86,3 +86,15 @@ See [Phase 2 verification](phase2-verification.md) for evidence, commands, and l
 **Phase 3 has not begun.** The existing missing-explanation case, unbounded semantic
 candidate retrieval, repeated BM25 work, and duplicate-filter costs remain visible
 for a later authorized performance/reliability phase.
+
+## Modular architecture restructuring
+
+Branch: `refactor/modular-architecture`, from `3964701`. Baseline: 47/47 tests;
+reuse the verified 97-chunk/73-of-74 index and prior retrieval captures.
+
+1. Relocated core algorithms, the LLM client, typed models and service classes.
+   Legacy module aliases preserve existing imports and patch targets. Loader,
+   generator and service tests: 16/16 pass. No algorithm changes.
+2. Infrastructure, HTTP separation and test organization are the next increments.
+   Evaluation extraction remains a later independent increment; no placeholder
+   evaluation or benchmark modules will be created during this work.

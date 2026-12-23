@@ -9,10 +9,10 @@ from pathlib import Path
 from uuid import uuid4
 
 from rag import config
-from rag.contracts import IngestionResult
-from rag.chunker import CHUNKER_VERSION, chunk_text_with_metadata
+from rag.models import IngestionResult
+from rag.core.chunker import CHUNKER_VERSION, chunk_text_with_metadata
 from rag.index_store import IndexStore, IndexVersionError, write_json
-from rag.loader import PDF_CLEANUP_VERSION, load_documents
+from rag.core.loader import PDF_CLEANUP_VERSION, load_documents
 
 
 def index_config(processed: Path) -> dict:
