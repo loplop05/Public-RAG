@@ -171,3 +171,30 @@ calls, index rebuilds, threshold changes or failed-case fixes were performed.
 See [evaluation extraction verification](evaluation-extraction-verification.md)
 for module boundaries, compatibility behavior, commands and remaining limitations.
 **Stop point: this increment is complete; Phase 3 has not begun.**
+
+## Phase 3.0 — reproducible retrieval performance baseline
+
+Completed from `b528ff2` / `faf0484` on `refactor/modular-architecture`, after
+confirming the clean tree, accepted canonical artifacts and 72 passing tests.
+Added an import-safe standalone benchmark CLI and 12 deterministic fake/clock
+tests. Production retrieval, evaluation definitions, interfaces, generation and
+dependencies remain unchanged.
+
+Two sequential real CPU runs each measured first-process retrieval and three
+warm repetitions after one full unmeasured warm-up. Each pass preserves all
+148 canonical calls and adds six deterministic mode/source controls. Versioned
+JSON records raw timings, summaries, fingerprints and runtime/model provenance;
+failures and reranker fallback prevent normal-path baseline acceptance.
+
+All gates passed: **84/84 tests**, exact complete report and 148 ordered retrieval
+outputs including scores/metadata, exact existing mode/source controls, identical
+workload/output fingerprints across both runs, 97 chunks across 12 documents and
+73/74 checks. All 53 retained canonical files, original data hashes, canonical
+source documents, seals and active pointer are unchanged. Canonical warm means:
+85.287 / 80.490 ms; first retrieval including lazy models: 7.317 / 7.269 seconds.
+Timing variance is retained; no speedup claim applies.
+
+Evidence: `docs/benchmarks/phase3-run{1,2}.json` and
+[Phase 3.0 verification](phase3-benchmark-verification.md), with commands, complete
+results, integrity evidence and limitations. **Phase 3.0 is complete. Stop before
+Phase 3.1; no retrieval optimization, ingestion, migration or index rebuild.**

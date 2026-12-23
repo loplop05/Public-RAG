@@ -223,11 +223,30 @@ retrieval outputs, mode/source controls and 97-chunk/73-of-74 baseline remain ex
 See [evaluation extraction verification](evaluation-extraction-verification.md)
 for test coverage, real CLI checks, integrity evidence and compatibility limits.
 
+## Phase 3.0 retrieval benchmark baseline
+
+`scripts/benchmark_retrieval.py` is import-safe orchestration outside production
+retrieval. It uses the real Retriever and its disposable IndexReader snapshots,
+the authoritative evaluation dataset and independent evaluation modules. Explicit
+storage/output paths protect retained indexes and source documents. Setup, first
+process retrieval, warmed requests and cleanup are measured separately; raw
+nanosecond samples and runtime/model/configuration provenance are versioned JSON.
+
+Two real CPU runs with one full warm-up and three measured repetitions have
+identical workload/output fingerprints and exact accepted report/148-output and
+mode/source parity. Canonical warm means were 85.287 and 80.490 ms; first retrieval
+including lazy models took 7.317 and 7.269 seconds. All 84 tests pass (72 originals
+plus 12 focused benchmark tests). The 97-chunk/12-document, 73-of-74 baseline,
+source documents, retained file inventory/seals and active pointer are unchanged.
+Artifacts live in `docs/benchmarks/phase3-run{1,2}.json`; see
+[Phase 3.0 verification](phase3-benchmark-verification.md) for exact commands,
+measurement boundaries, timing variability and provenance limits.
+
 ## Deferred work and limitations
 
 The independent evaluation extraction is complete. Evaluation cases, formulas,
-thresholds, expected failures and persistence formats remain intact. A retrieval
-benchmark script belongs to later performance work and was not added as a placeholder.
+thresholds, expected failures and persistence formats remain intact. Phase 3.0
+benchmark establishment is also complete; no retrieval optimization was performed.
 
 This is a modular monolith using the existing HTTP server. No FastAPI, frontend
 redesign, authentication behavior change, extra dependency, microservice, or retrieval
@@ -238,5 +257,5 @@ documented in [Phase 2 verification](phase2-verification.md).
 Architecture checks cover import order and observable initialization behavior, not
 an external static type-checker run. The verified platform remains Windows x64 with
 Python 3.11 and the existing lockfile. Hosted CI and live LLM interoperability were
-not exercised here. **Stop point: independent evaluation extraction, before
-retrieval optimization and Phase 3.**
+not exercised here. **Stop point: Phase 3.0 benchmark baseline complete, before
+retrieval optimization and Phase 3.1.**
