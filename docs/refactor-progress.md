@@ -95,6 +95,11 @@ reuse the verified 97-chunk/73-of-74 index and prior retrieval captures.
 1. Relocated core algorithms, the LLM client, typed models and service classes.
    Legacy module aliases preserve existing imports and patch targets. Loader,
    generator and service tests: 16/16 pass. No algorithm changes.
-2. Infrastructure, HTTP separation and test organization are the next increments.
+2. Extracted Chroma readers/build connections, manifest persistence, lazy local
+   embedding and reranker adapters. Ingestion logic now lives with its service.
+   Index/version/ingestion/service tests: 16/16; injected-provider tests: 3/3.
+   The complete report and 148 retrieval outputs plus source/mode controls match
+   Phase 2 exactly: 97 chunks, 73/74 checks. Canonical seals remain unchanged.
+3. HTTP separation and test organization are the next increments.
    Evaluation extraction remains a later independent increment; no placeholder
    evaluation or benchmark modules will be created during this work.

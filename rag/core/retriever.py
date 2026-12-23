@@ -5,12 +5,12 @@ import re
 from pathlib import Path
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
-from typing import TYPE_CHECKING, Self
-from rag.models import Evidence
+from typing import Callable, Self
+from rag.models import Evidence, IndexReaderBackend, EmbeddingBackend, RerankerBackend
 
-from rag.index_store import IndexReader
-if TYPE_CHECKING:
-    from sentence_transformers import CrossEncoder, SentenceTransformer
+from rag.infrastructure.vector_store import IndexReader
+from rag.infrastructure.embeddings import SentenceTransformerEmbeddings
+from rag.infrastructure.reranker import CrossEncoderReranker
 from rag.config import (
     CHUNK_SIZE, OVERLAP, MODEL_NAME, DB_PATH, COLLECTION_NAME,
     DEFAULT_SEARCH_MODE, HYBRID_SEMANTIC_WEIGHT, RERANK_ENABLED,
@@ -279,7 +279,10 @@ class Retriever:
     """Instance-owned retrieval resources; construction never opens a database."""
 
     def __init__(self, storage=None, collection_name=COLLECTION_NAME,
-                 model_name=MODEL_NAME, rerank_model_name=RERANK_MODEL_NAME):
+                 model_name=MODEL_NAME, rerank_model_name=RERANK_MODEL_NAME, *,
+                 reader_factory: Callable[..., IndexReaderBackend] = IndexReader,
+                 embedding_factory: Callable[[str], EmbeddingBackend] = SentenceTransformerEmbeddings,
+                 reranker_factory: Callable[[str], RerankerBackend] = CrossEncoderReranker):
         self.storage = Path(storage) if storage is not None else Path(DB_PATH).parent
         self.collection_name = collection_name
         self.model_name = model_name
@@ -289,6 +292,9 @@ class Retriever:
         self._reader = None
         self._model = None
         self._reranker = None
+        self._reader_factory = reader_factory
+        self._embedding_factory = embedding_factory
+        self._reranker_factory = reranker_factory
 
     def initialize(self) -> Self:
         if self.collection is None:
@@ -300,7 +306,7 @@ class Retriever:
             raise RuntimeError("Initialize the retriever before using it")
 
     def refresh_collection(self) -> None:
-        replacement = IndexReader(self.storage, self.collection_name)
+        replacement = self._reader_factory(self.storage, self.collection_name)
         refreshed = replacement.open()
         previous = self._reader
         self._reader, self.collection, self.client = replacement, refreshed, replacement.client
@@ -363,16 +369,14 @@ class Retriever:
             "documents": documents,
         }
 
-    def _get_model(self) -> SentenceTransformer:
-        from sentence_transformers import SentenceTransformer
+    def _get_model(self) -> EmbeddingBackend:
         if self._model is None:
-            self._model = SentenceTransformer(self.model_name)
+            self._model = self._embedding_factory(self.model_name)
         return self._model
 
-    def _get_reranker(self) -> CrossEncoder:
-        from sentence_transformers import CrossEncoder
+    def _get_reranker(self) -> RerankerBackend:
         if self._reranker is None:
-            self._reranker = CrossEncoder(self.rerank_model_name)
+            self._reranker = self._reranker_factory(self.rerank_model_name)
         return self._reranker
 
     def _load_records(self, question: str, mode: str, source: str | None) -> list[dict]:
