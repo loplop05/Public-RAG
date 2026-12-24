@@ -72,6 +72,11 @@ class RAGService:
             self._require_initialized()
             return self.retriever.get_chunk_export()
 
+    def index_version(self) -> str | None:
+        with self._lock:
+            self._require_initialized()
+            return getattr(getattr(self.retriever, "_reader", None), "generation", None)
+
     def refresh(self) -> None:
         with self._lock:
             self._require_initialized()

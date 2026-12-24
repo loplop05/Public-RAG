@@ -1,0 +1,44 @@
+# Public RAG API v1
+
+JSON requests and responses use UTF-8. V1 lives under `/api/v1`; existing
+`/api/ask`, `/api/upload`, `/api/chunks`, `/api/evaluate` and
+`/api/evaluate/full` retain successful response shapes. Machine-readable contract:
+`GET /api/v1/openapi.json`. V1 additive fields may be introduced; incompatible
+changes require a new major path. Clients should ignore unknown response fields.
+
+| Method | Path | Input | Output |
+| --- | --- | --- | --- |
+| POST | `/api/v1/retrieve` | Query | Evidence and retrieval metadata |
+| POST | `/api/v1/ask` | Query | Answer, sources, evidence, retrieval metadata |
+| POST | `/api/v1/ingest` | Document batch | Files, status, index version |
+| GET | `/api/v1/documents` | None | Document metadata and totals |
+| GET | `/health/live` | None | Process liveness |
+| GET | `/health/ready` | None | Reader readiness |
+
+Query: `{"question":"supplier return policy","top_k":5,"mode":"hybrid","source":"policy.md"}`.
+Only `question` is required. `mode` is keyword, semantic or hybrid. `source` is a
+single indexed relative document name, or null. Defaults: 4,000 query characters,
+top_k 1–1,000, 25 MiB HTTP body. Limits are configurable. Wrong types, unknown
+fields, blank questions, unknown modes and invalid source paths are rejected.
+Source filtering never expands access beyond the caller's shared knowledge base.
+
+Ingest: `{"documents":[{"filename":"policy.md","content_base64":"UG9saWN5"}]}`.
+One to 20 nonempty UTF-8 TXT/MD or valid unencrypted PDF documents. No directory
+names or replacement of existing documents. Base64 counts toward the HTTP limit.
+Document staging, ingestion and reader refresh are application service workflows.
+
+V1 success envelopes include `api_version:"1"` and a server-generated
+`request_id`, also returned in `X-Request-ID`. Evidence includes original stable
+chunk IDs and public relative source names, stable document ID (SHA-256 of that
+name), text and available scores/position metadata. IDs survive unchanged-content
+reindexing; changing chunk boundaries may change what a chunk ID refers to.
+Retrieval metadata includes requested mode, top_k, source, returned count and
+the actual reader's index version. No raw database objects or local absolute
+paths are serialized. Answers retain citation tags and source references.
+
+Errors: `{"api_version":"1","request_id":"...","error":{"code":"invalid_query","message":"..."}}`.
+400 validation, 401 missing/invalid credentials, 403 permissions, 404 route,
+405 method, 409 ingestion conflict, 413 body limit, 415 content type, 429 rate
+limit, 503 dependency/capacity, 504 operation deadline. Internal exception text
+is excluded from v1 responses. No query or document text belongs in operational
+logs. Health checks do not make paid generation calls.

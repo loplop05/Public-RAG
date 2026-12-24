@@ -9,6 +9,14 @@ adds an evidence-only workflow under the existing lifecycle lock, reusing the
 owned retriever without constructing a generator. `web_server.py` remains an
 import alias and executable compatibility entry point.
 
+`api/schemas.py` owns transport validation and public serialization;
+`api/v1.py` delegates versioned operations; `api/errors.py` defines deliberate
+public errors; `api/openapi.py` provides the machine-readable contract.
+`rag/services/document_service.py` owns file validation, exclusive staging,
+ingestion, refresh and failure quarantine. Existing algorithms and prompts are
+unchanged. The reader records its actual generation when opening its snapshot;
+responses report that generation rather than a possibly newer active pointer.
+
 This restructuring continues from the verified service-layer state `3964701`.
 Index versioning, safe migration and rollback were already complete; they were
 relocated without changing their rules. Current working branch:

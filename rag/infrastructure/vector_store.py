@@ -20,6 +20,7 @@ class IndexReader:
         import chromadb
 
         active = self.store.active_path()
+        self.generation = active.name if active.parent.name == "versions" else "legacy"
         if not (active / "chroma").is_dir():
             raise IndexVersionError("No index exists. Run ingest.py before startup.")
         self.temporary = tempfile.TemporaryDirectory(prefix="public-rag-reader-")

@@ -1,0 +1,90 @@
+"""Upload validation and ingestion orchestration, independent of HTTP handlers."""
+from io import BytesIO
+from pathlib import Path
+from threading import Lock
+from uuid import uuid4
+
+
+UPLOAD_LOCK = Lock()
+
+
+def quarantine(paths, failed_dir):
+    destination_dir = Path(failed_dir)
+    moved = []
+    for path in paths:
+        path = Path(path)
+        if path.exists():
+            destination_dir.mkdir(parents=True, exist_ok=True)
+            destination = destination_dir / path.name
+            if destination.exists():
+                destination = destination_dir / f"{path.stem}-{uuid4().hex}{path.suffix}"
+            path.replace(destination)
+            moved.append(destination)
+    return moved
+
+
+class DocumentError(ValueError):
+    pass
+
+
+def validate_documents(documents, limit):
+    names = set()
+    if not documents or len(documents) > 20 or sum(len(data) for _, data in documents) > limit:
+        raise DocumentError("Upload must contain 1 to 20 documents within the size limit")
+    for name, data in documents:
+        if (not name or len(name) > 160 or name != Path(name).name or name.startswith(".")
+                or any(char in name for char in '/\\:\x00<>|?*"') or name.endswith((".", " "))
+                or any(ord(char) < 32 for char in name)):
+            raise DocumentError("Invalid document filename")
+        suffix = Path(name).suffix.lower()
+        if suffix not in {".txt", ".md", ".pdf"} or not data:
+            raise DocumentError("Use nonempty TXT, MD or PDF documents")
+        if name.casefold() in names:
+            raise DocumentError("Duplicate filename in upload")
+        names.add(name.casefold())
+        if suffix == ".pdf":
+            try:
+                from pypdf import PdfReader
+                if not data.startswith(b"%PDF-"):
+                    raise ValueError()
+                reader = PdfReader(BytesIO(data), strict=True)
+                if reader.is_encrypted or not reader.pages:
+                    raise ValueError()
+            except Exception:
+                raise DocumentError("PDF must be valid, nonempty and unencrypted") from None
+        else:
+            try:
+                text = data.decode("utf-8-sig")
+                if "\x00" in text or not text.strip():
+                    raise ValueError()
+            except (UnicodeError, ValueError):
+                raise DocumentError("Text uploads must contain nonempty UTF-8 text") from None
+
+
+class DocumentService:
+    def __init__(self, rag_service, ingestion_service):
+        self.rag, self.ingestion = rag_service, ingestion_service
+
+    def ingest(self, documents, *, raw, processed, failed, limit, timeout=300):
+        validate_documents(documents, limit)
+        raw, processed = Path(raw), Path(processed)
+        with UPLOAD_LOCK:
+            raw.mkdir(parents=True, exist_ok=True)
+            destinations = [raw / name for name, _ in documents]
+            if raw.is_symlink() or processed.is_symlink():
+                raise DocumentError("Upload directories must not be symbolic links")
+            if any(path.exists() or path.is_symlink() or (processed / path.name).exists()
+                   or (processed / path.name).is_symlink() for path in destinations):
+                raise DocumentError("Document already exists; replacement requires an administrative workflow")
+            written = []
+            try:
+                for path, (_, data) in zip(destinations, documents):
+                    with path.open("xb") as handle:
+                        handle.write(data)
+                    written.append(path)
+                result = self.ingestion.ingest(timeout=timeout)
+                self.rag.refresh()
+                return result
+            except Exception:
+                quarantine(written, failed)
+                raise

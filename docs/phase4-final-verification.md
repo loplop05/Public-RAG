@@ -44,5 +44,11 @@ Docker client 29.8.0 is installed, but its Linux engine is unavailable
 workflow checks. One initialized service per server; idempotent resource closure
 after HTTP threads finish; existing routes and import aliases pass unchanged.
 
-Phase 4.0–4.1 passed. Further implementation and final acceptance are pending. Tests must
+4.2 passed: **122/122 tests**, retaining original 118. Versioned query, answer,
+document, upload and health transport; strict query contracts, public evidence
+serialization, generated request IDs and machine-readable OpenAPI. Upload
+validation/orchestration moved to DocumentService; service layer retains all
+retrieval/generation/index ownership. Existing successful legacy tests pass.
+
+Phase 4.0–4.2 passed. Further implementation and final acceptance are pending. Tests must
 remain until all acceptance gates pass and passing evidence is committed.
