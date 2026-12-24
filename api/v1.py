@@ -2,6 +2,7 @@
 from api.errors import APIError
 from api.schemas import parse_query, parse_documents, public_evidence, public_source, document_id
 from rag.services.document_service import DocumentError
+from rag.services.upload_operations import OperationConflict, OperationCapacity
 from rag.config import PROCESSED_DOCS
 
 
@@ -30,13 +31,20 @@ def dispatch(handler, path, payload=None):
                   "index_version": service.index_version()}
     elif path == "/api/v1/ingest":
         documents = parse_documents(payload, settings)
+        def ingest():
+            outcome = server.document_service.ingest(documents, raw=handler.raw_dir(), processed=PROCESSED_DOCS,
+                                                       failed=handler.failed_dir(), limit=settings.max_payload)
+            return {"files": [name for name, _ in documents], "index_version": outcome.get("generation"),
+                    "status": "indexed"}
         try:
-            result = server.document_service.ingest(documents, raw=handler.raw_dir(), processed=PROCESSED_DOCS,
-                                                    failed=handler.failed_dir(), limit=settings.max_payload)
+            result = server.upload_operations.execute(handler.headers.get("Idempotency-Key"), documents, ingest,
+                                                       principal=getattr(handler, "principal", "shared"))
         except DocumentError as error:
             raise APIError(400, "invalid_document", str(error)) from None
-        result = {"files": [name for name, _ in documents], "index_version": result.get("generation"),
-                  "status": "indexed"}
+        except OperationConflict as error:
+            raise APIError(409, "ingestion_conflict", str(error)) from None
+        except OperationCapacity:
+            raise APIError(503, "operation_capacity", "Operation journal requires maintenance") from None
     elif path == "/health/live":
         result = {"status": "live"}
     elif path == "/health/ready":

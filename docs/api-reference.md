@@ -26,6 +26,8 @@ Ingest: `{"documents":[{"filename":"policy.md","content_base64":"UG9saWN5"}]}`.
 One to 20 nonempty UTF-8 TXT/MD or valid unencrypted PDF documents. No directory
 names or replacement of existing documents. Base64 counts toward the HTTP limit.
 Document staging, ingestion and reader refresh are application service workflows.
+`Idempotency-Key` is required for v1 ingestion; see the integration guide for
+durable replay and pending-operation reconciliation rules.
 
 V1 success envelopes include `api_version:"1"` and a server-generated
 `request_id`, also returned in `X-Request-ID`. Evidence includes original stable

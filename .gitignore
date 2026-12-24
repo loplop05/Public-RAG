@@ -9,6 +9,9 @@ env/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+**/bin/
+**/obj/
+storage/api-operations/
 storage/chroma/
 storage/manifest.json
 storage/evaluation_history.jsonl

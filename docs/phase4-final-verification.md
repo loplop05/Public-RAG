@@ -50,5 +50,13 @@ serialization, generated request IDs and machine-readable OpenAPI. Upload
 validation/orchestration moved to DocumentService; service layer retains all
 retrieval/generation/index ownership. Existing successful legacy tests pass.
 
-Phase 4.0–4.2 passed. Further implementation and final acceptance are pending. Tests must
+4.3 passed: **125/125 tests**, original suite retained. A separate Python process
+using only the copied standard-library client consumed retrieve, ask, documents
+and keyed ingest over real loopback HTTP. Mocked services avoided paid calls;
+repeated ingestion invoked the document service once. Durable journal tests
+cover replay after reconstructing the store, changed-payload conflicts, principal
+scope and uncertain-failure suppression. .NET 8 example built with SDK 10.0.401,
+zero warnings/errors. Full .NET HTTP execution is part of final integration.
+
+Phase 4.0–4.3 passed. Further implementation and final acceptance are pending. Tests must
 remain until all acceptance gates pass and passing evidence is committed.

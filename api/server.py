@@ -9,12 +9,13 @@ from urllib.parse import parse_qs, urlparse
 
 from rag.services import RAGService, IngestionService
 from rag.services.document_service import DocumentService, quarantine, UPLOAD_LOCK
+from rag.services.upload_operations import UploadOperations
 from api.schemas import parse_ask_payload
 from api.errors import APIError, error_body
 from api.settings import APISettings
 from api.v1 import dispatch
 from api.openapi import specification
-from rag.config import PROJECT_ROOT, RAW_DOCS, PROCESSED_DOCS
+from rag.config import PROJECT_ROOT, RAW_DOCS, PROCESSED_DOCS, STORAGE_DIR
 
 ROOT = PROJECT_ROOT
 WEB_DIR = ROOT / "web"
@@ -176,6 +177,7 @@ def create_server(host="localhost", port=8000, *, rag_service=None, ingestion_se
     server.rag_service = service
     server.ingestion_service = ingestion_service if ingestion_service is not None else IngestionService()
     server.document_service = DocumentService(service, server.ingestion_service)
+    server.upload_operations = UploadOperations(STORAGE_DIR / "api-operations")
     return server
 
 

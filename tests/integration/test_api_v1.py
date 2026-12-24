@@ -1,11 +1,17 @@
 import json
 import threading
 import unittest
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 from unittest.mock import Mock
 
 from api.server import create_server
+from rag.services.upload_operations import UploadOperations
 
 
 class APIV1Tests(unittest.TestCase):
@@ -62,3 +68,27 @@ class APIV1Tests(unittest.TestCase):
         status, result, _ = self.request("/api/v1/retrieve", {"question": "q"})
         self.assertEqual(status, 503)
         self.assertNotIn("private", json.dumps(result))
+
+    def test_independent_client_process_and_durable_ingestion_retry(self):
+        with tempfile.TemporaryDirectory() as directory:
+            self.server.upload_operations = UploadOperations(directory)
+            self.server.document_service = Mock()
+            self.server.document_service.ingest.return_value = {"generation": "new-generation"}
+            code = '''
+import sys
+from public_rag_client import PublicRAGClient
+c = PublicRAGClient(sys.argv[1], "external-key", retries=0)
+assert c.retrieve("supplier policy")["evidence"][0]["source"] == "policy.md"
+assert c.ask("supplier policy")["answer"] == "Policy [S1]"
+assert c.documents()["total_documents"] == 1
+a = c.ingest({"new-policy.md": b"Supplier policy"}, idempotency_key="invoice-batch-0001")
+b = c.ingest({"new-policy.md": b"Supplier policy"}, idempotency_key="invoice-batch-0001")
+assert a["index_version"] == b["index_version"] == "new-generation"
+assert not any(name == "rag" or name.startswith("rag.") for name in sys.modules)
+print("Independent HTTP retrieve, ask, documents and idempotent ingest passed")
+'''
+            result = subprocess.run([sys.executable, "-c", code, f"http://127.0.0.1:{self.server.server_port}"],
+                                    env=dict(os.environ, PYTHONPATH=str(Path(__file__).resolve().parents[2] / "clients/python")),
+                                    capture_output=True, text=True, timeout=15)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.server.document_service.ingest.assert_called_once()
