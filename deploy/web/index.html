@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Public-RAG sample demo</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head>
+<body><main><h1>Public-RAG sample demo</h1>
+<p>Search a fictional library handbook. Access requires an invitation key. Results are retrieved passages; generation and uploads are disabled.</p>
+<form id="search"><label>Access key <input id="key" type="password" required autocomplete="off"></label>
+<label>Question <input id="question" maxlength="1000" value="When does Cedar Library open?" required></label>
+<button>Retrieve passages</button></form><p id="status" role="status"></p><div id="results"></div>
+<p>Your key is held in page memory only. Do not enter private information.</p></main></body></html>

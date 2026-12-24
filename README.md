@@ -6,6 +6,9 @@ base and one service instance. Start with the [API reference](docs/api-reference
 [integration examples](docs/integration-guide.md), [security model](docs/security-model.md)
 and [deployment guide](docs/deployment-guide.md). Actual acceptance results and
 deployment limitations are in [Phase 4 verification](docs/phase4-final-verification.md).
+For the restricted sample-only cloud demo, see [public deployment](docs/public-deployment.md)
+and the native Python service configuration in `render.yaml`. Public deployment
+requires owner approval; no service has been published.
 Native Python deployment is retained. The historical 11.39% retrieval timing
 regression remains unresolved; see the Phase 4 finalization note. Docker assets,
 the automated test suite, its runner and CI have been removed as requested.

@@ -39,12 +39,15 @@ class APISettings:
     ingestion_timeout: int = 300
     journal_capacity: int = 10000
     state_dir: Path | None = None
+    public_demo: bool = False
 
     def validate(self, host):
         if self.environment not in {"production", "development"}:
             raise ValueError("RAG_ENV must be production or development")
         if self.auth_required and not self.credentials:
             raise ValueError("Configure RAG_API_KEYS before starting the HTTP service")
+        if self.public_demo and (self.environment != "production" or not self.auth_required):
+            raise ValueError("Public demo requires production authentication")
         if not self.auth_required:
             try:
                 loopback = host == "localhost" or ipaddress.ip_address(host).is_loopback
@@ -79,13 +82,16 @@ class APISettings:
         except (ValueError, TypeError):
             raise ValueError("RAG_API_KEYS must map client IDs to unique 32+ character keys and valid permissions") from None
         auth = os.getenv("RAG_API_AUTH", "true").lower()
+        demo = os.getenv("RAG_PUBLIC_DEMO", "false").lower()
+        if demo not in {"true", "false"}:
+            raise ValueError("RAG_PUBLIC_DEMO must be true or false")
         if auth not in {"true", "false"}:
             raise ValueError("RAG_API_AUTH must be true or false")
         return cls(max_query=_positive_int("RAG_API_MAX_QUERY", 4000),
                    max_top_k=_positive_int("RAG_API_MAX_TOP_K", 1000),
                    max_payload=_positive_int("RAG_API_MAX_PAYLOAD", 25 * 1024 * 1024),
                    environment=os.getenv("RAG_ENV", "production"), auth_required=auth == "true",
-                   credentials=tuple(credentials),
+                   credentials=tuple(credentials), public_demo=demo == "true",
                    origins=tuple(filter(None, (s.strip() for s in os.getenv("RAG_API_CORS_ORIGINS", "").split(",")))),
                    rate_limit=_positive_int("RAG_API_RATE_LIMIT", 120),
                    max_connections=_positive_int("RAG_API_MAX_CONNECTIONS", 32),

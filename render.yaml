@@ -1,0 +1,26 @@
+# Review costs and obtain owner approval before creating this service.
+services:
+  - type: web
+    name: public-rag-demo
+    runtime: python
+    plan: standard
+    numInstances: 1
+    autoDeployTrigger: "off"
+    buildCommand: bash deploy/build.sh
+    startCommand: python -m deploy.start
+    healthCheckPath: /health/ready
+    disk:
+      name: rag-demo-data
+      mountPath: /var/data
+      sizeGB: 5
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: RAG_DEPLOY_DATA_DIR
+        value: /var/data/public-rag-demo
+      - key: RAG_API_HOST
+        value: 0.0.0.0
+      - key: RAG_API_KEYS
+        sync: false
+      - key: PYTHONUNBUFFERED
+        value: "1"

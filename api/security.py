@@ -37,6 +37,11 @@ class RateLimiter:
 
 
 def authorize(headers, path, settings, rate_limiter, address):
+    if settings.public_demo and path.startswith("/api/") and path not in {
+        "/api/v1/retrieve", "/api/v1/documents", "/api/v1/openapi.json"
+    }:
+        rate_limiter.check("demo-denied:" + address)
+        raise APIError(403, "demo_restricted", "This endpoint is disabled in the public demo")
     if not path.startswith("/api/"):
         return "public"
     # Failed authentication is rate-limited by transport peer, never by supplied key.

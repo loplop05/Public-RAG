@@ -1,5 +1,8 @@
 # Single-instance deployment
 
+For the restricted cloud sample demo, use [Phase 5 public deployment](public-deployment.md).
+The baseline and full-service operating guidance below remain applicable to private deployments.
+
 Verified host baseline is Windows x64 / CPython 3.11 with `requirements-lock.txt`.
 Deploy natively with the project virtual environment. See the final verification
 report for remaining performance limitations.

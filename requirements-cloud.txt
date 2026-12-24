@@ -1,0 +1,4 @@
+# Portable application requirements; install CPU-only torch first (deploy/build.sh).
+# Keep the Windows verification lock separate from Linux resolution.
+-r requirements.txt
+torch>=2.2,<3

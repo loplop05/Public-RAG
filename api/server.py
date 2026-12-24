@@ -44,7 +44,9 @@ class Handler(SimpleHTTPRequestHandler):
     sys_version = ""
 
     def __init__(self, *args, **kwargs):
-        super().__init__(*args, directory=str(WEB_DIR), **kwargs)
+        server = args[2] if len(args) > 2 else kwargs["server"]
+        directory = ROOT / "deploy" / "web" if server.settings.public_demo else WEB_DIR
+        super().__init__(*args, directory=str(directory), **kwargs)
 
     def handle_one_request(self):
         started = perf_counter_ns()
@@ -343,7 +345,7 @@ def create_server(host="localhost", port=8000, *, rag_service=None, ingestion_se
 def main():
     try:
         host = os.getenv("RAG_API_HOST", "127.0.0.1")
-        port = int(os.getenv("RAG_API_PORT", "8000"))
+        port = int(os.getenv("RAG_API_PORT") or os.getenv("PORT", "8000"))
         if not 1 <= port <= 65535:
             raise ValueError("Port must be between 1 and 65535")
         server = create_server(host, port)

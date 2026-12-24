@@ -13,7 +13,8 @@ from dotenv import load_dotenv
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 ENV_FILE = PROJECT_ROOT / ".env"
-load_dotenv(dotenv_path=ENV_FILE)
+if os.getenv("RAG_LOAD_DOTENV", "true").lower() == "true":
+    load_dotenv(dotenv_path=ENV_FILE)
 
 
 def _positive_int(name: str, default: int) -> int:
