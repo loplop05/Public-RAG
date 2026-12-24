@@ -257,6 +257,11 @@ and rerank capacity; comprehensive questions and requests above the budget retai
 exhaustive retrieval. Candidate-local scoring can intentionally differ when opted
 in. See [candidate measurements and default decision](phase3-semantic-verification.md).
 
+Phase 3.3 uses a per-filter-pass duplicate index: identity/text sets and cached
+token sets grouped by source/section. The original duplicate predicate remains
+as a compatibility/reference helper. Thresholds, source diversity and ranking
+remain exact; see [duplicate-filter verification](phase3-duplicate-filter-verification.md).
+
 ## Deferred work and limitations
 
 The independent evaluation extraction is complete. Evaluation cases, formulas,

@@ -1,0 +1,16 @@
+{
+  "records": 92,
+  "repetitions": 20,
+  "exact_output": true,
+  "boundary": "duplicate selection only, saved evidence union; mock counting overhead included",
+  "original": {
+    "elapsed_ns": 1161061300,
+    "normalization_calls": 85600,
+    "range_checks": 83720
+  },
+  "optimized": {
+    "elapsed_ns": 27966000,
+    "normalization_calls": 1840,
+    "range_checks": 20
+  }
+}

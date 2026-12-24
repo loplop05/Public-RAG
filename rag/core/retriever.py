@@ -278,6 +278,35 @@ def _is_comprehensive(question: str) -> bool:
     return False
 
 
+class _DuplicateIndex:
+    """Represent only selected chunks; rejected duplicates never affect selection."""
+
+    def __init__(self):
+        self.keys = set()
+        self.texts = set()
+        self.groups = defaultdict(list)
+
+    def add_if_unique(self, candidate):
+        key = tuple(candidate.get(field) for field in ("source", "chunk_index", "word_start", "word_end"))
+        if key in self.keys:
+            return False
+        text = _normalized_text(candidate.get("text", ""))
+        if text and text in self.texts:
+            return False
+        tokens = set(text.split())
+        group = (candidate.get("source"), candidate.get("section_title", ""))
+        for previous, previous_tokens in self.groups[group]:
+            if _ranges_overlap(candidate, previous) >= 0.5:
+                similarity = len(tokens & previous_tokens) / len(tokens | previous_tokens) if tokens and previous_tokens else 0.0
+                if similarity >= 0.35:
+                    return False
+        self.keys.add(key)
+        if text:
+            self.texts.add(text)
+        self.groups[group].append((candidate, tokens))
+        return True
+
+
 def _eligible_chunks(chunks: list[dict], question: str) -> tuple[list[dict], bool]:
     comprehensive = _is_comprehensive(question)
     minimum_score = (
@@ -295,8 +324,9 @@ def _postprocess_results(
     limit: int | None = None,
 ) -> list[dict]:
     unique: list[dict] = []
+    duplicates = _DuplicateIndex()
     for chunk in chunks:
-        if not _is_duplicate_chunk(chunk, unique):
+        if duplicates.add_if_unique(chunk):
             unique.append(chunk)
 
     if not comprehensive and MAX_CHUNKS_PER_SOURCE and k <= RAG_TOP_K:

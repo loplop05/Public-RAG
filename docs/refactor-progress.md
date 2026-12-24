@@ -220,3 +220,13 @@ top-k score/output changes are explicit; all comprehensive outputs remain exact.
 No reduced default is justified for unseen/growing corpora by these measurements.
 Warm checkpoint mean 68.867 ms. Integrity unchanged. See
 [verification](phase3-semantic-verification.md), `benchmarks/phase32-*.json`.
+
+## Phase 3.3 — duplicate-filter optimization
+
+Selected-chunk identity/text sets and source/section groups reuse normalized
+tokens. 100 tests pass; complete report/148 outputs remain exact against original
+and Phase 3.2, with unchanged controls and data integrity. Measured 20-pass
+normalizations 85,600 → 1,840; range checks 83,720 → 20, exact selection.
+Warm mean 73.978 ms is slower than the preceding checkpoint; no incremental
+wall-clock speedup claimed. See [verification](phase3-duplicate-filter-verification.md)
+and `benchmarks/phase33-*.json`.
