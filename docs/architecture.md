@@ -272,18 +272,28 @@ call changes; see [evidence verification](phase3-evidence-verification.md).
 
 ## Deferred work and limitations
 
-The independent evaluation extraction is complete. Evaluation cases, formulas,
-thresholds, expected failures and persistence formats remain intact. Phase 3.0
-benchmark establishment is also complete; no retrieval optimization was performed.
+Phase 3 is complete. Instance retrieval and resource transitions share an RLock.
+Failed reader replacement retains the live generation/cache and cleans up the
+replacement; failed cleanup ownership remains retryable. Closure invalidates
+request state and caches, attempts all resources, and reports cleanup errors.
+Rerank scores are validated for length/finiteness before mutation; malformed
+output uses the established fallback without partial metadata. Optional support
+lookup failures preserve primary evidence. Closed snapshots unregister atexit
+callbacks. No new application layer or dependency was introduced.
 
-This is a modular monolith using the existing HTTP server. No FastAPI, frontend
-redesign, authentication behavior change, extra dependency, microservice, or retrieval
-optimization was introduced. Snapshot disk overhead, Chroma's internal cleanup API,
-model revision provenance and the known evidence failure retain the limitations
-documented in [Phase 2 verification](phase2-verification.md).
+Final verification: 118 tests, all 84 originals retained; exact default complete
+report/148 outputs and mode/source controls; opt-in evidence 74/74 with two
+intentional call changes. Two final warm means are 71.114 / 69.589 ms; pooled
+before/after means 82.888 / 70.352 ms (15.12% measured reduction). A real offline
+migration/refresh/rollback in a disposable copy passes, and all retained/original
+file inventories, source hashes, seals and pointer remain unchanged. See
+[final verification](phase3-final-verification.md) for full metrics, commands,
+failure-path coverage, artifacts and commit references.
 
-Architecture checks cover import order and observable initialization behavior, not
-an external static type-checker run. The verified platform remains Windows x64 with
-Python 3.11 and the existing lockfile. Hosted CI and live LLM interoperability were
-not exercised here. **Stop point: Phase 3.0 benchmark baseline complete, before
-retrieval optimization and Phase 3.1.**
+This remains a modular monolith using the existing HTTP server. Candidate limits
+and structural support remain opt-in; small-corpus evaluation does not establish
+broader quality guarantees. Snapshot disk overhead, Chroma's internal shutdown API
+and model revision provenance retain earlier limitations. Windows x64/Python 3.11
+with the existing lockfile is verified; hosted CI, static type checking and paid
+live LLM interoperability were not exercised. **Stop point: Phase 3 complete;
+Phase 4 has not begun.**

@@ -1,0 +1,19 @@
+{
+  "status": "passed",
+  "canonical_files_unchanged": 53,
+  "original_local_files_unchanged": 21,
+  "canonical_source_documents_match_manifest": 12,
+  "generation": "f0ef3fe89350476dbdccde1981269f8a",
+  "chunks": 97,
+  "documents": 12,
+  "evaluation_passed": 73,
+  "evaluation_total": 74,
+  "complete_report_and_148_outputs": "exact_match",
+  "existing_mode_source_controls": "exact_match (evaluation_canonical_worker.py)",
+  "workload_fingerprint": "37570c00ec35a90b6cdd02094df4c78e1891e62a929749edba5efd8e41c0284f",
+  "ordered_output_fingerprint": "088758ed4749234d1341167e22bbe9dae1e97302d206b6a8cd952f3a15df4ffb",
+  "real_retrieval_cli_exact": true,
+  "dependency_check": "No broken requirements found",
+  "original_tests_retained": 84,
+  "total_tests": 118
+}

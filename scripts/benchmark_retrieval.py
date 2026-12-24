@@ -72,6 +72,25 @@ def summarize(samples):
                                                 if sum(samples) else None))
 
 
+def process_memory():
+    """Process memory after the workload, outside timing; no optional dependency."""
+    if sys.platform == "win32":
+        import ctypes
+        from ctypes import wintypes
+        class Counters(ctypes.Structure):
+            _fields_ = [("cb", wintypes.DWORD), ("faults", wintypes.DWORD)] + [
+                (name, ctypes.c_size_t) for name in ("peak", "working", "peak_paged", "paged", "peak_nonpaged", "nonpaged", "pagefile", "peak_pagefile")]
+        counters = Counters()
+        counters.cb = ctypes.sizeof(counters)
+        query = ctypes.windll.psapi.GetProcessMemoryInfo
+        query.argtypes = [wintypes.HANDLE, ctypes.POINTER(Counters), wintypes.DWORD]
+        query.restype = wintypes.BOOL
+        if query(wintypes.HANDLE(-1), ctypes.byref(counters), counters.cb):
+            return dict(status="available", unit="bytes", working_set=counters.working, peak_working_set=counters.peak,
+                        boundary="whole process after workload, before cleanup; includes Python/models/cache")
+    return dict(status="unavailable", reason="Windows process counters unavailable; no memory comparison claimed")
+
+
 def measure(retriever_factory, workload, *, warmups=1, repetitions=3,
             clock=perf_counter_ns, issues=None, inspect=None):
     """Inject resources/clock for tests. Always close, even after partial startup.
@@ -275,7 +294,24 @@ def run(args):
         readers.append(reader)
         return reader
 
+    candidate_counts = []
+    class ObservedCollection:
+        def __init__(self, collection):
+            self.collection = collection
+        def __getattr__(self, name):
+            return getattr(self.collection, name)
+        def query(self, **kwargs):
+            result = self.collection.query(**kwargs)
+            candidate_counts.append(dict(requested=kwargs['n_results'], returned=len(result['ids'][0])))
+            return result
+
     class BenchmarkRetriever(Retriever):
+        def initialize(self):
+            super().initialize()
+            if not isinstance(self.collection, ObservedCollection):
+                self.collection = ObservedCollection(self.collection)
+            return self
+
         def close(self):
             try:
                 super().close()
@@ -297,6 +333,7 @@ def run(args):
                     manifest_sha256=hashlib.sha256(manifest.read_bytes()).hexdigest(),
                     seal_sha256=hashlib.sha256(seal.read_bytes()).hexdigest() if seal.exists() else "unknown",
                     chunks=export["total_chunks"], documents=export["total_documents"],
+                    process_memory=process_memory(),
                     models=dict(embedding=model_provenance(retriever._model, True),
                                 reranker=model_provenance(retriever._reranker)),
                     historical_index_model_revision="unknown (not recorded in manifest)")
@@ -316,6 +353,7 @@ def run(args):
                         warmup="full workload passes, unmeasured, after first-process request",
                         warm="retrieve only; excludes setup, warmup, fingerprinting, serialization, inspection and parity",
                         cleanup="Retriever.close including disposable reader snapshot removal",
+                        candidate_counts="one requested/returned count record per actual vector query, including first/warmup/measured; observation append inside query timing",
                         p95="nearest rank: sorted[ceil(0.95*n)-1]",
                         throughput="successful sequential requests * 1e9 / sum(elapsed_ns); excludes inter-call bookkeeping"))
     artifact.update(measure(lambda: BenchmarkRetriever(storage, reader_factory=reader_factory,
@@ -323,6 +361,7 @@ def run(args):
                             workload, warmups=args.warmups, repetitions=args.repetitions,
                             issues=issues, inspect=inspect))
     outputs = artifact.pop("first_outputs")
+    artifact['database_candidate_counts'] = candidate_counts
     artifact["ordered_output_fingerprint"] = fingerprint(outputs) if outputs is not None else None
     artifact["parity"] = dict(status="not_checked")
     if artifact["status"] == "complete":

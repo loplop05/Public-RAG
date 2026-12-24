@@ -95,11 +95,18 @@ class RAGService:
 
     def close(self) -> None:
         with self._lock:
-            if self.retriever is not None:
-                self.retriever.close()
-            if self.generator is not None:
-                self.generator.close()
             self._initialized = False
+            errors = []
+            for resource in (self.retriever, self.generator):
+                if resource is not None:
+                    try:
+                        resource.close()
+                    except Exception as error:
+                        errors.append(error)
+            if errors:
+                for error in errors[1:]:
+                    errors[0].add_note(f"Additional resource cleanup failed: {error}")
+                raise errors[0]
 
     def __enter__(self):
         return self.initialize()

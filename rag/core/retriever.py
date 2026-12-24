@@ -76,6 +76,8 @@ def _canonical_search_mode(
     search_type: str | None,
 ) -> str:
     requested = method or mode or search_type or DEFAULT_SEARCH_MODE
+    if not isinstance(requested, str):
+        raise ValueError("Search mode must be a string")
     normalized = (requested or "").strip().lower()
     aliases = {
         "bm25": "keyword",
@@ -376,6 +378,7 @@ class Retriever:
         self._bm25_documents = {}
         self._bm25_corpora = {}
         self._evidence_neighbors = {}
+        self._retired_readers = []
 
     @_synchronized
     def initialize(self) -> Self:
@@ -390,24 +393,45 @@ class Retriever:
     @_synchronized
     def refresh_collection(self) -> None:
         replacement = self._reader_factory(self.storage, self.collection_name)
-        refreshed = replacement.open()
+        try:
+            refreshed = replacement.open()
+        except BaseException as error:
+            try:
+                replacement.close()
+            except Exception as cleanup_error:
+                self._retired_readers.append(replacement)
+                error.add_note(f"Replacement cleanup also failed: {cleanup_error}")
+            raise
         previous = self._reader
         self._reader, self.collection, self.client = replacement, refreshed, replacement.client
         self._bm25_documents.clear()
         self._bm25_corpora.clear()
         self._evidence_neighbors.clear()
         if previous is not None:
+            self._retired_readers.append(previous)
             previous.close()
+            self._retired_readers.remove(previous)
 
     @_synchronized
     def close(self) -> None:
-        if self._reader is not None:
-            self._reader.close()
+        readers = self._retired_readers + ([self._reader] if self._reader is not None else [])
+        self._retired_readers = []
         self._reader = self.collection = self.client = None
         self._model = self._reranker = None
         self._bm25_documents.clear()
         self._bm25_corpora.clear()
         self._evidence_neighbors.clear()
+        errors = []
+        for reader in readers:
+            try:
+                reader.close()
+            except Exception as error:
+                self._retired_readers.append(reader)
+                errors.append(error)
+        if errors:
+            for error in errors[1:]:
+                errors[0].add_note(f"Additional reader cleanup failed: {error}")
+            raise errors[0]
 
     @_synchronized
     def get_chunk_export(self) -> dict:
@@ -531,7 +555,11 @@ class Retriever:
                 continue
             source = anchor.get('source')
             if source not in self._evidence_neighbors:
-                raw = self.collection.get(where={'source': source}, include=['documents', 'metadatas'])
+                try:
+                    raw = self.collection.get(where={'source': source}, include=['documents', 'metadatas'])
+                except Exception as error:
+                    print(f"Evidence expansion unavailable; using primary evidence: {error}")
+                    return selected
                 records = _records_from_chroma(raw)
                 positions = defaultdict(list)
                 for record, metadata in zip(records, raw.get('metadatas') or []):
@@ -577,12 +605,16 @@ class Retriever:
         scores. ``method``, ``mode``, and ``search_type`` are accepted aliases.
         """
         self._require_initialized()
+        if question is not None and not isinstance(question, str):
+            raise ValueError("Question must be a string")
+        if source is not None and not isinstance(source, str):
+            raise ValueError("Source must be a string")
         question = question or ""
         if not question.strip():
             return []
         if k is None:
             k = RAG_TOP_K
-        if k < 1:
+        if type(k) is not int or k < 1:
             raise ValueError("k must be at least 1")
         if self.collection.count() == 0:
             return []
@@ -640,6 +672,9 @@ class Retriever:
                     pairs,
                     show_progress_bar=False,
                 )
+                rerank_scores = [float(score) for score in rerank_scores]
+                if len(rerank_scores) != len(candidates) or not all(math.isfinite(score) for score in rerank_scores):
+                    raise ValueError("Reranker must return one finite score per candidate")
                 for chunk, rerank_score in zip(candidates, rerank_scores):
                     chunk["rerank_score"] = round(float(rerank_score), 6)
                 candidates.sort(
@@ -659,11 +694,15 @@ class Retriever:
                         )
                         and chunk["rerank_score"] >= top_rerank_score - RERANK_RELATIVE_CUTOFF
                     ]
-                return self._expand_evidence(_postprocess_results(candidates, k, is_comprehensive), chunks, k, is_comprehensive)
+                selected = _postprocess_results(candidates, k, is_comprehensive)
             except Exception as error:
                 # Retrieval remains usable if the optional reranker model cannot
                 # be downloaded or loaded in the current environment.
                 print(f"Reranker unavailable; using hybrid ranking: {error}")
+                for chunk in chunks:
+                    chunk.pop('rerank_score', None)
+            else:
+                return self._expand_evidence(selected, chunks, k, is_comprehensive)
 
         return self._expand_evidence(_postprocess_results(eligible, k, is_comprehensive), chunks, k, is_comprehensive)
 

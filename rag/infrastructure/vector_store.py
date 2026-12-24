@@ -42,6 +42,7 @@ class IndexReader:
         if self.temporary is not None:
             self.temporary.cleanup()
             self.temporary = None
+        atexit.unregister(self.close)
 
 
 

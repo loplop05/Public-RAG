@@ -243,3 +243,26 @@ comprehensive addition; their local captures are excluded from acceptance.
 38.70 → 39.08%, preserving recall/MRR/context precision/6-of-6 unsupported checks.
 Default/expanded warm means 68.414 / 68.548 ms; integrity unchanged. Default flag
 remains false pending broader validation. See [verification](phase3-evidence-verification.md).
+
+## Phase 3.5 — reliability and final acceptance
+
+Strengthened failed-open cleanup, retryable cleanup ownership, cache invalidation,
+service closure, invalid input checks, finite/complete rerank scores and optional
+support-read fallback. Eleven focused reliability tests pass; final full suite
+**118/118**, with all original 84 tests unchanged. Independent canonical report,
+148 outputs and existing mode/source controls are exact. Final expanded benchmark
+matches 74/74 capture, with only calls 100/101 intentionally changed.
+
+Two final benchmark repetitions: warm means 71.114 / 69.589 ms; pooled mean
+82.888 → 70.352 ms (15.12% measured reduction), median 63.802 → 53.867 ms,
+P95 199.167 → 170.651 ms. Default candidate retrieval remains exhaustive; opt-in
+candidate/expansion decisions and all limitations are explicit. Memory and actual
+candidate counts are recorded, without an unsupported baseline memory comparison.
+
+Real offline migration in a disposable copy, refresh, corrupt/missing generation
+refusal, rollback, cleanup and real root CLI all pass; complete chunk export and
+keyword outputs remain exact through lifecycle operations. All 53 canonical and
+21 original file inventories/hashes, 12 document hashes, seals and pointer remain
+unchanged. Dependency check passes. No paid API calls, remote push or active-index
+mutation. See [final report](phase3-final-verification.md), `benchmarks/phase35-*.json`.
+**Phase 3 is complete. Phase 4 has not begun.**

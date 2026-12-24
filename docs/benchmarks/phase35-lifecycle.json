@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "real_offline_migration": true,
+  "chunks": 97,
+  "documents": 12,
+  "export_and_keyword_outputs_exact": true,
+  "corrupt_and_missing_generation_refused": true,
+  "failed_refresh_retains_live_cache": true,
+  "rollback_and_refresh_exact": true,
+  "reader_snapshots_cleaned": 3,
+  "original_generation_files_unchanged": true,
+  "copied_documents_unchanged": 13,
+  "retained_canonical_files_unchanged": 53
+}

@@ -1,0 +1,266 @@
+{
+  "comparisons": {
+    "first_process/canonical": {
+      "before": {
+        "sample_count": 2,
+        "unit": "ns",
+        "mean": 7292610950,
+        "median": 7292610950.0,
+        "p95": 7316576900,
+        "minimum": 7268645000,
+        "maximum": 7316576900,
+        "sequential_requests_per_second": 0.13712509920743818
+      },
+      "after": {
+        "sample_count": 2,
+        "unit": "ns",
+        "mean": 5272445850,
+        "median": 5272445850.0,
+        "p95": 5277696400,
+        "minimum": 5267195300,
+        "maximum": 5277696400,
+        "sequential_requests_per_second": 0.18966529547192978
+      },
+      "mean_reduction_percentage": 27.701533975290427
+    },
+    "warm/canonical": {
+      "before": {
+        "sample_count": 888,
+        "unit": "ns",
+        "mean": 82888477.02702703,
+        "median": 63802150.0,
+        "p95": 199167300,
+        "minimum": 13286600,
+        "maximum": 280359800,
+        "sequential_requests_per_second": 12.064403109661853
+      },
+      "after": {
+        "sample_count": 888,
+        "unit": "ns",
+        "mean": 70351703.15315315,
+        "median": 53867050.0,
+        "p95": 170651200,
+        "minimum": 8931800,
+        "maximum": 303287900,
+        "sequential_requests_per_second": 14.214296956294513
+      },
+      "mean_reduction_percentage": 15.124869370909147
+    },
+    "warm/canonical/k=5": {
+      "before": {
+        "sample_count": 444,
+        "unit": "ns",
+        "mean": 77528419.5945946,
+        "median": 60635000.0,
+        "p95": 170241000,
+        "minimum": 13680500,
+        "maximum": 244395000,
+        "sequential_requests_per_second": 12.898495870664203
+      },
+      "after": {
+        "sample_count": 444,
+        "unit": "ns",
+        "mean": 65841076.126126125,
+        "median": 49577900.0,
+        "p95": 150289600,
+        "minimum": 9094600,
+        "maximum": 227927700,
+        "sequential_requests_per_second": 15.188087115775346
+      },
+      "mean_reduction_percentage": 15.074915146707482
+    },
+    "warm/canonical/k=1000": {
+      "before": {
+        "sample_count": 444,
+        "unit": "ns",
+        "mean": 88248534.45945945,
+        "median": 74156500.0,
+        "p95": 217074400,
+        "minimum": 13286600,
+        "maximum": 280359800,
+        "sequential_requests_per_second": 11.331632940141239
+      },
+      "after": {
+        "sample_count": 444,
+        "unit": "ns",
+        "mean": 74862330.18018018,
+        "median": 62953900.0,
+        "p95": 189945700,
+        "minimum": 8931800,
+        "maximum": 303287900,
+        "sequential_requests_per_second": 13.357852976165445
+      },
+      "mean_reduction_percentage": 15.168755335454067
+    },
+    "warm/keyword/unfiltered": {
+      "before": {
+        "sample_count": 6,
+        "unit": "ns",
+        "mean": 18826950,
+        "median": 17701500.0,
+        "p95": 25263500,
+        "minimum": 16638800,
+        "maximum": 25263500,
+        "sequential_requests_per_second": 53.115347945365556
+      },
+      "after": {
+        "sample_count": 6,
+        "unit": "ns",
+        "mean": 14664183.333333334,
+        "median": 14420750.0,
+        "p95": 16145600,
+        "minimum": 13692100,
+        "maximum": 16145600,
+        "sequential_requests_per_second": 68.19336455831726
+      },
+      "mean_reduction_percentage": 22.11067999153695
+    },
+    "warm/keyword/filtered": {
+      "before": {
+        "sample_count": 6,
+        "unit": "ns",
+        "mean": 12410016.666666666,
+        "median": 12197000.0,
+        "p95": 14544700,
+        "minimum": 10629200,
+        "maximum": 14544700,
+        "sequential_requests_per_second": 80.58006905711918
+      },
+      "after": {
+        "sample_count": 6,
+        "unit": "ns",
+        "mean": 11835200,
+        "median": 11652450.0,
+        "p95": 13249700,
+        "minimum": 10412400,
+        "maximum": 13249700,
+        "sequential_requests_per_second": 84.49371366770312
+      },
+      "mean_reduction_percentage": 4.631876669518301
+    },
+    "warm/semantic/unfiltered": {
+      "before": {
+        "sample_count": 6,
+        "unit": "ns",
+        "mean": 55578416.666666664,
+        "median": 51049850.0,
+        "p95": 82660900,
+        "minimum": 45834900,
+        "maximum": 82660900,
+        "sequential_requests_per_second": 17.99259604672677
+      },
+      "after": {
+        "sample_count": 6,
+        "unit": "ns",
+        "mean": 45472783.333333336,
+        "median": 46432650.0,
+        "p95": 47447100,
+        "minimum": 41067300,
+        "maximum": 47447100,
+        "sequential_requests_per_second": 21.991176406986302
+      },
+      "mean_reduction_percentage": 18.182657836300354
+    },
+    "warm/semantic/filtered": {
+      "before": {
+        "sample_count": 6,
+        "unit": "ns",
+        "mean": 24806683.333333332,
+        "median": 22551000.0,
+        "p95": 38973300,
+        "minimum": 20157700,
+        "maximum": 38973300,
+        "sequential_requests_per_second": 40.31171707087002
+      },
+      "after": {
+        "sample_count": 6,
+        "unit": "ns",
+        "mean": 21086916.666666668,
+        "median": 21099950.0,
+        "p95": 22576300,
+        "minimum": 19551500,
+        "maximum": 22576300,
+        "sequential_requests_per_second": 47.42277004303617
+      },
+      "mean_reduction_percentage": 14.995018143631981
+    },
+    "warm/hybrid/unfiltered": {
+      "before": {
+        "sample_count": 6,
+        "unit": "ns",
+        "mean": 46741900,
+        "median": 42278000.0,
+        "p95": 69311700,
+        "minimum": 40790800,
+        "maximum": 69311700,
+        "sequential_requests_per_second": 21.394081113519135
+      },
+      "after": {
+        "sample_count": 6,
+        "unit": "ns",
+        "mean": 38833883.333333336,
+        "median": 38665500.0,
+        "p95": 43508500,
+        "minimum": 34734600,
+        "maximum": 43508500,
+        "sequential_requests_per_second": 25.75070825177154
+      },
+      "mean_reduction_percentage": 16.91847500137278
+    },
+    "warm/hybrid/filtered": {
+      "before": {
+        "sample_count": 6,
+        "unit": "ns",
+        "mean": 20624850,
+        "median": 20289600.0,
+        "p95": 24756300,
+        "minimum": 17638500,
+        "maximum": 24756300,
+        "sequential_requests_per_second": 48.48520110449288
+      },
+      "after": {
+        "sample_count": 6,
+        "unit": "ns",
+        "mean": 20239983.333333332,
+        "median": 20029000.0,
+        "p95": 22235500,
+        "minimum": 18411500,
+        "maximum": 22235500,
+        "sequential_requests_per_second": 49.407155308922356
+      },
+      "mean_reduction_percentage": 1.8660337731749221
+    }
+  },
+  "pair_conditions": "same packages, model offline flags, workload, original retrieval settings and exact outputs; new options disabled",
+  "memory": [
+    {
+      "status": "available",
+      "unit": "bytes",
+      "working_set": 751661056,
+      "peak_working_set": 806166528,
+      "boundary": "whole process after workload, before cleanup; includes Python/models/cache"
+    },
+    {
+      "status": "available",
+      "unit": "bytes",
+      "working_set": 748613632,
+      "peak_working_set": 813768704,
+      "boundary": "whole process after workload, before cleanup; includes Python/models/cache"
+    }
+  ],
+  "memory_baseline": "not recorded; no before/after comparison",
+  "candidates": [
+    {
+      "vector_queries": 609,
+      "requested": 59073,
+      "returned": 58441
+    },
+    {
+      "vector_queries": 609,
+      "requested": 59073,
+      "returned": 58441
+    }
+  ],
+  "candidate_default": "exhaustive, unchanged; opt-in savings in phase32-candidates.json",
+  "caveats": "paired local CPU samples; no significance test, no OS-cache-cold claim; three samples per mode/source/run; memory includes Python/models; final query-count append is inside timing"
+}
