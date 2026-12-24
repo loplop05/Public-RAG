@@ -3,6 +3,7 @@ from io import BytesIO
 from pathlib import Path, PureWindowsPath
 from threading import Lock
 from uuid import uuid4
+from time import perf_counter_ns
 
 
 UPLOAD_LOCK = Lock()
@@ -64,6 +65,7 @@ def validate_documents(documents, limit):
 class DocumentService:
     def __init__(self, rag_service, ingestion_service):
         self.rag, self.ingestion = rag_service, ingestion_service
+        self.observer = None
 
     def ingest(self, documents, *, raw, processed, failed, limit, timeout=300):
         validate_documents(documents, limit)
@@ -77,6 +79,7 @@ class DocumentService:
                    or (processed / path.name).is_symlink() for path in destinations):
                 raise DocumentError("Document already exists; replacement requires an administrative workflow")
             written = []
+            started, success = perf_counter_ns(), False
             try:
                 for path, (_, data) in zip(destinations, documents):
                     with path.open("xb") as handle:
@@ -84,7 +87,14 @@ class DocumentService:
                     written.append(path)
                 result = self.ingestion.ingest(timeout=timeout)
                 self.rag.refresh()
+                success = True
                 return result
             except Exception:
                 quarantine(written, failed)
                 raise
+            finally:
+                if self.observer is not None:
+                    try:
+                        self.observer("ingestion", elapsed_ns=perf_counter_ns() - started, success=success)
+                    except Exception:
+                        pass

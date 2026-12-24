@@ -371,6 +371,7 @@ class Retriever:
         self._reader = None
         self._model = None
         self._reranker = None
+        self.event_sink = None
         self._reader_factory = reader_factory
         self._embedding_factory = embedding_factory
         self._reranker_factory = reranker_factory
@@ -494,6 +495,21 @@ class Retriever:
             self._reranker = self._reranker_factory(self.rerank_model_name)
         return self._reranker
 
+    def _operational_event(self, name):
+        if self.event_sink is not None:
+            try:
+                self.event_sink(name)
+            except Exception:
+                pass
+
+    @_synchronized
+    def prepare(self):
+        """Initialize local models explicitly for HTTP readiness, outside queries."""
+        self._require_initialized()
+        self._get_model().encode(["readiness"], normalize_embeddings=True)
+        if RERANK_ENABLED:
+            self._get_reranker().predict([("readiness", "readiness")], show_progress_bar=False)
+
     @_synchronized
     def _keyword_scores(self, question, records, source=None):
         keys = [(record["id"], record["text"]) for record in records]
@@ -558,7 +574,8 @@ class Retriever:
                 try:
                     raw = self.collection.get(where={'source': source}, include=['documents', 'metadatas'])
                 except Exception as error:
-                    print(f"Evidence expansion unavailable; using primary evidence: {error}")
+                    self._operational_event("evidence_expansion_fallback")
+                    print("Evidence expansion unavailable; using primary evidence")
                     return selected
                 records = _records_from_chroma(raw)
                 positions = defaultdict(list)
@@ -698,7 +715,8 @@ class Retriever:
             except Exception as error:
                 # Retrieval remains usable if the optional reranker model cannot
                 # be downloaded or loaded in the current environment.
-                print(f"Reranker unavailable; using hybrid ranking: {error}")
+                self._operational_event("reranker_fallback")
+                print("Reranker unavailable; using hybrid ranking")
                 for chunk in chunks:
                     chunk.pop('rerank_score', None)
             else:

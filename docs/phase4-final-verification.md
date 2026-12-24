@@ -71,5 +71,17 @@ results and their actual reader generation are captured under one refresh lock.
 Early suite checks caught missing `.env.example` entries; the example and parser
 were completed and all configuration checks now pass.
 
-Phase 4.0–4.4 passed. Further implementation and final acceptance are pending. Tests must
+4.5 passed: **134/134 tests** (local `.foundation/phase45-tests.log`). JSON request
+and lifecycle events, request IDs propagated to operation threads, bounded
+endpoint/status/stage counters and duration aggregates, cold/warm service call
+measurements, fallback/ingestion/refresh events, reader version and dependency
+state are implemented. Log privacy and bounded label cardinality are tested.
+Readiness requires prepared local models and a readable index; liveness remains
+responsive independently. Provider availability is configured/unprobed, without
+paid calls. One intermediate Windows HTTP run ended in a connection-aborted
+error while files were still being edited; the stable full rerun passed 134/134.
+PowerShell's stderr redirection marked the shell result nonzero despite unittest
+reporting OK; final evidence will use a subprocess logger with explicit exit codes.
+
+Phase 4.0–4.5 passed. Further implementation and final acceptance are pending. Tests must
 remain until all acceptance gates pass and passing evidence is committed.

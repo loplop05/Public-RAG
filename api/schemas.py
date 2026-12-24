@@ -89,7 +89,7 @@ def document_id(source):
 
 EVIDENCE_FIELDS = {"id", "text", "file_type", "chunk_index", "section_title", "word_start", "word_end",
                    "distance", "score", "semantic_score", "keyword_score", "bm25_score", "rerank_score",
-                   "search_mode", "evidence_role", "anchor_id"}
+                   "search_mode", "evidence_role", "supports_chunk_id"}
 
 
 def public_evidence(chunks):

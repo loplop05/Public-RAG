@@ -3,30 +3,68 @@
 from pathlib import Path
 from threading import RLock
 from typing import Any, Self
+from time import perf_counter_ns
 
 from rag import config
 from rag.models import AskRequest, AskResult, RetrieverBackend, GeneratorBackend
 
 class RAGService:
     def __init__(self, storage: Path | None = None, *, retriever: RetrieverBackend | None = None,
-                 generator: GeneratorBackend | None = None, generator_timeout: float | None = None):
+                 generator: GeneratorBackend | None = None, generator_timeout: float | None = None, observer=None):
         self.storage = Path(storage) if storage is not None else config.STORAGE_DIR
         self.retriever = retriever
         self.generator = generator
         self.generator_timeout = generator_timeout
+        self.observer = observer
+        self._prepared = False
+        self._retrieval_count = self._generation_count = 0
         self._initialized = False
         self._lock = RLock()
         self.last_evaluation_run: dict[str, Any] | None = None
 
+    def _emit(self, event, **fields):
+        if self.observer is not None:
+            try:
+                self.observer(event, **fields)
+            except Exception:
+                pass
+
     def initialize(self) -> Self:
         with self._lock:
             if not self._initialized:
+                started = perf_counter_ns()
                 if self.retriever is None:
                     from rag.core.retriever import Retriever
                     self.retriever = Retriever(self.storage)
                 self.retriever.initialize()
                 self._initialized = True
+                if hasattr(self.retriever, "event_sink"):
+                    self.retriever.event_sink = self._emit
+                self._emit("resource_initialized", elapsed_ns=perf_counter_ns() - started, success=True,
+                           index_version=self.index_version())
         return self
+
+    def prepare(self):
+        """HTTP startup warms local model dependencies without any paid call."""
+        with self._lock:
+            self._require_initialized()
+            if not self._prepared:
+                started = perf_counter_ns()
+                self.retriever.prepare()
+                self._prepared = True
+                self._emit("models_initialized", elapsed_ns=perf_counter_ns() - started, success=True)
+
+    def readiness(self):
+        with self._lock:
+            self._require_initialized()
+            if not self._prepared:
+                raise RuntimeError("Local model dependencies are not prepared")
+            self.export_chunks()
+            dependencies = {"index": "available", "embedding": "prepared",
+                            "reranker": "prepared" if config.RERANK_ENABLED else "disabled",
+                            "generation": "configured_unprobed" if config.API_KEY and config.API_KEY != "your_openai_api_key_here" else "unconfigured"}
+            self._emit("readiness", success=True, dependencies=dependencies, index_version=self.index_version())
+            return {"status": "ready", "index_version": self.index_version(), "dependencies": dependencies}
 
     def _require_initialized(self) -> None:
         if not self._initialized:
@@ -46,15 +84,18 @@ class RAGService:
             question = request.question.strip()
             if not question:
                 raise ValueError("Question cannot be empty")
-            chunks = self.retriever.retrieve(
-                question, k=request.k if request.k is not None else config.RAG_TOP_K,
-                source=request.source, method=request.method,
-            )
+            chunks = self.retrieve(AskRequest(question, request.k, request.source, request.method))
             if not chunks:
                 answer, sources = "I don't have enough information to answer this question.", []
             else:
                 context, sources = build_context(chunks, question=question)
-                answer = self._generator().generate_answer(question, context)
+                started, success = perf_counter_ns(), False
+                try:
+                    answer = self._generator().generate_answer(question, context)
+                    success = True
+                finally:
+                    self._emit("generation", elapsed_ns=perf_counter_ns() - started, success=success, cold=self._generation_count == 0)
+                    self._generation_count += 1
             return {"answer": answer, "sources": sources, "evidence": chunks,
                     "search_mode": chunks[0].get("search_mode", request.method) if chunks else request.method}
 
@@ -62,11 +103,16 @@ class RAGService:
         """Evidence-only workflow using the same owned reader and lifecycle lock."""
         with self._lock:
             self._require_initialized()
-            return self.retriever.retrieve(
-                request.question,
-                k=request.k if request.k is not None else config.RAG_TOP_K,
-                source=request.source, method=request.method,
-            )
+            started, success = perf_counter_ns(), False
+            try:
+                chunks = self.retriever.retrieve(request.question,
+                    k=request.k if request.k is not None else config.RAG_TOP_K,
+                    source=request.source, method=request.method)
+                success = True
+                return chunks
+            finally:
+                self._emit("retrieval", elapsed_ns=perf_counter_ns() - started, success=success, cold=self._retrieval_count == 0)
+                self._retrieval_count += 1
 
     def query_snapshot(self, request: AskRequest, *, generate: bool = False):
         """Bind an API result and generation under the same refresh lock."""
@@ -91,7 +137,13 @@ class RAGService:
     def refresh(self) -> None:
         with self._lock:
             self._require_initialized()
-            self.retriever.refresh_collection()
+            started, success = perf_counter_ns(), False
+            try:
+                self.retriever.refresh_collection()
+                success = True
+            finally:
+                self._emit("index_refresh", elapsed_ns=perf_counter_ns() - started, success=success,
+                           index_version=self.index_version())
 
     def evaluate(self, *, full: bool = False, limit: int | None = None,
                  history_path: Path | None = None, record: bool = True) -> dict[str, Any]:
@@ -122,6 +174,7 @@ class RAGService:
     def close(self) -> None:
         with self._lock:
             self._initialized = False
+            self._prepared = False
             errors = []
             for resource in (self.retriever, self.generator):
                 if resource is not None:
@@ -129,6 +182,7 @@ class RAGService:
                         resource.close()
                     except Exception as error:
                         errors.append(error)
+            self._emit("resource_shutdown", success=not errors)
             if errors:
                 for error in errors[1:]:
                     errors[0].add_note(f"Additional resource cleanup failed: {error}")

@@ -20,6 +20,7 @@ class APIV1Tests(unittest.TestCase):
     def setUp(self):
         self.service = Mock()
         self.service.index_version.return_value = "generation"
+        self.service.readiness.return_value = {"status": "ready", "index_version": "generation"}
         self.service.retrieve.return_value = [{"id": "a", "source": "policy.md", "text": "policy", "score": .9,
                                                 "internal_path": "secret"}]
         self.service.ask.return_value = {"answer": "Policy [S1]", "evidence": self.service.retrieve.return_value,

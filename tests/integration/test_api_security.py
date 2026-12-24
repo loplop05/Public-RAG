@@ -86,6 +86,15 @@ class APISecurityTests(unittest.TestCase):
         self.assertEqual(self.request("/api/v1/documents", key=KEY)[0], 200)
         self.assertEqual(self.request("/api/v1/documents", key=KEY)[0], 429)
 
+    def test_metrics_are_administrative_and_do_not_include_contents(self):
+        self.assertEqual(self.request("/api/v1/metrics", key=KEY)[0], 403)
+        self.request("/api/v1/retrieve", b'{"question":"private query"}', KEY)
+        status, result = self.request("/api/v1/metrics", key=ADMIN)
+        self.assertEqual(status, 200)
+        self.assertIn("POST /api/v1/retrieve", result["requests"])
+        self.assertNotIn("private query", json.dumps(result))
+        self.assertNotIn(KEY, json.dumps(result))
+
     def test_deadline_does_not_release_capacity_until_work_finishes(self):
         release, entered = threading.Event(), threading.Event()
         def blocked():

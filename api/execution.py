@@ -1,6 +1,7 @@
 """Bounded operation slots retain ownership after a response deadline expires."""
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
 from threading import BoundedSemaphore
+from contextvars import copy_context
 from api.errors import APIError
 
 
@@ -13,7 +14,8 @@ class Operations:
         if not self.slots.acquire(blocking=False):
             raise APIError(503, "capacity_exceeded", "Service is busy; retry a safe operation later")
         try:
-            future = self.executor.submit(function, *args, **kwargs)
+            context = copy_context()
+            future = self.executor.submit(context.run, function, *args, **kwargs)
         except BaseException:
             self.slots.release()
             raise

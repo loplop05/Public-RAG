@@ -17,6 +17,15 @@ ingestion, refresh and failure quarantine. Existing algorithms and prompts are
 unchanged. The reader records its actual generation when opening its snapshot;
 responses report that generation rather than a possibly newer active pointer.
 
+`api/security.py` applies shared permissions/rate limits before route dispatch;
+`api/execution.py` bounds operations and propagates tracing context. Timed-out work
+retains its slot until completion. `api/observability.py` owns bounded metrics and
+content-free JSON logs. Services emit lifecycle, latency, refresh and ingestion
+events through optional observers. Core fallback instrumentation emits only
+static events/messages; no scoring/ranking/prompt logic changed. HTTP startup
+prepares the existing local model adapters once; CLI initialization stays lazy.
+Graceful closure waits for HTTP threads and owned operations before model cleanup.
+
 This restructuring continues from the verified service-layer state `3964701`.
 Index versioning, safe migration and rollback were already complete; they were
 relocated without changing their rules. Current working branch:

@@ -32,6 +32,7 @@ def specification():
             ("post", "/api/v1/ask", "Query", "generate and retrieve"),
             ("post", "/api/v1/ingest", "Ingest", "ingest"),
             ("get", "/api/v1/documents", None, "retrieve"),
+            ("get", "/api/v1/metrics", None, "admin"),
             ("get", "/health/live", None, "public"),
             ("get", "/health/ready", None, "public")):
         operation = {"operationId": path.rsplit("/", 1)[-1], "description": f"Required permission: {permission}.",

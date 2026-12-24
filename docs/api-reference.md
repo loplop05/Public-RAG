@@ -14,6 +14,7 @@ changes require a new major path. Clients should ignore unknown response fields.
 | GET | `/api/v1/documents` | None | Document metadata and totals |
 | GET | `/health/live` | None | Process liveness |
 | GET | `/health/ready` | None | Reader readiness |
+| GET | `/api/v1/metrics` | None | Bounded operational counters, admin only |
 
 Query: `{"question":"supplier return policy","top_k":5,"mode":"hybrid","source":"policy.md"}`.
 Only `question` is required. `mode` is keyword, semantic or hybrid. `source` is a
@@ -43,7 +44,15 @@ Errors: `{"api_version":"1","request_id":"...","error":{"code":"invalid_query","
 405 method, 409 ingestion conflict, 413 body limit, 415 content type, 429 rate
 limit, 503 dependency/capacity, 504 operation deadline. Internal exception text
 is excluded from v1 responses. No query or document text belongs in operational
-logs. Health checks do not make paid generation calls.
+logs. Health checks do not make paid generation calls. Readiness requires a
+readable snapshot and prepared local embedding/reranker dependencies. Generation
+is reported as configured/unconfigured; provider connectivity is not probed.
+
+Metrics include fixed endpoint/status counts, stage counts, first/total/maximum
+nanosecond durations, cold/warm service retrieval/generation durations, latest
+reader generation and dependency state. Counters reset on process restart. Logs
+are JSON with generated request IDs propagated into bounded operation threads.
+No high-cardinality query/client/key labels or raw duration samples are retained.
 
 Authentication defaults to required: use `X-API-Key`. Retrieve/documents require
 `retrieve`, ask requires `retrieve` and `generate`, ingest requires `ingest`.

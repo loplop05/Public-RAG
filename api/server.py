@@ -2,6 +2,7 @@
 import json
 import ipaddress
 import socket
+from time import perf_counter_ns
 from uuid import uuid4
 from email import policy
 from email.parser import BytesParser
@@ -20,6 +21,7 @@ from api.v1 import dispatch
 from api.openapi import specification
 from api.security import authorize, RateLimiter
 from api.execution import Operations
+from api.observability import Metrics, REQUEST_ID
 from rag.config import PROJECT_ROOT, RAW_DOCS, PROCESSED_DOCS, STORAGE_DIR
 
 ROOT = PROJECT_ROOT
@@ -41,8 +43,23 @@ class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(WEB_DIR), **kwargs)
 
-    def parse_request(self):
+    def handle_one_request(self):
+        started = perf_counter_ns()
         self.request_id = uuid4().hex
+        self.response_status = 500
+        token = REQUEST_ID.set(self.request_id)
+        try:
+            super().handle_one_request()
+        finally:
+            self.server.metrics.request(getattr(self, "command", "OTHER"),
+                urlparse(getattr(self, "path", "")).path, self.response_status, perf_counter_ns() - started)
+            REQUEST_ID.reset(token)
+
+    def send_response(self, code, message=None):
+        self.response_status = code
+        super().send_response(code, message)
+
+    def parse_request(self):
         if not super().parse_request():
             return False
         try:
@@ -75,7 +92,7 @@ class Handler(SimpleHTTPRequestHandler):
         pass
 
     def _error(self, error):
-        body = error_body(error, self.request_id) if urlparse(self.path).path.startswith(("/api/v1/", "/health/")) else {"error": error.message}
+        body = error_body(error, self.request_id) if urlparse(getattr(self, "path", "")).path.startswith(("/api/v1/", "/health/")) else {"error": error.message}
         self._json(body, error.status)
 
     def send_error(self, code, message=None, explain=None):
@@ -123,12 +140,14 @@ class Handler(SimpleHTTPRequestHandler):
     def _versioned(self, path, *, post=False):
         try:
             expected = {"/api/v1/retrieve", "/api/v1/ask", "/api/v1/ingest"} if post else {
-                "/api/v1/documents", "/api/v1/openapi.json", "/health/live", "/health/ready"}
+                "/api/v1/documents", "/api/v1/openapi.json", "/api/v1/metrics", "/health/live", "/health/ready"}
             if path not in expected:
                 raise APIError(405, "method_not_allowed", "Method is not supported for this endpoint")
             payload = self._body() if post else None
             if path.endswith("/openapi.json"):
                 result = specification()
+            elif path == "/api/v1/metrics":
+                result = {"api_version": "1", "request_id": self.request_id, **self.server.metrics.snapshot()}
             elif path == "/health/live":
                 result = dispatch(self, path)
             else:
@@ -288,20 +307,24 @@ class RAGHTTPServer(ThreadingHTTPServer):
 def create_server(host="localhost", port=8000, *, rag_service=None, ingestion_service=None, settings=None):
     settings = settings or APISettings.from_env()
     settings.validate(host)
-    service = rag_service if rag_service is not None else RAGService(generator_timeout=settings.provider_timeout)
+    metrics = Metrics()
+    service = rag_service if rag_service is not None else RAGService(generator_timeout=settings.provider_timeout, observer=metrics.event)
     try:
         service.initialize()
+        service.prepare()
         server = RAGHTTPServer((host, port), Handler)
     except BaseException:
         service.close()
         raise
     server.settings = settings
+    server.metrics = metrics
     server.connection_slots = BoundedSemaphore(settings.max_connections)
     server.operations = Operations(settings.concurrency, settings.request_timeout)
     server.rate_limiter = RateLimiter(settings.rate_limit)
     server.rag_service = service
     server.ingestion_service = ingestion_service if ingestion_service is not None else IngestionService()
     server.document_service = DocumentService(service, server.ingestion_service)
+    server.document_service.observer = metrics.event
     server.upload_operations = UploadOperations(settings.state_dir or STORAGE_DIR / "api-operations", settings.journal_capacity)
     return server
 

@@ -50,8 +50,7 @@ def dispatch(handler, path, payload=None):
     elif path == "/health/live":
         result = {"status": "live"}
     elif path == "/health/ready":
-        service.export_chunks()
-        result = {"status": "ready", "index_version": service.index_version()}
+        result = service.readiness()
     else:
         raise APIError(404, "not_found", "Endpoint not found")
     return {**envelope, **result}
