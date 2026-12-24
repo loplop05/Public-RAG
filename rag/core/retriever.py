@@ -20,6 +20,7 @@ from rag.config import (
     RERANK_MIN_SCORE, RERANK_RELATIVE_CUTOFF,
     RAG_COMPREHENSIVE_MIN_SCORE, RAG_MIN_SCORE, RAG_TOP_K,
     SEMANTIC_CANDIDATE_LIMIT,
+    EVIDENCE_EXPANSION,
 )
 
 STOP_WORDS = {
@@ -351,10 +352,14 @@ class Retriever:
                  reader_factory: Callable[..., IndexReaderBackend] = IndexReader,
                  embedding_factory: Callable[[str], EmbeddingBackend] = SentenceTransformerEmbeddings,
                  reranker_factory: Callable[[str], RerankerBackend] = CrossEncoderReranker,
-                 semantic_candidate_limit: int = SEMANTIC_CANDIDATE_LIMIT):
+                 semantic_candidate_limit: int = SEMANTIC_CANDIDATE_LIMIT,
+                 evidence_expansion: bool = EVIDENCE_EXPANSION):
         if isinstance(semantic_candidate_limit, bool) or not isinstance(semantic_candidate_limit, int) or semantic_candidate_limit < 0:
             raise ValueError("semantic_candidate_limit must be zero or a positive integer")
         self.semantic_candidate_limit = semantic_candidate_limit
+        if not isinstance(evidence_expansion, bool):
+            raise ValueError("evidence_expansion must be a boolean")
+        self.evidence_expansion = evidence_expansion
         self.storage = Path(storage) if storage is not None else Path(DB_PATH).parent
         self.collection_name = collection_name
         self.model_name = model_name
@@ -370,6 +375,7 @@ class Retriever:
         self._lock = RLock()
         self._bm25_documents = {}
         self._bm25_corpora = {}
+        self._evidence_neighbors = {}
 
     @_synchronized
     def initialize(self) -> Self:
@@ -389,6 +395,7 @@ class Retriever:
         self._reader, self.collection, self.client = replacement, refreshed, replacement.client
         self._bm25_documents.clear()
         self._bm25_corpora.clear()
+        self._evidence_neighbors.clear()
         if previous is not None:
             previous.close()
 
@@ -400,6 +407,7 @@ class Retriever:
         self._model = self._reranker = None
         self._bm25_documents.clear()
         self._bm25_corpora.clear()
+        self._evidence_neighbors.clear()
 
     @_synchronized
     def get_chunk_export(self) -> dict:
@@ -508,6 +516,51 @@ class Retriever:
             options["where"] = where
         return _records_from_chroma(self.collection.get(**options))
 
+    def _expand_evidence(self, selected, ranked, k, comprehensive):
+        """Opt-in structural support; never promote a new primary retrieval hit."""
+        if not self.evidence_expansion or len(selected) >= k:
+            return selected
+        by_id = {chunk['id']: chunk for chunk in ranked}
+        expanded = list(selected)
+        # Secondary/long-tail hits need not directly support the question. Only
+        # the best primary hit can initiate structural context expansion.
+        for anchor in selected[:1]:
+            if len(expanded) >= k:
+                break
+            if anchor.get('section_title') or not anchor.get('text', '').lstrip().startswith('```'):
+                continue
+            source = anchor.get('source')
+            if source not in self._evidence_neighbors:
+                raw = self.collection.get(where={'source': source}, include=['documents', 'metadatas'])
+                records = _records_from_chroma(raw)
+                positions = defaultdict(list)
+                for record, metadata in zip(records, raw.get('metadatas') or []):
+                    index = (metadata or {}).get('chunk_index')
+                    if type(index) is int and index >= 0 and record['source'] == source:
+                        positions[index].append(record)
+                self._evidence_neighbors[source] = {index: values[0] for index, values in positions.items() if len(values) == 1}
+            positions = self._evidence_neighbors[source]
+            index = anchor.get('chunk_index')
+            if type(index) is not int or positions.get(index, {}).get('id') != anchor['id']:
+                continue
+            previous = positions.get(index - 1)
+            if not previous or previous['id'] not in by_id:
+                continue
+            text = previous.get('text', '').strip()
+            if not previous.get('section_title') or not text.startswith('#') or not text.endswith(':') or len(text.split()) > CHUNK_SIZE:
+                continue
+            # Preserve the original scores and text. Support is explicitly labeled
+            # rather than pretending this chunk independently met the threshold.
+            support = dict(by_id[previous['id']])
+            if support['text'] != previous['text'] or _is_duplicate_chunk(support, expanded):
+                continue
+            if not comprehensive and MAX_CHUNKS_PER_SOURCE and k <= RAG_TOP_K:
+                if sum(chunk.get('source') == source for chunk in expanded) >= MAX_CHUNKS_PER_SOURCE:
+                    continue
+            support.update(evidence_role='supporting', supports_chunk_id=anchor['id'])
+            expanded.append(support)
+        return expanded
+
     @_synchronized
     def retrieve(
         self,
@@ -606,13 +659,13 @@ class Retriever:
                         )
                         and chunk["rerank_score"] >= top_rerank_score - RERANK_RELATIVE_CUTOFF
                     ]
-                return _postprocess_results(candidates, k, is_comprehensive)
+                return self._expand_evidence(_postprocess_results(candidates, k, is_comprehensive), chunks, k, is_comprehensive)
             except Exception as error:
                 # Retrieval remains usable if the optional reranker model cannot
                 # be downloaded or loaded in the current environment.
                 print(f"Reranker unavailable; using hybrid ranking: {error}")
 
-        return _postprocess_results(eligible, k, is_comprehensive)
+        return self._expand_evidence(_postprocess_results(eligible, k, is_comprehensive), chunks, k, is_comprehensive)
 
 
 _default = None

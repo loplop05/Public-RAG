@@ -76,6 +76,7 @@ RERANK_CANDIDATES = max(int(os.getenv("RAG_RERANK_CANDIDATES", "10")), 1)
 SEMANTIC_CANDIDATE_LIMIT = int(os.getenv("RAG_SEMANTIC_CANDIDATE_LIMIT", "0"))
 if SEMANTIC_CANDIDATE_LIMIT < 0:
     raise ValueError("RAG_SEMANTIC_CANDIDATE_LIMIT must be zero or positive")
+EVIDENCE_EXPANSION = (os.getenv("RAG_EVIDENCE_EXPANSION") or "false").strip().lower() in {"1", "true", "yes", "on"}
 MAX_CHUNKS_PER_SOURCE = max(int(os.getenv("RAG_MAX_CHUNKS_PER_SOURCE", "3")), 0)
 RERANK_MIN_SCORE = (
     float(os.getenv("RAG_RERANK_MIN_SCORE"))

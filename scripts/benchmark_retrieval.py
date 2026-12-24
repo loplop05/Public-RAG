@@ -308,6 +308,7 @@ def run(args):
                     retrieval_configuration=dict(_runtime_evaluation_config(5),
                                                  embedding_model=config.MODEL_NAME,
                                                  semantic_candidate_limit=config.SEMANTIC_CANDIDATE_LIMIT,
+                                                 evidence_expansion=config.EVIDENCE_EXPANSION,
                                                  collection=config.COLLECTION_NAME),
                     boundaries=dict(clock="perf_counter_ns", units="ns",
                         initialization="Retriever.initialize including sealed-generation validation, snapshot copy and Chroma open; excludes imports/construction",

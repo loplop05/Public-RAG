@@ -262,6 +262,14 @@ token sets grouped by source/section. The original duplicate predicate remains
 as a compatibility/reference helper. Thresholds, source diversity and ranking
 remain exact; see [duplicate-filter verification](phase3-duplicate-filter-verification.md).
 
+Phase 3.4 adds opt-in `RAG_EVIDENCE_EXPANSION` / `evidence_expansion` (false
+by default). A highest-ranked unheaded fenced-code hit can attach its immediate
+same-source heading/introduction when explicit unique chunk positions prove the
+relationship. Support retains real IDs/text/scores and carries its role and anchor
+ID; it respects k/source caps. Neighbor metadata shares the generation lifecycle.
+The canonical opt-in experiment improves 73/74 to 74/74 with only two intentional
+call changes; see [evidence verification](phase3-evidence-verification.md).
+
 ## Deferred work and limitations
 
 The independent evaluation extraction is complete. Evaluation cases, formulas,

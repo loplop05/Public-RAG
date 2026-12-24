@@ -230,3 +230,16 @@ normalizations 85,600 → 1,840; range checks 83,720 → 20, exact selection.
 Warm mean 73.978 ms is slower than the preceding checkpoint; no incremental
 wall-clock speedup claimed. See [verification](phase3-duplicate-filter-verification.md)
 and `benchmarks/phase33-*.json`.
+
+## Phase 3.4 — evidence completeness
+
+Diagnosed a heading/introduction excluded before reranking beside an unheaded
+code block. Added opt-in, best-primary-hit-only structural support with explicit
+unique neighbor metadata, unchanged primary thresholds/IDs/scores and existing
+k/source caps. Two broader experiments were narrowed after exposing an unrelated
+comprehensive addition; their local captures are excluded from acceptance.
+107 tests pass. Default report/148 outputs/controls remain exact; opt-in reaches
+74/74, changes only calls 100/101, improves precision 24.12 → 24.41% and F1
+38.70 → 39.08%, preserving recall/MRR/context precision/6-of-6 unsupported checks.
+Default/expanded warm means 68.414 / 68.548 ms; integrity unchanged. Default flag
+remains false pending broader validation. See [verification](phase3-evidence-verification.md).
