@@ -7,6 +7,14 @@
 Fresh baseline pair and expansion evidence are committed with the Phase 4 report.
 4.1 retains the HTTP framework and compatibility entry point, centralizes server
 resource closure and adds the synchronized evidence-only service workflow.
+4.2 adds versioned contracts and public serialization. 4.3 adds standalone Python
+and .NET clients, invoice-assistant examples and durable ingestion idempotency.
+4.4 applies secure defaults, shared permissions, bounded requests and safe errors.
+4.5 adds JSON tracing, bounded metrics and actual local-model readiness.
+4.6 adds Docker/Compose deployment assets; Compose parses successfully, but Linux
+engine deployment is blocked because WSL is absent. Final 4.7 verification is in
+progress. Conditional removal of tests remains blocked until all acceptance gates
+pass. No new dependencies, remote pushes or Phase 5 work.
 
 ## Completed foundation and investigation
 
@@ -273,4 +281,4 @@ keyword outputs remain exact through lifecycle operations. All 53 canonical and
 21 original file inventories/hashes, 12 document hashes, seals and pointer remain
 unchanged. Dependency check passes. No paid API calls, remote push or active-index
 mutation. See [final report](phase3-final-verification.md), `benchmarks/phase35-*.json`.
-**Phase 3 is complete. Phase 4 has not begun.**
+**Phase 3 is complete. See the current Phase 4 status at the top of this document.**

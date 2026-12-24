@@ -83,5 +83,15 @@ error while files were still being edited; the stable full rerun passed 134/134.
 PowerShell's stderr redirection marked the shell result nonzero despite unittest
 reporting OK; final evidence will use a subprocess logger with explicit exit codes.
 
-Phase 4.0–4.5 passed. Further implementation and final acceptance are pending. Tests must
+4.6 implementation complete, deployment gate **blocked**: Dockerfile, Compose,
+allowlist dockerignore, secure environment example, configurable bind/port,
+signal-driven drain, non-root runtime, persistent storage/cache, readiness probe,
+backup/restore/rollback/model/HTTPS guidance. Compose configuration, frontend JS
+syntax and dependency checks pass. Stable software checkpoint: **134/134**,
+explicit subprocess exit code 0 (`.foundation/phase4-tests.log`). No dependency
+changes. Docker Desktop startup was attempted; Linux engine remains unavailable
+and `wsl --status` confirms WSL is not installed. No clean image/build/runtime
+success is claimed. [Deployment evidence](benchmarks/phase46-deployment.json).
+
+Phase 4.0–4.5 passed; 4.6 deployment verification is blocked. Final acceptance is pending. Tests must
 remain until all acceptance gates pass and passing evidence is committed.

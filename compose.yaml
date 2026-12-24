@@ -1,0 +1,35 @@
+services:
+  rag:
+    build: .
+    image: public-rag:phase4
+    init: true
+    env_file:
+      - .env
+    environment:
+      RAG_ENV: production
+      RAG_API_AUTH: "true"
+      RAG_API_HOST: 0.0.0.0
+      RAG_API_PORT: "8000"
+      RAG_DOCS_DIR: /var/lib/public-rag/data/raw
+      RAG_PROCESSED_DIR: /var/lib/public-rag/data/processed
+      RAG_STORAGE_DIR: /var/lib/public-rag/storage
+      RAG_API_STATE_DIR: /var/lib/public-rag/storage/api-operations
+      HF_HOME: /var/cache/huggingface
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - rag-data:/var/lib/public-rag
+      - model-cache:/var/cache/huggingface
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=2g
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 330s
+    restart: unless-stopped
+
+volumes:
+  rag-data:
+  model-cache:

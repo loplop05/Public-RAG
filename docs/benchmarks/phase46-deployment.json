@@ -1,0 +1,15 @@
+{
+  "status": "blocked",
+  "docker_client_version": "29.8.0",
+  "compose_configuration_validation": "passed (--env-file .env.example config --quiet)",
+  "docker_engine": "unavailable",
+  "initial_error": "dockerDesktopLinuxEngine pipe missing",
+  "startup_attempt": "docker desktop start --detach accepted; engine did not become operational",
+  "subsequent_version_check": "500 Internal Server Error from Docker engine API",
+  "wsl_status": "The Windows Subsystem for Linux is not installed",
+  "clean_image_build": "not verified",
+  "container_startup_health_nonroot_storage_shutdown": "not verified",
+  "linux_dependency_compatibility": "not verified",
+  "os_features_installed": false,
+  "production_secrets_printed": false
+}

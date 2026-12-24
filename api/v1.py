@@ -18,7 +18,8 @@ def dispatch(handler, path, payload=None):
         else:
             answer, version = service.query_snapshot(request, generate=True)
             result = {"answer": answer["answer"], "evidence": public_evidence(answer["evidence"]),
-                      "sources": [{**source, "source": public_source(source["source"])} for source in answer["sources"]]}
+                      "sources": [{**{key: value for key, value in source.items() if key in {"id", "chunk_index", "section_title"}},
+                                   "source": public_source(source["source"])} for source in answer["sources"]]}
             chunks = answer["evidence"]
         result["retrieval"] = {"mode": request.method, "top_k": request.k, "source": request.source,
                                "returned": len(chunks), "index_version": version}

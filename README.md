@@ -1,5 +1,12 @@
 # Public RAG
 
+Public RAG exposes evidence retrieval and grounded answers through a versioned
+HTTP API, alongside the existing CLI and workbench. It uses one shared knowledge
+base and one service instance. Start with the [API reference](docs/api-reference.md),
+[integration examples](docs/integration-guide.md), [security model](docs/security-model.md)
+and [deployment guide](docs/deployment-guide.md). Actual acceptance results and
+deployment limitations are in [Phase 4 verification](docs/phase4-final-verification.md).
+
 ## Project layout
 
 - `rag/core/` — loading, chunking, retrieval algorithms and prompt construction.
@@ -9,6 +16,8 @@
 - `rag/evaluation_layer/` — dataset, metrics, retrieval/answer checks, history and cache.
 - `rag/evaluation.py` — compatible evaluation imports and module entry point.
 - `api/` — HTTP handling and request conversion.
+- `clients/python/` — standalone standard-library API client.
+- `examples/` — Invoice-to-Inventory Python and .NET integrations.
 - `ingest.py` — command-line entry point for indexing documents.
 - `web_server.py` — compatibility entry point for the existing local web application.
 - `evaluation.py` — compatibility entry point for the retrieval quality report.
@@ -39,6 +48,10 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
 Edit `.env` locally and replace `OPENAI_API_KEY` to enable generated answers.
+Configure `RAG_API_KEYS` with scoped random credentials before starting HTTP;
+authentication defaults to required. For explicit loopback-only development,
+set `RAG_ENV=development` and `RAG_API_AUTH=false`. The workbench's API key field
+keeps its value only in page memory. `RAG_API_HOST`/`RAG_API_PORT` configure binding.
 Ingestion, retrieval evaluation, and tests do not require an OpenAI key.
 The commands use the virtual environment's interpreter explicitly; activation is
 optional. `requirements-lock.txt` pins the verified Windows dependency set;
@@ -144,7 +157,7 @@ modified merely by importing an entry point or service package.
 
 ## Environment variables
 
-For the normal OpenAI setup, `OPENAI_API_KEY` is the only required value. Set it in `.env`; never put it in frontend code or commit it. `OPENAI_MODEL` defaults to `gpt-4o-mini` if omitted.
+For normal OpenAI answer generation, `OPENAI_API_KEY` is required. HTTP access also requires scoped `RAG_API_KEYS` unless explicitly using local development. Keep keys in `.env` or the process environment, outside source control. `OPENAI_MODEL` defaults to `gpt-4o-mini` if omitted.
 
 The complete supported configuration, including defaults for the local embedding model, paths, retrieval, reranking, chunking, and evaluation, is in `.env.example`. `OPENAI_BASE_URL` is optional and should only be set when using an OpenAI-compatible proxy; it is not needed for the official OpenAI API.
 

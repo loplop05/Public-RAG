@@ -2,6 +2,9 @@
 import json
 import ipaddress
 import socket
+import os
+import signal
+from threading import Thread
 from time import perf_counter_ns
 from uuid import uuid4
 from email import policy
@@ -27,7 +30,7 @@ from rag.config import PROJECT_ROOT, RAW_DOCS, PROCESSED_DOCS, STORAGE_DIR
 ROOT = PROJECT_ROOT
 WEB_DIR = ROOT / "web"
 RAW_DIR = RAW_DOCS
-FAILED_DIR = ROOT / "data" / "failed"
+FAILED_DIR = RAW_DOCS.parent / "failed"
 ALLOWED_EXTENSIONS = {".txt", ".md", ".pdf"}
 INGEST_LOCK = UPLOAD_LOCK
 
@@ -142,7 +145,10 @@ class Handler(SimpleHTTPRequestHandler):
             expected = {"/api/v1/retrieve", "/api/v1/ask", "/api/v1/ingest"} if post else {
                 "/api/v1/documents", "/api/v1/openapi.json", "/api/v1/metrics", "/health/live", "/health/ready"}
             if path not in expected:
-                raise APIError(405, "method_not_allowed", "Method is not supported for this endpoint")
+                known = {"/api/v1/retrieve", "/api/v1/ask", "/api/v1/ingest", "/api/v1/documents", "/api/v1/openapi.json",
+                         "/api/v1/metrics", "/health/live", "/health/ready"}
+                raise APIError(405 if path in known else 404, "method_not_allowed" if path in known else "not_found",
+                               "Method or endpoint is not supported")
             payload = self._body() if post else None
             if path.endswith("/openapi.json"):
                 result = specification()
@@ -266,6 +272,9 @@ class RAGHTTPServer(ThreadingHTTPServer):
     daemon_threads = False
     block_on_close = True
 
+    def handle_error(self, request, address):
+        self.metrics._log("transport_error")
+
     def get_request(self):
         request, address = super().get_request()
         request.settimeout(self.settings.socket_timeout)
@@ -309,6 +318,8 @@ def create_server(host="localhost", port=8000, *, rag_service=None, ingestion_se
     settings.validate(host)
     metrics = Metrics()
     service = rag_service if rag_service is not None else RAGService(generator_timeout=settings.provider_timeout, observer=metrics.event)
+    if isinstance(service, RAGService):
+        service.observer = metrics.event
     try:
         service.initialize()
         service.prepare()
@@ -330,12 +341,26 @@ def create_server(host="localhost", port=8000, *, rag_service=None, ingestion_se
 
 
 def main():
-    server = create_server()
-    print("RAG web tester: http://localhost:8000")
+    try:
+        host = os.getenv("RAG_API_HOST", "127.0.0.1")
+        port = int(os.getenv("RAG_API_PORT", "8000"))
+        if not 1 <= port <= 65535:
+            raise ValueError("Port must be between 1 and 65535")
+        server = create_server(host, port)
+    except Exception:
+        Metrics()._log("startup_failed", code="configuration_or_dependency_unavailable")
+        raise SystemExit(1) from None
+    def stop(signum, frame):
+        Thread(target=server.shutdown, name="rag-shutdown", daemon=True).start()
+    for name in ("SIGINT", "SIGTERM", "SIGBREAK"):
+        if hasattr(signal, name):
+            signal.signal(getattr(signal, name), stop)
+    server.metrics._log("server_started", host=host, port=port)
     try:
         server.serve_forever()
     finally:
         server.server_close()
+        server.metrics._log("server_stopped")
 
 
 if __name__ == "__main__":

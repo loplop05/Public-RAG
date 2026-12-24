@@ -321,5 +321,5 @@ and structural support remain opt-in; small-corpus evaluation does not establish
 broader quality guarantees. Snapshot disk overhead, Chroma's internal shutdown API
 and model revision provenance retain earlier limitations. Windows x64/Python 3.11
 with the existing lockfile is verified; hosted CI, static type checking and paid
-live LLM interoperability were not exercised. **Stop point: Phase 3 complete;
-Phase 4 has not begun.**
+live LLM interoperability were not exercised in Phase 3. Current Phase 4 work and
+acceptance limitations are recorded in [Phase 4 verification](phase4-final-verification.md).
