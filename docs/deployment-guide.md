@@ -1,9 +1,8 @@
 # Single-instance deployment
 
 Verified host baseline is Windows x64 / CPython 3.11 with `requirements-lock.txt`.
-Docker assets target Linux Python 3.11; a clean Linux build/run must pass before
-production approval. See the final verification report for actual deployment
-evidence and limitations. Do not infer container success from configuration files.
+Deploy natively with the project virtual environment. See the final verification
+report for remaining performance limitations.
 Use one process, one worker and one replica. OS writer locks alone do not establish
 multi-replica reader refresh, shared rate limits or memory safety.
 
@@ -19,37 +18,20 @@ closure. Python/native work can outlive response deadlines; allow shutdown time.
 
 For explicit local development only, use `RAG_ENV=development` and
 `RAG_API_AUTH=false` with loopback binding. Production requires real API keys and
-the [permission model](security-model.md). `.env` is ignored by Git, excluded from
-the image, and read by Compose at runtime. No secret belongs in a Docker build arg.
+the [permission model](security-model.md). Keep the ignored `.env` local.
 
-## Container storage and startup
+## Native storage and startup
 
-`Dockerfile` runs as UID/GID 10001, installs the existing exact package lock, copies
-only runtime code/assets and uses exec-form startup and readiness probing. It
-excludes tests, local data/indexes, `.foundation`, source control, docs, caches and
-development scripts. `compose.yaml` defines one service with read-only root FS,
-bounded temporary snapshot space, dropped capabilities, no privilege escalation,
-localhost-only published port and persistent data/model volumes.
-
-Create an untracked `.env` with real scoped credentials, then:
-
-```powershell
-docker compose build
-# For a NEW ISOLATED deployment volume only: initialize an empty index explicitly.
-docker compose run --rm --entrypoint python rag ingest.py --migrate
-docker compose up -d
-docker compose ps
-```
-
-Then ingest approved documents via the API with a persistent Idempotency-Key. For
-an existing knowledge base, stop writers and restore a verified backup to the
-deployment data volume instead of initializing it. Preserve the entire directory
-tree, generations, seals and active pointer. Bind mounts require UID 10001 write
-access to data/model caches; application code does not need to be writable.
-Compose never rebuilds or migrates indexes automatically.
+Install dependencies into `.venv` as described in the README, configure `.env`,
+and run `.\.venv\Scripts\python.exe web_server.py` from the repository root.
+For a fresh installation, ingest approved documents with `ingest.py` first.
+For an existing knowledge base, stop writers and restore a verified backup,
+preserving documents, generations, seals, journals and the active pointer.
+Use a dedicated OS account with write access to data, storage and model caches.
+Startup never rebuilds or migrates indexes automatically.
 
 The ingestion manifest includes the absolute processed-document path. Moving
-Windows storage to Linux or changing mounted paths requires **an explicit migration
+storage or changing configured paths requires **an explicit migration
 on a deployment copy** before ingestion; retain the original generation and hashes.
 Never edit manifests/seals or rewrite the original pointer to make paths match.
 Reader-only access to a restored snapshot and ingestion configuration compatibility
@@ -58,19 +40,19 @@ are separate checks. Validate migration and rollback on disposable copies first.
 ## Models and networking
 
 Embedding and reranker adapters reuse the existing configured models. HTTP startup
-loads them once; first startup may download weights from Hugging Face. Mount
-`HF_HOME` persistently and provision sufficient memory/disk (the Phase 3 local CPU
-process used roughly 750–815 MB, excluding container/package/cache overhead).
+loads them once; first startup may download weights from Hugging Face. Keep
+`HF_HOME` persistent and provision sufficient memory/disk (the Phase 3 local CPU
+process used roughly 750–815 MB, excluding package/cache overhead).
 For offline deployment, prepopulate the cache with the exact configured models,
 then set `HF_HUB_OFFLINE=1` and `TRANSFORMERS_OFFLINE=1`. Missing weights fail
-startup. Record model revisions and image digest for the release; existing model
+startup. Record model revisions and application commit for the release; existing model
 names/lockfile alone do not pin downloaded weight revisions. Linux dependency
 compatibility and platform-specific transitive packages still require validation.
 
 Liveness: `/health/live`. Readiness: `/health/ready`, requiring prepared local
 models and a readable active reader. Generation connectivity is not probed and
 requires a separately authorized provider check. Metrics: `/api/v1/metrics`,
-admin credential required. Container health uses readiness. Investigate 503/504,
+admin credential required. Investigate 503/504,
 fallbacks, cold-start time and queue pressure; no monitoring frontend is included.
 
 Terminate HTTPS at a maintained reverse proxy. Keep the backend port private,
@@ -82,7 +64,7 @@ the standard-library transport directly to the public internet.
 
 ## Backup, recovery and rollback
 
-Drain and stop the service/writers; archive the complete data volume, including
+Drain and stop the service/writers; archive the complete data and storage directories, including
 raw/processed/failed documents, `storage/versions`, manifests, ready seals,
 `active-index.json`, and `storage/api-operations`. Back up credential configuration
 separately in a secret store. Record hashes and verify restore on isolated storage.

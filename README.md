@@ -6,9 +6,9 @@ base and one service instance. Start with the [API reference](docs/api-reference
 [integration examples](docs/integration-guide.md), [security model](docs/security-model.md)
 and [deployment guide](docs/deployment-guide.md). Actual acceptance results and
 deployment limitations are in [Phase 4 verification](docs/phase4-final-verification.md).
-Current recommendation: **NO-GO** pending the unresolved performance comparison
-and clean Docker deployment. All 134 software tests pass and remain in the repository;
-the requested conditional test cleanup has not been performed.
+Native Python deployment is retained. The historical 11.39% retrieval timing
+regression remains unresolved; see the Phase 4 finalization note. Docker assets,
+the automated test suite, its runner and CI have been removed as requested.
 
 ## Project layout
 
@@ -28,7 +28,6 @@ the requested conditional test cleanup has not been performed.
 - `data/raw/` — temporary upload queue.
 - `data/processed/` — indexed source documents.
 - `storage/` — local Chroma database and manifest; generated locally and ignored by Git.
-- `tests/unit/`, `tests/integration/`, `tests/regression/` — organized test suite.
 
 Legacy `rag.loader`, `rag.chunker`, `rag.retriever`, `rag.prompt_builder`,
 `rag.generator`, `rag.contracts`, `rag.indexing`, and `rag.index_store` imports
@@ -55,11 +54,11 @@ Configure `RAG_API_KEYS` with scoped random credentials before starting HTTP;
 authentication defaults to required. For explicit loopback-only development,
 set `RAG_ENV=development` and `RAG_API_AUTH=false`. The workbench's API key field
 keeps its value only in page memory. `RAG_API_HOST`/`RAG_API_PORT` configure binding.
-Ingestion, retrieval evaluation, and tests do not require an OpenAI key.
+Ingestion and retrieval evaluation do not require an OpenAI key.
 The commands use the virtual environment's interpreter explicitly; activation is
 optional. `requirements-lock.txt` pins the verified Windows dependency set;
 `requirements.txt` retains the supported dependency ranges for deliberate upgrades.
-After upgrading dependencies, rerun tests and retrieval evaluation before updating
+After upgrading dependencies, review API behavior and retrieval evaluation before updating
 the lockfile.
 
 Index the included documents, then start the existing local server:
@@ -90,19 +89,7 @@ Additional `.txt`, `.md`, and `.pdf` files can be placed in `data/raw/`; ingesti
 moves them to `data/processed/`. Unchanged files are skipped on subsequent runs.
 Changing index configuration requires an explicit migration to a new version.
 
-## Tests and retrieval evaluation
-
-Run all tests without using or modifying your local index or `.env`:
-
-```powershell
-.\.venv\Scripts\python.exe scripts/run_tests.py
-```
-
-The runner uses default settings and temporary storage, then runs
-`python -m unittest discover -s tests -t . -v`. A prebuilt index is no longer required:
-imports and service construction do not open databases. No API calls or model
-downloads are needed for this suite. The GitHub Actions workflow runs the same
-command on Windows with Python 3.11. Direct discovery uses your current settings.
+## Retrieval evaluation
 
 After indexing, run the complete retrieval metrics report:
 

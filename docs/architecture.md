@@ -34,8 +34,8 @@ relocated without changing their rules. Current working branch:
 ## Current application layout (Phase 4)
 
 Runtime/support structure below omits generated caches, individual corpus files
-and historical verification documents. The tests remain because deployment and
-performance acceptance are blocked; no cleanup was authorized by passing all gates.
+and historical verification documents. Finalization removed Docker assets and
+automated test infrastructure; native Python and evaluation/benchmarks remain.
 
 ```text
 Public-RAG/
@@ -48,8 +48,7 @@ Public-RAG/
 │   ├── security.py
 │   ├── execution.py
 │   ├── observability.py
-│   ├── openapi.py
-│   └── healthcheck.py
+│   └── openapi.py
 ├── clients/python/public_rag_client.py
 ├── examples/
 │   ├── invoice_inventory.py
@@ -63,15 +62,11 @@ Public-RAG/
 │   ├── models.py
 │   └── compatibility modules
 ├── scripts/                  # existing migration/evaluation benchmarks + benchmark_api.py
-├── tests/{unit,integration,regression}/
 ├── web/{index.html,app.js,style.css}
 ├── docs/                     # architecture, API, integration, security, deployment, verification
 │   └── benchmarks/           # committed JSON evidence
 ├── data/{raw,processed}/
 ├── storage/                  # original local storage; never rebuilt during acceptance
-├── Dockerfile
-├── compose.yaml
-├── .dockerignore
 ├── .env.example
 ├── requirements.txt
 ├── requirements-lock.txt
@@ -129,7 +124,7 @@ Public-RAG/
 │   ├── contracts.py           # compatibility alias
 │   ├── indexing.py            # compatibility alias and worker entry point
 │   └── index_store.py         # compatibility exports
-├── tests/
+├── tests/                     # historical tree; removed at finalization
 │   ├── __init__.py
 │   ├── unit/
 │   │   ├── __init__.py
@@ -159,7 +154,7 @@ Public-RAG/
 │   ├── __init__.py
 │   ├── compare_indexes.py
 │   ├── migrate_index.py
-│   └── run_tests.py
+│   └── run_tests.py           # historical runner; removed at finalization
 ├── web/                      # existing index.html, app.js and style.css, unchanged
 ├── data/                     # existing documents, unchanged
 ├── storage/                  # local generated data, unchanged by restructuring
@@ -258,14 +253,10 @@ reader snapshots or unpublished build candidates; retained index files are prese
 No evaluation labels or thresholds were changed. The known Python file-opening
 case still fails because its explanation chunk falls below the existing threshold.
 
-Run the complete suite or one organized group:
+The historical suite and runner were removed during Phase 4 finalization.
+Recover them from `77e5f29` if needed.
 
-```powershell
-.\.venv\Scripts\python.exe scripts/run_tests.py
-.\.venv\Scripts\python.exe -m unittest discover -s tests/unit -t . -v
-```
-
-The suite runs in isolated storage with placeholder credentials. Full retrieval
+The historical suite ran in isolated storage with placeholder credentials. Full retrieval
 parity uses the preserved canonical generation under `.foundation/phase15-v2/`,
 with outputs in `.foundation/architecture-results.json` and `architecture-parity.log`.
 Other local captures: `architecture-before-tests.log`, `architecture-final-tests.log`,

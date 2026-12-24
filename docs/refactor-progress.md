@@ -1,6 +1,6 @@
 # Refactor progress
 
-## Phase 4 — stopped at acceptance
+## Phase 4 — finalized with performance unresolved
 
 4.0 verified the clean `cdbddcc` starting point, all 118 tests, exact default
 148-output parity, 73/74 evaluation, opt-in 74/74 and retained data integrity.
@@ -11,14 +11,13 @@ resource closure and adds the synchronized evidence-only service workflow.
 and .NET clients, invoice-assistant examples and durable ingestion idempotency.
 4.4 applies secure defaults, shared permissions, bounded requests and safe errors.
 4.5 adds JSON tracing, bounded metrics and actual local-model readiness.
-4.6 adds Docker/Compose deployment assets; Compose parses successfully, but Linux
-engine deployment is blocked because WSL is absent. Final 4.7 software/quality/
-integration/integrity checks pass: 134/134 tests, exact default 148-output parity,
-73/74 default and 74/74 opt-in expansion, actual Python/.NET HTTP integration.
-The matched sequential Phase 3/Phase 4 comparison shows an unresolved 11.39%
-warm-mean increase (77.935 → 86.808 ms). Implementation stopped under the owner's
-regression rule. Production recommendation is NO-GO. Tests and CI remain because
-all acceptance gates did not pass; no cleanup/post-cleanup verification occurred.
+Finalization removes Docker/Compose assets and their container-only probe,
+the entire automated test suite, its runner and test CI. Native Python deployment,
+API controls, evaluation, benchmarks and historical evidence remain. Dependency
+files have no test-only packages and are unchanged. No automated tests were run.
+Focused Phase 3–4 retrieval inspection found no justified normal-path fix; the
+historical 11.39% warm-mean increase (77.935 → 86.808 ms) remains unresolved.
+No new performance measurement was taken. Performance acceptance remains open.
 No new dependencies, remote pushes or Phase 5 work. See
 [final Phase 4 report](phase4-final-verification.md) and its committed evidence.
 

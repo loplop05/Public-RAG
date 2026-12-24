@@ -1,5 +1,30 @@
 # Phase 4 verification
 
+## Finalization — 2026-12-24
+
+This note supersedes the cleanup/deployment status in the historical report below.
+Removed Docker/Compose configuration and the container-only readiness command,
+the complete `tests/` tree, its runner and test CI. Native Python deployment,
+HTTP readiness routes, authentication, API clients, evaluation, benchmarks and
+historical evidence remain. Neither requirements file contains test-only packages;
+both remain unchanged. Documents and indexes were not modified. No automated
+tests were run during finalization.
+
+Focused inspection against `cdbddcc` found no justified retrieval fix: core changes
+only add explicit startup preparation and fallback events; the reader adds a
+generation label at initialization. The benchmark invokes `Retriever` directly,
+so service/API timing instrumentation is outside the measured path. Configuration,
+benchmark script and model adapters are unchanged; the LLM timeout change affects
+generation only. Existing structural evidence confirms normal-path equivalence.
+The historical **77.935 → 86.808 ms (+11.39%)** result remains unresolved. No new
+performance measurement or speculative optimization was made; production
+performance acceptance remains open.
+
+The removed container probe is the clearly unnecessary Phase 4 runtime complexity
+for native deployment. Other service controls remain necessary for API behavior.
+Historical tests can be recovered from `77e5f29`; their recorded results below
+describe that earlier checkpoint, not the finalized tree.
+
 ## 4.0 — verified starting point
 
 Verified locally on 2026-12-24, branch `refactor/modular-architecture`, HEAD
