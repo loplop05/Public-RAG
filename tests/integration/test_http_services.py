@@ -34,7 +34,7 @@ class HTTPServiceTests(unittest.TestCase):
                     with self.assertRaises(urllib.error.HTTPError) as error:
                         urllib.request.urlopen(request("bad.txt"))
                     self.assertEqual(error.exception.code, 400)
-                    self.assertIn("worker failed", json.load(error.exception)["error"])
+                    self.assertEqual(json.load(error.exception)["error"], "Document upload failed")
                     self.assertFalse((raw / "bad.txt").exists())
                     self.assertEqual((failed / "bad.txt").read_text(), "Evidence")
         finally:
@@ -70,7 +70,7 @@ class HTTPServiceTests(unittest.TestCase):
             with self.assertRaises(urllib.error.HTTPError) as error:
                 urllib.request.urlopen(urllib.request.Request(url + "/api/ask", data=b'{"question":"Q"}'))
             self.assertEqual(error.exception.code, 500)
-            self.assertEqual(json.load(error.exception), {"error": "provider failed"})
+            self.assertEqual(json.load(error.exception), {"error": "Service operation failed"})
         finally:
             server.shutdown()
             thread.join(timeout=5)

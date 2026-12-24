@@ -44,3 +44,17 @@ Errors: `{"api_version":"1","request_id":"...","error":{"code":"invalid_query","
 limit, 503 dependency/capacity, 504 operation deadline. Internal exception text
 is excluded from v1 responses. No query or document text belongs in operational
 logs. Health checks do not make paid generation calls.
+
+Authentication defaults to required: use `X-API-Key`. Retrieve/documents require
+`retrieve`, ask requires `retrieve` and `generate`, ingest requires `ingest`.
+Legacy evaluation is administrative. See [security model](security-model.md).
+The workbench accepts a key in its password field without browser persistence.
+Legacy errors and upload logs now contain safe public messages, preserving their
+field shapes while intentionally removing raw exception/worker text.
+
+408 indicates an incomplete/timed-out body. Operation deadlines return 504 while
+underlying work may still finish; capacity remains reserved. A retry of ingestion
+must retain its key. Fixed per-client minute limits default to 120 requests;
+the limiter resets on restart and is not shared between instances. Excess load
+returns 503 without starting more work. Cross-origin requests require an exact
+configured origin and normal API authorization.

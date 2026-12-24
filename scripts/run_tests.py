@@ -20,6 +20,8 @@ def main():
             "PYTHON_DOTENV_DISABLED": "1",
             "RAG_STORAGE_DIR": directory,
             "OPENAI_API_KEY": "your_openai_api_key_here",
+            "RAG_ENV": "development",
+            "RAG_API_AUTH": "false",
         })
         return subprocess.run(
             [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-t", ".", "-v"],

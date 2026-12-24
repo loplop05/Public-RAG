@@ -11,6 +11,8 @@ from urllib.error import HTTPError
 from unittest.mock import Mock
 
 from api.server import create_server
+from api.settings import APISettings, Credential
+from dataclasses import replace
 from rag.services.upload_operations import UploadOperations
 
 
@@ -24,7 +26,11 @@ class APIV1Tests(unittest.TestCase):
                                          "sources": [{"id": "S1", "source": "policy.md"}]}
         self.service.export_chunks.return_value = {"total_documents": 1, "total_chunks": 1,
                                                     "documents": [{"source": "policy.md", "chunk_count": 1}]}
-        self.server = create_server("127.0.0.1", 0, rag_service=self.service, ingestion_service=Mock())
+        self.service.query_snapshot.side_effect = lambda request, generate=False: (
+            self.service.ask(request) if generate else self.service.retrieve(request), self.service.index_version())
+        self.service.documents_snapshot.side_effect = lambda: (self.service.export_chunks(), self.service.index_version())
+        self.server = create_server("127.0.0.1", 0, rag_service=self.service, ingestion_service=Mock(),
+                                    settings=APISettings(environment="development", auth_required=False))
         self.thread = threading.Thread(target=self.server.serve_forever)
         self.thread.start()
 
@@ -71,13 +77,15 @@ class APIV1Tests(unittest.TestCase):
 
     def test_independent_client_process_and_durable_ingestion_retry(self):
         with tempfile.TemporaryDirectory() as directory:
+            self.server.settings = replace(self.server.settings, environment="production", auth_required=True,
+                credentials=(Credential("external", "e" * 40, frozenset({"retrieve", "generate", "ingest"})),))
             self.server.upload_operations = UploadOperations(directory)
             self.server.document_service = Mock()
             self.server.document_service.ingest.return_value = {"generation": "new-generation"}
             code = '''
 import sys
 from public_rag_client import PublicRAGClient
-c = PublicRAGClient(sys.argv[1], "external-key", retries=0)
+c = PublicRAGClient(sys.argv[1], "e" * 40, retries=0)
 assert c.retrieve("supplier policy")["evidence"][0]["source"] == "policy.md"
 assert c.ask("supplier policy")["answer"] == "Policy [S1]"
 assert c.documents()["total_documents"] == 1

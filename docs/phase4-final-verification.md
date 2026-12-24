@@ -58,5 +58,18 @@ cover replay after reconstructing the store, changed-payload conflicts, principa
 scope and uncertain-failure suppression. .NET 8 example built with SDK 10.0.401,
 zero warnings/errors. Full .NET HTTP execution is part of final integration.
 
-Phase 4.0–4.3 passed. Further implementation and final acceptance are pending. Tests must
+4.4 passed: **131/131 tests**. Original 118 cases retained; two original legacy
+assertions were intentionally updated to require safe public errors instead of
+raw worker/provider exceptions. Successful legacy contracts still pass. Explicit
+development settings were added to the isolated test runner. Production defaults
+fail closed; permission checks cover legacy and v1, strict JSON rejects duplicate
+keys/nonfinite numbers, uploads are validated before reservation/staging, and
+bounded connection/operation/rate state and deadlines are enforced. API generator
+transports disable implicit SDK retries and use a finite timeout; CLI generation
+defaults and truncation retry/prompt behavior are unchanged. Query/inventory
+results and their actual reader generation are captured under one refresh lock.
+Early suite checks caught missing `.env.example` entries; the example and parser
+were completed and all configuration checks now pass.
+
+Phase 4.0–4.4 passed. Further implementation and final acceptance are pending. Tests must
 remain until all acceptance gates pass and passing evidence is committed.

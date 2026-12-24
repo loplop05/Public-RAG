@@ -2,6 +2,7 @@ import unittest
 from unittest.mock import Mock
 
 from api.server import create_server
+from api.settings import APISettings
 from rag.models import AskRequest
 from rag.services import RAGService
 
@@ -9,7 +10,8 @@ from rag.services import RAGService
 class APILifecycleTests(unittest.TestCase):
     def test_server_owns_initialization_and_closes_once(self):
         service = Mock()
-        server = create_server(port=0, rag_service=service, ingestion_service=Mock())
+        server = create_server(port=0, rag_service=service, ingestion_service=Mock(),
+                               settings=APISettings(environment="development", auth_required=False))
         service.initialize.assert_called_once_with()
         server.server_close()
         server.server_close()

@@ -1,4 +1,9 @@
 const form = document.querySelector('#ask-form');
+const apiKeyInput = document.querySelector('#api-key');
+function apiHeaders() {
+  const key = apiKeyInput.value.trim();
+  return key ? {'X-API-Key': key} : {};
+}
 const question = document.querySelector('#question');
 const button = document.querySelector('#ask-button');
 const status = document.querySelector('#status');
@@ -144,6 +149,9 @@ function uploadWithProgress(payload) {
   return new Promise((resolve, reject) => {
     const request = new XMLHttpRequest();
     request.open('POST', uploadForm.action || '/api/upload');
+    Object.entries(apiHeaders()).forEach(([name, value]) => request.setRequestHeader(name, value));
+    request.timeout = 310000;
+    request.addEventListener('timeout', () => reject(new Error('Upload response timed out. Check document status before retrying.')));
     request.upload.addEventListener('progress', event => {
       if (!event.lengthComputable) return;
       const percentage = Math.min(99, Math.round((event.loaded / event.total) * 100));
@@ -184,7 +192,7 @@ async function loadChunks() {
   loadChunksButton.disabled = true;
   refreshChunksButton.disabled = true;
   try {
-    const response = await fetch('/api/chunks', {cache: 'no-store'});
+    const response = await fetch('/api/chunks', {cache: 'no-store', headers: apiHeaders()});
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'Could not load chunks');
     chunkExport = data;
@@ -290,7 +298,8 @@ async function runEvaluation(full) {
   activeButton.textContent = full ? 'Checking answers...' : 'Checking retrieval...';
   try {
     const response = await fetch(full ? '/api/evaluate/full' : '/api/evaluate', {
-      method: full ? 'POST' : 'GET'
+      method: full ? 'POST' : 'GET',
+      headers: apiHeaders()
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'Evaluation failed');
@@ -318,7 +327,7 @@ form.addEventListener('submit', async (event) => {
   try {
     const response = await fetch('/api/ask', {
       method: 'POST',
-      headers: {'Content-Type': 'application/json'},
+      headers: {'Content-Type': 'application/json', ...apiHeaders()},
       body: JSON.stringify({question: value})
     });
     const data = await response.json();

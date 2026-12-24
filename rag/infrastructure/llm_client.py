@@ -115,8 +115,9 @@ def _enforce_grounding(answer, context):
 
 
 class AnswerGenerator:
-    def __init__(self, api_key=API_KEY, model=MODEL, base_url=BASE_URL, client=None):
+    def __init__(self, api_key=API_KEY, model=MODEL, base_url=BASE_URL, client=None, transport_timeout=None):
         self.api_key, self.model, self.base_url, self.client = api_key, model, base_url, client
+        self.transport_timeout = transport_timeout
         self.last_metadata = {"finish_reason": None, "initial_finish_reason": None,
                               "truncated": False, "retry_used": False, "attempts": 0}
         if not model:
@@ -170,6 +171,8 @@ Return only the final answer text, with no code fence or extra text.
             client_options = {"api_key": self.api_key}
             if self.base_url:
                 client_options["base_url"] = self.base_url
+            if self.transport_timeout is not None:
+                client_options.update(timeout=self.transport_timeout, max_retries=0)
             self.client = OpenAI(**client_options)
         response = self._request_completion(
             question,

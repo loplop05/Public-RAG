@@ -1,20 +1,25 @@
 """HTTP transport and explicit service lifetime; web_server remains an alias."""
 import json
+import ipaddress
+import socket
 from uuid import uuid4
 from email import policy
 from email.parser import BytesParser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
+from threading import BoundedSemaphore
 
 from rag.services import RAGService, IngestionService
 from rag.services.document_service import DocumentService, quarantine, UPLOAD_LOCK
 from rag.services.upload_operations import UploadOperations
-from api.schemas import parse_ask_payload
+from api.schemas import parse_ask_payload, decode_json
 from api.errors import APIError, error_body
 from api.settings import APISettings
 from api.v1 import dispatch
 from api.openapi import specification
+from api.security import authorize, RateLimiter
+from api.execution import Operations
 from rag.config import PROJECT_ROOT, RAW_DOCS, PROCESSED_DOCS, STORAGE_DIR
 
 ROOT = PROJECT_ROOT
@@ -30,16 +35,60 @@ def _quarantine_failed_files(paths, failed_dir=None):
 
 
 class Handler(SimpleHTTPRequestHandler):
+    server_version = "PublicRAG"
+    sys_version = ""
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(WEB_DIR), **kwargs)
 
     def parse_request(self):
         self.request_id = uuid4().hex
-        return super().parse_request()
+        if not super().parse_request():
+            return False
+        try:
+            origin = self.headers.get("Origin")
+            host = self.headers.get("Host", "")
+            if origin and origin not in self.server.settings.origins and urlparse(origin).netloc != host:
+                raise APIError(403, "origin_forbidden", "Request origin is not allowed")
+            if not self.server.settings.auth_required:
+                hostname = urlparse("//" + host).hostname
+                try:
+                    local = hostname == "localhost" or ipaddress.ip_address(hostname).is_loopback
+                except (ValueError, TypeError):
+                    local = False
+                if not local:
+                    raise APIError(403, "host_forbidden", "Development requests require a loopback Host")
+            path = urlparse(self.path).path
+            if self.command == "OPTIONS":
+                self.server.rate_limiter.check("preflight:" + self.client_address[0])
+            else:
+                self.principal = authorize(self.headers, path, self.server.settings,
+                                           self.server.rate_limiter, self.client_address[0])
+            return True
+        except APIError as error:
+            self._error(error)
+            return False
+
+    def log_message(self, *args):
+        # Request lines can contain queries or credentials; structured events are
+        # emitted by the operational instrumentation instead.
+        pass
+
+    def _error(self, error):
+        body = error_body(error, self.request_id) if urlparse(self.path).path.startswith(("/api/v1/", "/health/")) else {"error": error.message}
+        self._json(body, error.status)
+
+    def send_error(self, code, message=None, explain=None):
+        self._error(APIError(code, "http_error", "HTTP request could not be handled"))
 
     def end_headers(self):
         self.send_header("X-Request-ID", getattr(self, "request_id", uuid4().hex))
         self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Content-Security-Policy", "default-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'")
+        if getattr(self, "headers", None) and self.headers.get("Origin") in self.server.settings.origins:
+            self.send_header("Access-Control-Allow-Origin", self.headers["Origin"])
+            self.send_header("Vary", "Origin")
         super().end_headers()
 
     def raw_dir(self):
@@ -67,8 +116,8 @@ class Handler(SimpleHTTPRequestHandler):
         if not json_required:
             return body
         try:
-            return json.loads(body)
-        except (ValueError, UnicodeError):
+            return decode_json(body)
+        except (ValueError, UnicodeError, RecursionError):
             raise APIError(400, "invalid_json", "Request body must be valid JSON") from None
 
     def _versioned(self, path, *, post=False):
@@ -77,13 +126,20 @@ class Handler(SimpleHTTPRequestHandler):
                 "/api/v1/documents", "/api/v1/openapi.json", "/health/live", "/health/ready"}
             if path not in expected:
                 raise APIError(405, "method_not_allowed", "Method is not supported for this endpoint")
-            result = specification() if path.endswith("/openapi.json") else dispatch(self, path, self._body() if post else None)
+            payload = self._body() if post else None
+            if path.endswith("/openapi.json"):
+                result = specification()
+            elif path == "/health/live":
+                result = dispatch(self, path)
+            else:
+                result = self.server.operations.run(dispatch, self, path, payload)
             self._json(result)
         except APIError as error:
-            self._json(error_body(error, self.request_id), status=error.status)
+            self._error(error)
+        except (socket.timeout, TimeoutError):
+            self._error(APIError(408, "body_timeout", "Request body timed out"))
         except Exception:
-            error = APIError(503, "dependency_unavailable", "Service dependency is unavailable")
-            self._json(error_body(error, self.request_id), status=error.status)
+            self._error(APIError(503, "dependency_unavailable", "Service dependency is unavailable"))
 
     def do_POST(self):
         path = urlparse(self.path).path
@@ -95,14 +151,24 @@ class Handler(SimpleHTTPRequestHandler):
             return
         try:
             if path == "/api/evaluate/full":
-                self._json(self.server.rag_service.evaluate(full=True))
+                if self.headers.get("Content-Length") not in {None, "0"} or self.headers.get("Transfer-Encoding"):
+                    self._body(json_required=False)
+                self._json(self.server.operations.run(self.server.rag_service.evaluate, full=True))
             elif path == "/api/ask":
                 payload = self._body(json_required=False)
-                self._json(self.server.rag_service.ask(parse_ask_payload(json.loads(payload))))
+                try:
+                    request = parse_ask_payload(decode_json(payload))
+                    if len(request.question) > self.server.settings.max_query:
+                        raise ValueError()
+                except (ValueError, AttributeError, TypeError):
+                    raise APIError(400, "invalid_query", "Provide a nonempty question within the query limit") from None
+                self._json(self.server.operations.run(self.server.rag_service.ask, request))
             else:
                 self.send_error(404)
-        except Exception as error:
-            self._json({"error": str(error)}, status=500)
+        except APIError as error:
+            self._error(error)
+        except Exception:
+            self._error(APIError(500, "operation_failed", "Service operation failed"))
 
     def handle_upload(self):
         try:
@@ -114,12 +180,15 @@ class Handler(SimpleHTTPRequestHandler):
                 f"Content-Type: {content_type}\r\nMIME-Version: 1.0\r\n\r\n".encode() + body)
             documents = [(part.get_filename(), part.get_payload(decode=True) or b"")
                          for part in message.walk() if not part.is_multipart() and part.get_filename()]
-            result = self.server.document_service.ingest(documents, raw=RAW_DIR, processed=PROCESSED_DOCS,
-                                                         failed=FAILED_DIR, limit=self.server.settings.max_payload)
+            result = self.server.operations.run(self.server.document_service.ingest, documents, raw=RAW_DIR, processed=PROCESSED_DOCS,
+                                               failed=FAILED_DIR, limit=self.server.settings.max_payload,
+                                               timeout=self.server.settings.ingestion_timeout)
             self._json({"files": [name for name, _ in documents], "message": "Documents indexed successfully",
-                        "log": result["log"][-12000:]})
-        except Exception as error:
-            self._json({"error": str(error)}, status=400)
+                        "log": "Documents indexed successfully"})
+        except APIError as error:
+            self._error(error)
+        except Exception:
+            self._error(APIError(400, "upload_failed", "Document upload failed"))
 
     def do_GET(self):
         path = urlparse(self.path).path
@@ -129,13 +198,31 @@ class Handler(SimpleHTTPRequestHandler):
         try:
             if path == "/api/chunks":
                 download = parse_qs(urlparse(self.path).query).get("download") == ["1"]
-                self._json(self.server.rag_service.export_chunks(), download_name="rag-chunks.json" if download else None)
+                self._json(self.server.operations.run(self.server.rag_service.export_chunks), download_name="rag-chunks.json" if download else None)
             elif path == "/api/evaluate":
-                self._json(self.server.rag_service.evaluate())
+                self._json(self.server.operations.run(self.server.rag_service.evaluate))
             else:
+                if path not in {"/", "/index.html", "/app.js", "/style.css"}:
+                    raise APIError(404, "not_found", "Resource not found")
                 super().do_GET()
-        except Exception as error:
-            self._json({"error": str(error)}, status=500)
+        except APIError as error:
+            self._error(error)
+        except Exception:
+            self._error(APIError(500, "operation_failed", "Service operation failed"))
+
+    def do_HEAD(self):
+        self._error(APIError(405, "method_not_allowed", "Use the documented GET or POST method"))
+
+    def do_OPTIONS(self):
+        if urlparse(self.path).path not in {"/api/v1/retrieve", "/api/v1/ask", "/api/v1/ingest", "/api/v1/documents"}:
+            self._error(APIError(404, "not_found", "Endpoint not found"))
+            return
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, X-API-Key, Idempotency-Key")
+        self.send_header("Access-Control-Expose-Headers", "X-Request-ID, Retry-After")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
 
     def _json(self, body, status=200, download_name=None):
         encoded = json.dumps(body, allow_nan=False).encode("utf-8")
@@ -143,10 +230,16 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(encoded)))
         self.send_header("Cache-Control", "no-store")
+        if status in {429, 503}:
+            self.send_header("Retry-After", "1")
         if download_name:
             self.send_header("Content-Disposition", f'attachment; filename="{download_name}"')
         self.end_headers()
-        self.wfile.write(encoded)
+        if self.command != "HEAD":
+            try:
+                self.wfile.write(encoded)
+            except (BrokenPipeError, ConnectionResetError):
+                pass
 
 
 class RAGHTTPServer(ThreadingHTTPServer):
@@ -154,10 +247,38 @@ class RAGHTTPServer(ThreadingHTTPServer):
     daemon_threads = False
     block_on_close = True
 
+    def get_request(self):
+        request, address = super().get_request()
+        request.settimeout(self.settings.socket_timeout)
+        return request, address
+
+    def process_request(self, request, address):
+        if not self.connection_slots.acquire(blocking=False):
+            try:
+                request.sendall(b'HTTP/1.0 503 Service Unavailable\r\nContent-Type: application/json\r\nContent-Length: 24\r\nConnection: close\r\n\r\n{"error":"server busy"}\n')
+            except OSError:
+                pass
+            self.shutdown_request(request)
+            return
+        try:
+            super().process_request(request, address)
+        except BaseException:
+            self.connection_slots.release()
+            raise
+
+    def process_request_thread(self, request, address):
+        try:
+            super().process_request_thread(request, address)
+        finally:
+            self.connection_slots.release()
+
     def server_close(self):
         try:
             super().server_close()
         finally:
+            operations = getattr(self, "operations", None)
+            if operations is not None:
+                operations.close()
             service = getattr(self, "rag_service", None)
             if service is not None and not getattr(self, "_resources_closed", False):
                 self._resources_closed = True
@@ -166,18 +287,22 @@ class RAGHTTPServer(ThreadingHTTPServer):
 
 def create_server(host="localhost", port=8000, *, rag_service=None, ingestion_service=None, settings=None):
     settings = settings or APISettings.from_env()
-    service = rag_service if rag_service is not None else RAGService()
-    service.initialize()
+    settings.validate(host)
+    service = rag_service if rag_service is not None else RAGService(generator_timeout=settings.provider_timeout)
     try:
+        service.initialize()
         server = RAGHTTPServer((host, port), Handler)
     except BaseException:
         service.close()
         raise
     server.settings = settings
+    server.connection_slots = BoundedSemaphore(settings.max_connections)
+    server.operations = Operations(settings.concurrency, settings.request_timeout)
+    server.rate_limiter = RateLimiter(settings.rate_limit)
     server.rag_service = service
     server.ingestion_service = ingestion_service if ingestion_service is not None else IngestionService()
     server.document_service = DocumentService(service, server.ingestion_service)
-    server.upload_operations = UploadOperations(STORAGE_DIR / "api-operations")
+    server.upload_operations = UploadOperations(settings.state_dir or STORAGE_DIR / "api-operations", settings.journal_capacity)
     return server
 
 

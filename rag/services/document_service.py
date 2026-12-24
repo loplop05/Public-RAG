@@ -1,6 +1,6 @@
 """Upload validation and ingestion orchestration, independent of HTTP handlers."""
 from io import BytesIO
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from threading import Lock
 from uuid import uuid4
 
@@ -32,7 +32,7 @@ def validate_documents(documents, limit):
     if not documents or len(documents) > 20 or sum(len(data) for _, data in documents) > limit:
         raise DocumentError("Upload must contain 1 to 20 documents within the size limit")
     for name, data in documents:
-        if (not name or len(name) > 160 or name != Path(name).name or name.startswith(".")
+        if (not name or len(name) > 160 or name != Path(name).name or name.startswith(".") or PureWindowsPath(name).is_reserved()
                 or any(char in name for char in '/\\:\x00<>|?*"') or name.endswith((".", " "))
                 or any(ord(char) < 32 for char in name)):
             raise DocumentError("Invalid document filename")

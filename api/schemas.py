@@ -7,6 +7,20 @@ from pathlib import PurePosixPath, PureWindowsPath
 import base64
 import binascii
 import hashlib
+import json
+
+
+def decode_json(body):
+    def pairs(items):
+        result = {}
+        for key, value in items:
+            if key in result:
+                raise ValueError("duplicate field")
+            result[key] = value
+        return result
+    def constant(value):
+        raise ValueError("nonfinite number")
+    return json.loads(body.decode("utf-8"), object_pairs_hook=pairs, parse_constant=constant)
 
 
 def parse_ask_payload(payload: dict[str, Any]) -> AskRequest:

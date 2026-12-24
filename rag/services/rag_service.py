@@ -9,10 +9,11 @@ from rag.models import AskRequest, AskResult, RetrieverBackend, GeneratorBackend
 
 class RAGService:
     def __init__(self, storage: Path | None = None, *, retriever: RetrieverBackend | None = None,
-                 generator: GeneratorBackend | None = None):
+                 generator: GeneratorBackend | None = None, generator_timeout: float | None = None):
         self.storage = Path(storage) if storage is not None else config.STORAGE_DIR
         self.retriever = retriever
         self.generator = generator
+        self.generator_timeout = generator_timeout
         self._initialized = False
         self._lock = RLock()
         self.last_evaluation_run: dict[str, Any] | None = None
@@ -34,7 +35,7 @@ class RAGService:
     def _generator(self) -> GeneratorBackend:
         if self.generator is None:
             from rag.infrastructure.llm_client import AnswerGenerator
-            self.generator = AnswerGenerator()
+            self.generator = AnswerGenerator(transport_timeout=self.generator_timeout)
         return self.generator
 
     def ask(self, request: AskRequest) -> AskResult:
@@ -66,6 +67,16 @@ class RAGService:
                 k=request.k if request.k is not None else config.RAG_TOP_K,
                 source=request.source, method=request.method,
             )
+
+    def query_snapshot(self, request: AskRequest, *, generate: bool = False):
+        """Bind an API result and generation under the same refresh lock."""
+        with self._lock:
+            result = self.ask(request) if generate else self.retrieve(request)
+            return result, self.index_version()
+
+    def documents_snapshot(self):
+        with self._lock:
+            return self.export_chunks(), self.index_version()
 
     def export_chunks(self) -> dict[str, Any]:
         with self._lock:
