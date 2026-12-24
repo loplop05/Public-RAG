@@ -173,11 +173,26 @@ class Handler(SimpleHTTPRequestHandler):
         self.wfile.write(encoded)
 
 
+class RAGHTTPServer(ThreadingHTTPServer):
+    """One service owner, with resources closed after all HTTP threads finish."""
+    daemon_threads = False
+    block_on_close = True
+
+    def server_close(self):
+        try:
+            super().server_close()
+        finally:
+            service = getattr(self, "rag_service", None)
+            if service is not None and not getattr(self, "_resources_closed", False):
+                self._resources_closed = True
+                service.close()
+
+
 def create_server(host="localhost", port=8000, *, rag_service=None, ingestion_service=None):
     service = rag_service if rag_service is not None else RAGService()
     service.initialize()
     try:
-        server = ThreadingHTTPServer((host, port), Handler)
+        server = RAGHTTPServer((host, port), Handler)
     except BaseException:
         service.close()
         raise
@@ -193,7 +208,6 @@ def main():
         server.serve_forever()
     finally:
         server.server_close()
-        server.rag_service.close()
 
 
 if __name__ == "__main__":

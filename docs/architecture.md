@@ -1,5 +1,14 @@
 # Modular architecture
 
+## Phase 4 service boundary
+
+The existing HTTP framework is retained. `RAGHTTPServer` owns one initialized
+`RAGService` and one `IngestionService`; server closure waits for request threads
+before closing the RAG resources exactly once. `RAGService.retrieve(AskRequest)`
+adds an evidence-only workflow under the existing lifecycle lock, reusing the
+owned retriever without constructing a generator. `web_server.py` remains an
+import alias and executable compatibility entry point.
+
 This restructuring continues from the verified service-layer state `3964701`.
 Index versioning, safe migration and rollback were already complete; they were
 relocated without changing their rules. Current working branch:

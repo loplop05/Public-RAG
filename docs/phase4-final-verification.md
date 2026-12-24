@@ -40,5 +40,9 @@ Docker client 29.8.0 is installed, but its Linux engine is unavailable
 
 ## Acceptance state
 
-Phase 4.0 passed. Implementation and final acceptance are pending. Tests must
+4.1 passed: **120/120 tests**, including original 118 and two lifecycle/evidence
+workflow checks. One initialized service per server; idempotent resource closure
+after HTTP threads finish; existing routes and import aliases pass unchanged.
+
+Phase 4.0–4.1 passed. Further implementation and final acceptance are pending. Tests must
 remain until all acceptance gates pass and passing evidence is committed.

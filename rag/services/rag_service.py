@@ -57,6 +57,16 @@ class RAGService:
             return {"answer": answer, "sources": sources, "evidence": chunks,
                     "search_mode": chunks[0].get("search_mode", request.method) if chunks else request.method}
 
+    def retrieve(self, request: AskRequest) -> list:
+        """Evidence-only workflow using the same owned reader and lifecycle lock."""
+        with self._lock:
+            self._require_initialized()
+            return self.retriever.retrieve(
+                request.question,
+                k=request.k if request.k is not None else config.RAG_TOP_K,
+                source=request.source, method=request.method,
+            )
+
     def export_chunks(self) -> dict[str, Any]:
         with self._lock:
             self._require_initialized()

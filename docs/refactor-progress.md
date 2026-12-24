@@ -1,5 +1,13 @@
 # Refactor progress
 
+## Phase 4 in progress
+
+4.0 verified the clean `cdbddcc` starting point, all 118 tests, exact default
+148-output parity, 73/74 evaluation, opt-in 74/74 and retained data integrity.
+Fresh baseline pair and expansion evidence are committed with the Phase 4 report.
+4.1 retains the HTTP framework and compatibility entry point, centralizes server
+resource closure and adds the synchronized evidence-only service workflow.
+
 ## Completed foundation and investigation
 
 Starting point: `d592d03` on `refactor/foundation`. See
