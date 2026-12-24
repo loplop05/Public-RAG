@@ -7,12 +7,62 @@ import sys
 from hashlib import sha256
 from pathlib import Path
 from uuid import uuid4
+from time import time
+import logging
 
 from rag import config
 from rag.models import IngestionResult
 from rag.core.chunker import CHUNKER_VERSION, chunk_text_with_metadata
-from rag.infrastructure.manifest import IndexStore, IndexVersionError, write_json
+from rag.infrastructure.manifest import IndexStore, IndexVersionError, IndexBusyError, write_json
 from rag.core.loader import PDF_CLEANUP_VERSION, load_documents
+from rag.services.upload_operations import CURRENT_OPERATION, record_progress
+
+
+class IngestionError(RuntimeError):
+    def __init__(self, category, *, published=False):
+        super().__init__("Ingestion requires administrative reconciliation" if published else "Ingestion failed")
+        self.category, self.published = category, published
+
+
+def save_operation(candidate, operation, **fields):
+    operation.update(fields, updated_at=time())
+    write_json(candidate / "operation.json", operation)
+    record_progress(generation=operation["generation"], phase=operation["state"],
+                    publication=operation.get("publication", "pending"),
+                    documents_moved=operation.get("documents_moved", False),
+                    moved_count=len(operation.get("moved", [])),
+                    reader_refresh=operation.get("reader_refresh", "pending"))
+
+
+def finish_movement(candidate, operation, raw, processed):
+    """Resume only recorded moves; a missing source needs a matching destination."""
+    job = json.loads((candidate / "job.json").read_text(encoding="utf-8"))
+    if Path(job["config"]["processed_dir"]).resolve() != processed.resolve():
+        raise IndexVersionError("Recovery requires the original document directories")
+    moved = operation.setdefault("moved", [])
+    for document in job["documents"] if not operation.get("migrate") else ():
+        if not document["new"]:
+            continue
+        source = document["source"]
+        origin, destination = raw / source, processed / source
+        if (origin.resolve() != Path(document["path"]).resolve() or
+                not origin.resolve().is_relative_to(raw.resolve()) or
+                not destination.resolve().is_relative_to(processed.resolve())):
+            raise IndexVersionError("Document movement escapes configured directories")
+        expected = document["hash"]
+        if origin.exists():
+            if sha256(origin.read_bytes()).hexdigest() != expected or destination.exists():
+                raise IndexVersionError("Document movement requires reconciliation")
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            origin.replace(destination)
+        elif not destination.is_file() or sha256(destination.read_bytes()).hexdigest() != expected:
+            raise IndexVersionError("Published document is unavailable")
+        if source not in moved:
+            moved.append(source)
+        save_operation(candidate, operation, state="moving")
+    save_operation(candidate, operation, state="awaiting_refresh" if operation.get("api_operation") else "completed",
+                   documents_moved=True)
+    return moved
 
 
 def index_config(processed: Path) -> dict:
@@ -44,6 +94,16 @@ def ingest(*, storage=None, raw=None, processed=None, migrate=False, timeout=Non
         raise FileNotFoundError(f"Missing documents directory: {raw}")
     store = IndexStore(storage)
     with store.writer():
+        current = store.path_for(store.state()["active"]) / "operation.json"
+        if current.is_file():
+            entry = json.loads(current.read_text(encoding="utf-8"))
+            if entry.get("schema_version") == 2:
+                unresolved = entry.get("state") != "completed"
+                if entry.get("api_operation"):
+                    reservation = json.loads(Path(entry["api_operation"]).read_text(encoding="utf-8"))
+                    unresolved = unresolved or reservation.get("state") != "succeeded"
+                if unresolved:
+                    raise IndexBusyError("Active ingestion requires administrative reconciliation")
         # An explicit rebuild need not open or trust the previous database or
         # manifest. Keep that generation in history even if it is damaged.
         active = store.path_for(store.state()["active"]) if migrate else store.active_path()
@@ -59,11 +119,18 @@ def ingest(*, storage=None, raw=None, processed=None, migrate=False, timeout=Non
         generation = uuid4().hex
         candidate = store.path_for(generation)
         candidate.mkdir(parents=True)
-        operation = {"generation": generation, "state": "building"}
-        write_json(candidate / "operation.json", operation)
+        reservation = CURRENT_OPERATION.get()
+        operation = {"schema_version": 2, "generation": generation, "state": "building", "created_at": time(),
+                     "migrate": migrate, "moved": [], "publication": "pending",
+                     "reader_refresh": "pending" if reservation else "not_required",
+                     "api_operation": str(reservation) if reservation else None}
+        published = False
         try:
+            save_operation(candidate, operation)
             documents = []
             for path, source, is_new in document_files(raw, processed):
+                if is_new and not migrate and ((processed / source).exists() or (processed / source).is_symlink()):
+                    raise IndexVersionError("Document replacement requires administrative reconciliation")
                 snapshot = candidate / "sources" / source
                 snapshot.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(path, snapshot)
@@ -83,26 +150,33 @@ def ingest(*, storage=None, raw=None, processed=None, migrate=False, timeout=Non
                 if sha256(Path(document["path"]).read_bytes()).hexdigest() != document["hash"]:
                     raise RuntimeError("Source changed during indexing; active index was retained")
             store.seal(generation)
-            operation["state"] = "validated"
-            write_json(candidate / "operation.json", operation)
+            save_operation(candidate, operation, state="validated")
             store.publish(generation)
-        except BaseException:
-            operation["state"] = "failed"
-            write_json(candidate / "operation.json", operation)
-            raise
-        operation["state"] = "published"
-        write_json(candidate / "operation.json", operation)
-        # Migration only reads originals. Normal uploads move after publication.
-        moved = []
-        if not migrate:
-            for document in documents:
-                if document["new"]:
-                    destination = processed / document["source"]
-                    destination.parent.mkdir(parents=True, exist_ok=True)
-                    Path(document["path"]).replace(destination)
-                    moved.append(document["source"])
-        report = json.loads((candidate / "result.json").read_text(encoding="utf-8"))
-        return {**report, "generation": generation, "moved": moved, "log": result.stdout}
+            published = True
+            save_operation(candidate, operation, state="published", publication="completed")
+            moved = finish_movement(candidate, operation, raw, processed)
+            report = json.loads((candidate / "result.json").read_text(encoding="utf-8"))
+            return {**report, "generation": generation, "moved": moved, "log": result.stdout}
+        except BaseException as error:
+            # The pointer is authoritative even if publication's final journal write failed.
+            try:
+                state = store.state()
+                published = published or generation in {state["active"], *state["history"]}
+            except Exception:
+                published = True  # Ambiguous publication must preserve originals.
+            category = ("timeout" if isinstance(error, subprocess.TimeoutExpired) else
+                        "storage" if isinstance(error, OSError) else
+                        "index_validation" if isinstance(error, IndexVersionError) else "worker")
+            try:
+                save_operation(candidate, operation, state="reconciliation_required" if published else "failed",
+                               publication="completed" if published else "pending", error_category=category)
+            except Exception:
+                pass  # Preserve the original failure when storage itself is unavailable.
+            logging.getLogger("public_rag").warning(
+                'ingestion_failed category=%s published=%s generation=%s', category, published, generation)
+            if not isinstance(error, Exception):
+                raise
+            raise IngestionError(category, published=published) from None
 
 
 def build_candidate(candidate: Path) -> None:
@@ -186,9 +260,66 @@ class IngestionService:
     def rollback(self) -> str | None:
         return IndexStore(self.storage).rollback()
 
+    def reader_refreshed(self, generation):
+        store = IndexStore(self.storage)
+        with store.writer():
+            candidate = store.path_for(generation)
+            operation = json.loads((candidate / "operation.json").read_text(encoding="utf-8"))
+            if not operation.get("documents_moved"):
+                raise IndexVersionError("Document movement is incomplete")
+            save_operation(candidate, operation, state="completed", reader_refresh="completed")
+
+    def reader_refresh_started(self, generation):
+        store = IndexStore(self.storage)
+        with store.writer():
+            candidate = store.path_for(generation)
+            operation = json.loads((candidate / "operation.json").read_text(encoding="utf-8"))
+            save_operation(candidate, operation, state="refreshing", reader_refresh="started")
+
+    def recover(self, generation, *, acknowledge_refresh=False):
+        """Reconcile an interrupted operation without ever publishing a candidate."""
+        store = IndexStore(self.storage)
+        candidate = store.path_for(generation)
+        with store.writer(), IndexStore(store.root / ".worker-locks" / generation).writer():
+            operation = json.loads((candidate / "operation.json").read_text(encoding="utf-8"))
+            if operation.get("schema_version") != 2 or operation.get("generation") != generation:
+                raise IndexVersionError("Legacy operation requires manual reconciliation")
+            state = store.state()
+            referenced = generation in {state["active"], *state["history"]}
+            if not referenced:
+                if operation.get("publication") == "completed" or operation.get("state") not in {
+                        "building", "validated", "failed", "aborted"}:
+                    raise IndexVersionError("Publication history requires manual reconciliation")
+                save_operation(candidate, operation, state="aborted")
+                return operation
+            if state["active"] != generation:
+                raise IndexVersionError("Recover the active generation before changing rollback history")
+            store.verify(generation)
+            if not operation.get("documents_moved"):
+                save_operation(candidate, operation, state="published", publication="completed")
+                finish_movement(candidate, operation, self.raw.resolve(), self.processed.resolve())
+            if acknowledge_refresh and operation.get("api_operation"):
+                # Operator has restarted/refreshed every serving reader before acknowledging.
+                path = Path(operation["api_operation"])
+                entry = json.loads(path.read_text(encoding="utf-8"))
+                if entry.get("generation") != generation or not entry.get("files"):
+                    raise IndexVersionError("API reservation requires manual reconciliation")
+                save_operation(candidate, operation, state="completed", reader_refresh="completed")
+                if entry.get("state") != "succeeded":
+                    entry.update(state="succeeded", phase="completed", reader_refresh="completed",
+                                 reconciliation_required=False, updated_at=time(),
+                                 result={"files": entry["files"], "index_version": generation, "status": "indexed"})
+                    write_json(path, entry)
+            return operation
+
 
 def worker_main():
     if len(sys.argv) == 3 and sys.argv[1] == "--worker":
-        build_candidate(Path(sys.argv[2]))
+        candidate = Path(sys.argv[2]).resolve()
+        with IndexStore(candidate.parent.parent / ".worker-locks" / candidate.name).writer():
+            operation = json.loads((candidate / "operation.json").read_text(encoding="utf-8"))
+            if operation.get("state") != "building":
+                raise IndexVersionError("Candidate is no longer available for building")
+            build_candidate(candidate)
     else:
         raise SystemExit("Use ingest.py for indexing")

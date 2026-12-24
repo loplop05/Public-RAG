@@ -57,6 +57,9 @@ OVERLAP = int(os.getenv("RAG_CHUNK_OVERLAP", "30"))
 
 MODEL_NAME = os.getenv("EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
 STORAGE_DIR = resolve_project_path("RAG_STORAGE_DIR", "storage")
+# Applied only by the explicit administrative cleanup command.
+INDEX_RETENTION_COUNT = _positive_int("RAG_INDEX_RETENTION_COUNT", 3)
+INDEX_RETENTION_DAYS = _positive_int("RAG_INDEX_RETENTION_DAYS", 7)
 DB_PATH = str(STORAGE_DIR / "chroma")
 COLLECTION_NAME = os.getenv("RAG_COLLECTION", "rag_documents_v1")
 
@@ -90,6 +93,11 @@ RERANK_RELATIVE_CUTOFF = max(
 )
 
 MODEL = (os.getenv("OPENAI_MODEL") or "gpt-4o-mini").strip()
+# Independent of retrieval k/candidate limits and completion output limits.
+# Zero retains the existing complete context; positive budgets are opt-in.
+GENERATION_CONTEXT_TOKENS = int(os.getenv("RAG_GENERATION_CONTEXT_TOKENS", "0"))
+if GENERATION_CONTEXT_TOKENS < 0:
+    raise ValueError("RAG_GENERATION_CONTEXT_TOKENS must be zero or positive")
 MAX_OUTPUT_TOKENS = int(os.getenv("OPENAI_MAX_OUTPUT_TOKENS") or "512")
 RETRY_MAX_OUTPUT_TOKENS = max(
     int(os.getenv("OPENAI_RETRY_MAX_OUTPUT_TOKENS") or "2048"),

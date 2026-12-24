@@ -20,6 +20,9 @@ class RAGService:
         self._retrieval_count = self._generation_count = 0
         self._initialized = False
         self._lock = RLock()
+        # Always acquire generation before lifecycle when both are needed.
+        # Generation owns only materialized evidence, never an index reader.
+        self._generation_lock = RLock()
         self.last_evaluation_run: dict[str, Any] | None = None
 
     def _emit(self, event, **fields):
@@ -59,7 +62,13 @@ class RAGService:
             self._require_initialized()
             if not self._prepared:
                 raise RuntimeError("Local model dependencies are not prepared")
-            self.export_chunks()
+            try:
+                check = getattr(self.retriever, "check_dependencies", None)
+                if check is not None:
+                    check()
+            except Exception:
+                self._emit("readiness", success=False, dependencies={"index": "unavailable"})
+                raise
             dependencies = {"index": "available", "embedding": "prepared",
                             "reranker": "prepared" if config.RERANK_ENABLED else "disabled",
                             "generation": "configured_unprobed" if config.API_KEY and config.API_KEY != "your_openai_api_key_here" else "unconfigured"}
@@ -77,27 +86,37 @@ class RAGService:
         return self.generator
 
     def ask(self, request: AskRequest) -> AskResult:
+        return self._ask_snapshot(request)[0]
+
+    def _ask_snapshot(self, request: AskRequest):
         from rag.core.prompt_builder import build_context
 
-        with self._lock:
-            self._require_initialized()
+        with self._generation_lock:
             question = request.question.strip()
             if not question:
                 raise ValueError("Question cannot be empty")
-            chunks = self.retrieve(AskRequest(question, request.k, request.source, request.method))
+            with self._lock:
+                self._require_initialized()
+                chunks = self.retrieve(AskRequest(question, request.k, request.source, request.method))
+                version = self.index_version()
+                generator = self._generator() if chunks else None
             if not chunks:
                 answer, sources = "I don't have enough information to answer this question.", []
             else:
                 context, sources = build_context(chunks, question=question)
+                if not sources:
+                    return {"answer": "I don't have enough information to answer this question.",
+                            "sources": [], "evidence": chunks,
+                            "search_mode": chunks[0].get("search_mode", request.method)}, version
                 started, success = perf_counter_ns(), False
                 try:
-                    answer = self._generator().generate_answer(question, context)
+                    answer = generator.generate_answer(question, context)
                     success = True
                 finally:
                     self._emit("generation", elapsed_ns=perf_counter_ns() - started, success=success, cold=self._generation_count == 0)
                     self._generation_count += 1
             return {"answer": answer, "sources": sources, "evidence": chunks,
-                    "search_mode": chunks[0].get("search_mode", request.method) if chunks else request.method}
+                    "search_mode": chunks[0].get("search_mode", request.method) if chunks else request.method}, version
 
     def retrieve(self, request: AskRequest) -> list:
         """Evidence-only workflow using the same owned reader and lifecycle lock."""
@@ -115,9 +134,11 @@ class RAGService:
                 self._retrieval_count += 1
 
     def query_snapshot(self, request: AskRequest, *, generate: bool = False):
-        """Bind an API result and generation under the same refresh lock."""
+        """Capture the evidence version before allowing refresh during generation."""
+        if generate:
+            return self._ask_snapshot(request)
         with self._lock:
-            result = self.ask(request) if generate else self.retrieve(request)
+            result = self.retrieve(request)
             return result, self.index_version()
 
     def documents_snapshot(self):
@@ -150,7 +171,7 @@ class RAGService:
         from rag.evaluation import run_evaluation, run_answer_evaluation, record_evaluation_run
         from rag.core.prompt_builder import build_context
 
-        with self._lock:
+        with self._generation_lock, self._lock:
             self._require_initialized()
             self.last_evaluation_run = None
             if full:
@@ -172,7 +193,7 @@ class RAGService:
             return report
 
     def close(self) -> None:
-        with self._lock:
+        with self._generation_lock, self._lock:
             self._initialized = False
             self._prepared = False
             errors = []

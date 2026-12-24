@@ -80,17 +80,21 @@ class DocumentService:
                 raise DocumentError("Document already exists; replacement requires an administrative workflow")
             written = []
             started, success = perf_counter_ns(), False
+            result = None
             try:
                 for path, (_, data) in zip(destinations, documents):
                     with path.open("xb") as handle:
                         handle.write(data)
                     written.append(path)
                 result = self.ingestion.ingest(timeout=timeout)
+                self.ingestion.reader_refresh_started(result["generation"])
                 self.rag.refresh()
+                self.ingestion.reader_refreshed(result["generation"])
                 success = True
                 return result
-            except Exception:
-                quarantine(written, failed)
+            except Exception as error:
+                if result is None and not getattr(error, "published", False):
+                    quarantine(written, failed)
                 raise
             finally:
                 if self.observer is not None:

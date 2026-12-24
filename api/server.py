@@ -165,7 +165,9 @@ class Handler(SimpleHTTPRequestHandler):
             self._error(error)
         except (socket.timeout, TimeoutError):
             self._error(APIError(408, "body_timeout", "Request body timed out"))
-        except Exception:
+        except Exception as error:
+            from api.errors import operational_category
+            self.server.metrics._log("operation_failed", category=operational_category(error))
             self._error(APIError(503, "dependency_unavailable", "Service dependency is unavailable"))
 
     def do_POST(self):

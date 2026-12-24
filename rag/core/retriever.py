@@ -511,6 +511,14 @@ class Retriever:
             self._get_reranker().predict([("readiness", "readiness")], show_progress_bar=False)
 
     @_synchronized
+    def check_dependencies(self):
+        """Use prepared model state and a connection heartbeat, never retrieval."""
+        self._require_initialized()
+        if self._model is None or (RERANK_ENABLED and self._reranker is None):
+            raise RuntimeError("Local models are not prepared")
+        self._reader.check_dependencies()
+
+    @_synchronized
     def _keyword_scores(self, question, records, source=None):
         keys = [(record["id"], record["text"]) for record in records]
         # Chroma's semantic ordering varies by question. Corpus statistics must
@@ -633,9 +641,6 @@ class Retriever:
             k = RAG_TOP_K
         if type(k) is not int or k < 1:
             raise ValueError("k must be at least 1")
-        if self.collection.count() == 0:
-            return []
-
         selected_mode = _canonical_search_mode(method, mode, search_type)
         chunks = self._load_records(question, selected_mode, source, k)
         if not chunks:

@@ -9,6 +9,22 @@ import os
 from pathlib import Path
 import re
 from uuid import uuid4
+from contextvars import ContextVar
+from time import time
+
+from rag.infrastructure.manifest import write_json
+
+
+CURRENT_OPERATION = ContextVar("ingestion_operation", default=None)
+
+
+def record_progress(**fields):
+    """Keep the API reservation linked to the generation across publication."""
+    path = CURRENT_OPERATION.get()
+    if path is not None:
+        entry = json.loads(path.read_text(encoding="utf-8"))
+        entry.update(fields, updated_at=time())
+        write_json(path, entry)
 
 
 class OperationConflict(ValueError):
@@ -35,7 +51,8 @@ class UploadOperations:
             raise OperationCapacity("Operation journal is full")
         try:
             with path.open("x", encoding="utf-8") as handle:
-                json.dump({"digest": digest, "state": "pending"}, handle)
+                json.dump({"digest": digest, "state": "pending", "created_at": time(),
+                           "files": [name for name, _ in documents]}, handle)
                 handle.flush()
                 os.fsync(handle.fileno())
         except FileExistsError:
@@ -49,11 +66,23 @@ class UploadOperations:
                 return entry["result"]
             raise OperationConflict("Operation is pending or requires administrative reconciliation")
         # Retain pending state on any failure, including a crash after publication.
-        result = operation()
+        token = CURRENT_OPERATION.set(path.resolve())
+        try:
+            result = operation()
+        except BaseException:
+            try:
+                record_progress(reconciliation_required=True)
+            except Exception:
+                pass
+            raise
+        finally:
+            CURRENT_OPERATION.reset(token)
+        entry = json.loads(path.read_text(encoding="utf-8"))
+        entry.update(state="succeeded", result=result, updated_at=time())
         temporary = path.with_suffix(f".{uuid4().hex}.tmp")
         try:
             with temporary.open("x", encoding="utf-8") as handle:
-                json.dump({"digest": digest, "state": "succeeded", "result": result}, handle)
+                json.dump(entry, handle)
                 handle.flush()
                 os.fsync(handle.fileno())
             os.replace(temporary, path)

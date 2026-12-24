@@ -45,6 +45,21 @@ class IndexReader:
             self.temporary = None
         atexit.unregister(self.close)
 
+    def check_dependencies(self):
+        """Bounded metadata/connection checks; no index scan or snapshot copy."""
+        if self.client is None or self.temporary is None:
+            raise IndexVersionError("Index reader is closed")
+        state = self.store.state()
+        expected = state["active"] or "legacy"
+        if self.generation != expected:
+            raise IndexVersionError("Index reader requires refresh")
+        active = self.store.path_for(state["active"])
+        if not (active / "chroma").is_dir() or (state["active"] and not (active / "ready.json").is_file()):
+            raise IndexVersionError("Active index is unavailable")
+        if not (Path(self.temporary.name) / "chroma").is_dir():
+            raise IndexVersionError("Index reader snapshot is unavailable")
+        self.client.heartbeat()
+
 
 
 def create_build_collection(path: Path, collection_name: str):

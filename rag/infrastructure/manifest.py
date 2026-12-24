@@ -7,6 +7,9 @@ as an unpublished generation, and process death releases the OS writer lock.
 import json
 import os
 import re
+import shutil
+import math
+from time import time
 from contextlib import contextmanager
 from hashlib import sha256
 from pathlib import Path
@@ -121,3 +124,51 @@ class IndexStore:
                 raise IndexVersionError("Legacy index is unavailable")
             write_json(self.root / "active-index.json", {"active": previous, "history": state["history"][:-1]})
             return previous
+
+    def cleanup(self, *, keep: int, days: int, apply: bool = False) -> dict:
+        """Only explicit cleanup may remove terminal, unreferenced generations."""
+        if keep < 1 or days < 1:
+            raise ValueError("Retention count and days must be positive")
+        with self.writer():
+            state = self.state()
+            protected = {state["active"], *state["history"]}
+            candidates, retained = [], []
+            versions = self.root / "versions"
+            for path in versions.iterdir() if versions.is_dir() else ():
+                # Fail closed for unknown/legacy journals and redirected paths.
+                if (not re.fullmatch(r"[0-9a-f]{32}", path.name) or not path.is_dir()
+                        or path.is_symlink() or path.resolve() != versions.resolve() / path.name):
+                    continue
+                try:
+                    entry = json.loads((path / "operation.json").read_text(encoding="utf-8"))
+                    terminal = (entry.get("state") == "aborted" or
+                                (entry.get("state") == "completed" and
+                                 entry.get("reader_refresh") in {"completed", "not_required"}))
+                    terminal = terminal and entry.get("schema_version") == 2 and entry.get("generation") == path.name
+                    if entry.get("api_operation"):
+                        reservation = json.loads(Path(entry["api_operation"]).read_text(encoding="utf-8"))
+                        terminal = (terminal and reservation.get("state") == "succeeded"
+                                    and reservation.get("generation") == path.name)
+                    finished = float(entry["updated_at"])
+                    terminal = terminal and math.isfinite(finished)
+                except (OSError, ValueError, KeyError, TypeError, AttributeError):
+                    terminal, finished = False, time()
+                if path.name in protected or not terminal:
+                    retained.append(path.name)
+                else:
+                    candidates.append((finished, path.name))
+            candidates.sort(reverse=True)
+            eligible = [name for finished, name in candidates[keep:]
+                        if finished < time() - days * 86400]
+            retained.extend(name for _, name in candidates if name not in eligible)
+            if apply:
+                # Remove pointer-free candidates only. Never touch originals or legacy storage.
+                for name in eligible:
+                    target = self.path_for(name)
+                    if target.resolve() != self.root / "versions" / name:
+                        raise IndexVersionError("Cleanup target escapes versions directory")
+                    # An orphan worker can outlive its ingestion parent.
+                    with IndexStore(self.root / ".worker-locks" / name).writer():
+                        pass
+                    shutil.rmtree(target)
+            return {"dry_run": not apply, "eligible": eligible, "retained": sorted(retained)}
