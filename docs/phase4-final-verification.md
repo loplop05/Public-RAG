@@ -1,0 +1,44 @@
+# Phase 4 verification
+
+## 4.0 — verified starting point
+
+Verified locally on 2026-12-24, branch `refactor/modular-architecture`, HEAD
+`cdbddcc`, initially clean. All six Phase 3 commits and their verification
+documents/artifacts are present. Read architecture, progress and Phase 3 final
+verification before implementation; inspected only relevant API, services,
+configuration, infrastructure, dependency and evaluation files.
+
+- Complete original suite: **118/118**, twice (24.704 s / 25.716 s).
+- Independent canonical worker: **148/148 exact ordered outputs**, complete
+  report **73/74**, all existing mode/source controls exact.
+- Fresh opt-in expansion: **74/74**, two changed calls, no regressed cases.
+- Integrity: **53 canonical files**, **21 original local files**, **12 source
+  documents**, manifests, seals and active pointer unchanged. Active generation
+  `f0ef3fe89350476dbdccde1981269f8a`, **97 chunks / 12 documents**.
+- Dependency check: no broken requirements.
+- Fresh sequential baseline pair, existing Phase 3 benchmark, offline models,
+  one full warm-up / three measured repetitions: means **72.665 / 73.980 ms**,
+  medians **57.226 / 56.433 ms**, P95 **170.076 / 185.362 ms**. Historical
+  Phase 3 pooled mean was 70.352 ms; timing is variable, not an exact invariant.
+  Both fresh runs have complete status, no errors, exact accepted parity.
+
+Evidence: [run 1](benchmarks/phase40-run1.json),
+[run 2](benchmarks/phase40-run2.json),
+[expansion](benchmarks/phase40-evidence.json). Local logs:
+`.foundation/phase40-{tests,parity,run1,run2,integrity}.log`.
+
+Current transport is Python's existing threaded HTTP server; lifecycle is
+explicit, resources are service-owned, retrieval/refresh already synchronize.
+Legacy frontend uses ask, upload, chunks and evaluation routes. Legacy error
+payloads currently expose raw exceptions; safe replacements are an intentional
+security compatibility exception. Existing successful response contracts and
+CLI aliases must remain compatible. Paid generation remains untested and is
+not authorized by this task.
+
+Docker client 29.8.0 is installed, but its Linux engine is unavailable
+(`dockerDesktopLinuxEngine` pipe missing). Container deployment is unverified.
+
+## Acceptance state
+
+Phase 4.0 passed. Implementation and final acceptance are pending. Tests must
+remain until all acceptance gates pass and passing evidence is committed.
