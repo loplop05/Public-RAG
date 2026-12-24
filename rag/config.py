@@ -71,6 +71,11 @@ RERANK_MODEL_NAME = os.getenv(
     "cross-encoder/ms-marco-MiniLM-L-6-v2",
 )
 RERANK_CANDIDATES = max(int(os.getenv("RAG_RERANK_CANDIDATES", "10")), 1)
+# Zero preserves exhaustive retrieval. Positive values are opt-in quality/latency
+# tradeoffs; comprehensive queries and requests larger than the budget bypass it.
+SEMANTIC_CANDIDATE_LIMIT = int(os.getenv("RAG_SEMANTIC_CANDIDATE_LIMIT", "0"))
+if SEMANTIC_CANDIDATE_LIMIT < 0:
+    raise ValueError("RAG_SEMANTIC_CANDIDATE_LIMIT must be zero or positive")
 MAX_CHUNKS_PER_SOURCE = max(int(os.getenv("RAG_MAX_CHUNKS_PER_SOURCE", "3")), 0)
 RERANK_MIN_SCORE = (
     float(os.getenv("RAG_RERANK_MIN_SCORE"))

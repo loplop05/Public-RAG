@@ -19,6 +19,7 @@ from rag.config import (
     RERANK_MODEL_NAME, RERANK_CANDIDATES, MAX_CHUNKS_PER_SOURCE,
     RERANK_MIN_SCORE, RERANK_RELATIVE_CUTOFF,
     RAG_COMPREHENSIVE_MIN_SCORE, RAG_MIN_SCORE, RAG_TOP_K,
+    SEMANTIC_CANDIDATE_LIMIT,
 )
 
 STOP_WORDS = {
@@ -319,7 +320,11 @@ class Retriever:
                  model_name=MODEL_NAME, rerank_model_name=RERANK_MODEL_NAME, *,
                  reader_factory: Callable[..., IndexReaderBackend] = IndexReader,
                  embedding_factory: Callable[[str], EmbeddingBackend] = SentenceTransformerEmbeddings,
-                 reranker_factory: Callable[[str], RerankerBackend] = CrossEncoderReranker):
+                 reranker_factory: Callable[[str], RerankerBackend] = CrossEncoderReranker,
+                 semantic_candidate_limit: int = SEMANTIC_CANDIDATE_LIMIT):
+        if isinstance(semantic_candidate_limit, bool) or not isinstance(semantic_candidate_limit, int) or semantic_candidate_limit < 0:
+            raise ValueError("semantic_candidate_limit must be zero or a positive integer")
+        self.semantic_candidate_limit = semantic_candidate_limit
         self.storage = Path(storage) if storage is not None else Path(DB_PATH).parent
         self.collection_name = collection_name
         self.model_name = model_name
@@ -443,17 +448,23 @@ class Retriever:
             self._bm25_corpora[source] = cached
         return cached[1].score(question, keys)
 
-    def _load_records(self, question: str, mode: str, source: str | None) -> list[dict]:
+    def _load_records(self, question: str, mode: str, source: str | None, k: int = RAG_TOP_K) -> list[dict]:
         where = {"source": source} if source is not None else None
 
         if mode in {"semantic", "hybrid"}:
+            count = self.collection.count()
+            if count == 0:
+                return []
+            limit = self.semantic_candidate_limit
+            if limit and k <= limit and not _is_comprehensive(question):
+                count = min(count, max(k, limit, RERANK_CANDIDATES if RERANK_ENABLED else 0))
             question_vector = self._get_model().encode(
                 question,
                 normalize_embeddings=True,
             ).tolist()
             options = {
                 "query_embeddings": [question_vector],
-                "n_results": self.collection.count(),
+                "n_results": count,
                 "include": ["documents", "metadatas", "distances"],
             }
             if where is not None:
@@ -494,7 +505,7 @@ class Retriever:
             return []
 
         selected_mode = _canonical_search_mode(method, mode, search_type)
-        chunks = self._load_records(question, selected_mode, source)
+        chunks = self._load_records(question, selected_mode, source, k)
         if not chunks:
             return []
 

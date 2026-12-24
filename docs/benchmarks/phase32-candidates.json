@@ -1,0 +1,5648 @@
+{
+  "budget_basis": "rerank pool, 2x pool, 4x pool; no reduced default assumed",
+  "runs": [
+    {
+      "mode": "hybrid",
+      "budget": 0,
+      "metrics": {
+        "total": 74,
+        "passed": 73,
+        "needs_review": 1,
+        "k": 5,
+        "precision_at_k": 0.2412,
+        "capped_precision_at_k": 0.8392,
+        "context_precision_at_k": 0.6657,
+        "recall_at_k": 0.9789,
+        "precision_percentage": 24.12,
+        "capped_precision_percentage": 83.92,
+        "context_precision_percentage": 66.57,
+        "recall_percentage": 97.89,
+        "f1_at_k": 0.387,
+        "f1_percentage": 38.7,
+        "context_f1_at_k": 0.7925,
+        "context_f1_percentage": 79.25,
+        "mean_reciprocal_rank": 0.9363,
+        "mrr_percentage": 93.63,
+        "pass_percentage": 98.65,
+        "no_answer_passed": 6,
+        "no_answer_total": 6,
+        "no_answer_percentage": 100.0,
+        "quality_label": "Strong retrieval",
+        "metric_cases": 68
+      },
+      "latency": {
+        "sample_count": 148,
+        "unit": "ns",
+        "mean": 69311947.2972973,
+        "median": 52556650.0,
+        "p95": 166773400,
+        "minimum": 9197100,
+        "maximum": 213217500,
+        "sequential_requests_per_second": 14.427527129063842
+      },
+      "top_k_latency": {
+        "sample_count": 74,
+        "unit": "ns",
+        "mean": 65569472.972972974,
+        "median": 47799050.0,
+        "p95": 152109700,
+        "minimum": 9197100,
+        "maximum": 173951600,
+        "sequential_requests_per_second": 15.25099950722784
+      },
+      "comprehensive_latency": {
+        "sample_count": 74,
+        "unit": "ns",
+        "mean": 73054421.62162162,
+        "median": 60741500.0,
+        "p95": 191807200,
+        "minimum": 10798000,
+        "maximum": 213217500,
+        "sequential_requests_per_second": 13.688425393050187
+      },
+      "candidates": [
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        }
+      ],
+      "changed_call_indices": [],
+      "regressed_case_indices": [],
+      "ordered_output_fingerprint": "5a64d1b62406b840294850b95dfed669f2dd9a0accf63551cacb4fc5b1771d2b",
+      "deterministic_source_controls": [
+        {
+          "source": null,
+          "ids": [
+            "2c3c37c805c30749a93ab4ec7290f6e5d648a189d18860f54bc0efb0a4b2519c"
+          ]
+        },
+        {
+          "source": "course.txt",
+          "ids": [
+            "2c3c37c805c30749a93ab4ec7290f6e5d648a189d18860f54bc0efb0a4b2519c"
+          ]
+        },
+        {
+          "source": "missing-source.txt",
+          "ids": []
+        }
+      ]
+    },
+    {
+      "mode": "hybrid",
+      "budget": 10,
+      "metrics": {
+        "total": 74,
+        "passed": 73,
+        "needs_review": 1,
+        "k": 5,
+        "precision_at_k": 0.2412,
+        "capped_precision_at_k": 0.8392,
+        "context_precision_at_k": 0.6657,
+        "recall_at_k": 0.9789,
+        "precision_percentage": 24.12,
+        "capped_precision_percentage": 83.92,
+        "context_precision_percentage": 66.57,
+        "recall_percentage": 97.89,
+        "f1_at_k": 0.387,
+        "f1_percentage": 38.7,
+        "context_f1_at_k": 0.7925,
+        "context_f1_percentage": 79.25,
+        "mean_reciprocal_rank": 0.9363,
+        "mrr_percentage": 93.63,
+        "pass_percentage": 98.65,
+        "no_answer_passed": 6,
+        "no_answer_total": 6,
+        "no_answer_percentage": 100.0,
+        "quality_label": "Strong retrieval",
+        "metric_cases": 68
+      },
+      "latency": {
+        "sample_count": 148,
+        "unit": "ns",
+        "mean": 69288854.72972973,
+        "median": 51700850.0,
+        "p95": 166861300,
+        "minimum": 8237000,
+        "maximum": 218122600,
+        "sequential_requests_per_second": 14.432335530737681
+      },
+      "top_k_latency": {
+        "sample_count": 74,
+        "unit": "ns",
+        "mean": 64033593.24324324,
+        "median": 49503800.0,
+        "p95": 151064700,
+        "minimum": 8237000,
+        "maximum": 158238800,
+        "sequential_requests_per_second": 15.616802827249101
+      },
+      "comprehensive_latency": {
+        "sample_count": 74,
+        "unit": "ns",
+        "mean": 74544116.21621622,
+        "median": 65415050.0,
+        "p95": 187520900,
+        "minimum": 9638100,
+        "maximum": 218122600,
+        "sequential_requests_per_second": 13.414874986236157
+      },
+      "candidates": [
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        }
+      ],
+      "changed_call_indices": [
+        0,
+        2,
+        4,
+        6,
+        10,
+        14,
+        16,
+        26,
+        28,
+        30,
+        32,
+        34,
+        38,
+        42,
+        48,
+        52,
+        56,
+        58,
+        60,
+        62,
+        64,
+        66,
+        68,
+        74,
+        76,
+        78,
+        82,
+        88,
+        96,
+        100,
+        104,
+        106,
+        112,
+        132,
+        134,
+        138,
+        140,
+        142,
+        144,
+        146
+      ],
+      "regressed_case_indices": [],
+      "ordered_output_fingerprint": "016a30574007d8d2443529d97042eef145edbe3dae8b6ef82fab9b5acbf37012",
+      "deterministic_source_controls": [
+        {
+          "source": null,
+          "ids": [
+            "2c3c37c805c30749a93ab4ec7290f6e5d648a189d18860f54bc0efb0a4b2519c"
+          ]
+        },
+        {
+          "source": "course.txt",
+          "ids": [
+            "2c3c37c805c30749a93ab4ec7290f6e5d648a189d18860f54bc0efb0a4b2519c"
+          ]
+        },
+        {
+          "source": "missing-source.txt",
+          "ids": []
+        }
+      ]
+    },
+    {
+      "mode": "hybrid",
+      "budget": 20,
+      "metrics": {
+        "total": 74,
+        "passed": 73,
+        "needs_review": 1,
+        "k": 5,
+        "precision_at_k": 0.2412,
+        "capped_precision_at_k": 0.8392,
+        "context_precision_at_k": 0.6657,
+        "recall_at_k": 0.9789,
+        "precision_percentage": 24.12,
+        "capped_precision_percentage": 83.92,
+        "context_precision_percentage": 66.57,
+        "recall_percentage": 97.89,
+        "f1_at_k": 0.387,
+        "f1_percentage": 38.7,
+        "context_f1_at_k": 0.7925,
+        "context_f1_percentage": 79.25,
+        "mean_reciprocal_rank": 0.9363,
+        "mrr_percentage": 93.63,
+        "pass_percentage": 98.65,
+        "no_answer_passed": 6,
+        "no_answer_total": 6,
+        "no_answer_percentage": 100.0,
+        "quality_label": "Strong retrieval",
+        "metric_cases": 68
+      },
+      "latency": {
+        "sample_count": 148,
+        "unit": "ns",
+        "mean": 70011066.8918919,
+        "median": 53033550.0,
+        "p95": 169333500,
+        "minimum": 8516200,
+        "maximum": 212472400,
+        "sequential_requests_per_second": 14.283456093365317
+      },
+      "top_k_latency": {
+        "sample_count": 74,
+        "unit": "ns",
+        "mean": 64480339.18918919,
+        "median": 47590350.0,
+        "p95": 150545100,
+        "minimum": 8516200,
+        "maximum": 165224100,
+        "sequential_requests_per_second": 15.508603282404268
+      },
+      "comprehensive_latency": {
+        "sample_count": 74,
+        "unit": "ns",
+        "mean": 75541794.5945946,
+        "median": 63404400.0,
+        "p95": 200319600,
+        "minimum": 9986700,
+        "maximum": 212472400,
+        "sequential_requests_per_second": 13.23770510571846
+      },
+      "candidates": [
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        }
+      ],
+      "changed_call_indices": [
+        0,
+        2,
+        4,
+        6,
+        10,
+        14,
+        16,
+        26,
+        28,
+        30,
+        32,
+        34,
+        38,
+        42,
+        48,
+        52,
+        56,
+        58,
+        60,
+        62,
+        64,
+        66,
+        68,
+        74,
+        76,
+        78,
+        82,
+        88,
+        96,
+        100,
+        104,
+        106,
+        112,
+        132,
+        134,
+        138,
+        140,
+        142,
+        144,
+        146
+      ],
+      "regressed_case_indices": [],
+      "ordered_output_fingerprint": "00cb01494fbfd587b7bff74a279b9f639506e5ee490d92a9793a0ca7b05260b2",
+      "deterministic_source_controls": [
+        {
+          "source": null,
+          "ids": [
+            "2c3c37c805c30749a93ab4ec7290f6e5d648a189d18860f54bc0efb0a4b2519c"
+          ]
+        },
+        {
+          "source": "course.txt",
+          "ids": [
+            "2c3c37c805c30749a93ab4ec7290f6e5d648a189d18860f54bc0efb0a4b2519c"
+          ]
+        },
+        {
+          "source": "missing-source.txt",
+          "ids": []
+        }
+      ]
+    },
+    {
+      "mode": "hybrid",
+      "budget": 40,
+      "metrics": {
+        "total": 74,
+        "passed": 73,
+        "needs_review": 1,
+        "k": 5,
+        "precision_at_k": 0.2412,
+        "capped_precision_at_k": 0.8392,
+        "context_precision_at_k": 0.6657,
+        "recall_at_k": 0.9789,
+        "precision_percentage": 24.12,
+        "capped_precision_percentage": 83.92,
+        "context_precision_percentage": 66.57,
+        "recall_percentage": 97.89,
+        "f1_at_k": 0.387,
+        "f1_percentage": 38.7,
+        "context_f1_at_k": 0.7925,
+        "context_f1_percentage": 79.25,
+        "mean_reciprocal_rank": 0.9363,
+        "mrr_percentage": 93.63,
+        "pass_percentage": 98.65,
+        "no_answer_passed": 6,
+        "no_answer_total": 6,
+        "no_answer_percentage": 100.0,
+        "quality_label": "Strong retrieval",
+        "metric_cases": 68
+      },
+      "latency": {
+        "sample_count": 148,
+        "unit": "ns",
+        "mean": 69178285.8108108,
+        "median": 53334200.0,
+        "p95": 163553900,
+        "minimum": 7855000,
+        "maximum": 210085800,
+        "sequential_requests_per_second": 14.455402996466347
+      },
+      "top_k_latency": {
+        "sample_count": 74,
+        "unit": "ns",
+        "mean": 63897855.4054054,
+        "median": 48158050.0,
+        "p95": 147914000,
+        "minimum": 7855000,
+        "maximum": 160458600,
+        "sequential_requests_per_second": 15.649977509501916
+      },
+      "comprehensive_latency": {
+        "sample_count": 74,
+        "unit": "ns",
+        "mean": 74458716.21621622,
+        "median": 60794050.0,
+        "p95": 187900300,
+        "minimum": 8850000,
+        "maximum": 210085800,
+        "sequential_requests_per_second": 13.430261100609897
+      },
+      "candidates": [
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        }
+      ],
+      "changed_call_indices": [
+        0,
+        2,
+        4,
+        6,
+        10,
+        14,
+        16,
+        26,
+        28,
+        30,
+        32,
+        34,
+        38,
+        42,
+        48,
+        52,
+        56,
+        58,
+        60,
+        62,
+        64,
+        66,
+        68,
+        74,
+        76,
+        78,
+        82,
+        88,
+        96,
+        100,
+        104,
+        106,
+        112,
+        132,
+        134,
+        138,
+        140,
+        142,
+        144,
+        146
+      ],
+      "regressed_case_indices": [],
+      "ordered_output_fingerprint": "8ece55b271847a1313acb0e10466e92a887c3ff2324ca6f0b1665938b221db2b",
+      "deterministic_source_controls": [
+        {
+          "source": null,
+          "ids": [
+            "2c3c37c805c30749a93ab4ec7290f6e5d648a189d18860f54bc0efb0a4b2519c"
+          ]
+        },
+        {
+          "source": "course.txt",
+          "ids": [
+            "2c3c37c805c30749a93ab4ec7290f6e5d648a189d18860f54bc0efb0a4b2519c"
+          ]
+        },
+        {
+          "source": "missing-source.txt",
+          "ids": []
+        }
+      ]
+    },
+    {
+      "mode": "semantic",
+      "budget": 0,
+      "metrics": {
+        "total": 74,
+        "passed": 71,
+        "needs_review": 3,
+        "k": 5,
+        "precision_at_k": 0.2418,
+        "capped_precision_at_k": 0.8194,
+        "context_precision_at_k": 0.6475,
+        "recall_at_k": 0.9463,
+        "precision_percentage": 24.18,
+        "capped_precision_percentage": 81.94,
+        "context_precision_percentage": 64.75,
+        "recall_percentage": 94.63,
+        "f1_at_k": 0.3852,
+        "f1_percentage": 38.52,
+        "context_f1_at_k": 0.7689,
+        "context_f1_percentage": 76.89,
+        "mean_reciprocal_rank": 0.9353,
+        "mrr_percentage": 93.53,
+        "pass_percentage": 95.95,
+        "no_answer_passed": 6,
+        "no_answer_total": 6,
+        "no_answer_percentage": 100.0,
+        "quality_label": "Strong retrieval",
+        "metric_cases": 67
+      },
+      "latency": {
+        "sample_count": 148,
+        "unit": "ns",
+        "mean": 84485608.78378378,
+        "median": 70480750.0,
+        "p95": 192517400,
+        "minimum": 10581100,
+        "maximum": 273562500,
+        "sequential_requests_per_second": 11.836335375876946
+      },
+      "top_k_latency": {
+        "sample_count": 74,
+        "unit": "ns",
+        "mean": 72776255.4054054,
+        "median": 50991250.0,
+        "p95": 150024300,
+        "minimum": 10983400,
+        "maximum": 160916400,
+        "sequential_requests_per_second": 13.740745445467446
+      },
+      "comprehensive_latency": {
+        "sample_count": 74,
+        "unit": "ns",
+        "mean": 96194962.16216215,
+        "median": 83986050.0,
+        "p95": 210149400,
+        "minimum": 10581100,
+        "maximum": 273562500,
+        "sequential_requests_per_second": 10.395554793339743
+      },
+      "candidates": [
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        }
+      ],
+      "changed_call_indices": [],
+      "regressed_case_indices": [],
+      "ordered_output_fingerprint": "d2eb3b93f82526480fe29884bad2f918938b1c5ecb1d31017a10c06fc44012ba",
+      "deterministic_source_controls": [
+        {
+          "source": null,
+          "ids": [
+            "2c3c37c805c30749a93ab4ec7290f6e5d648a189d18860f54bc0efb0a4b2519c"
+          ]
+        },
+        {
+          "source": "course.txt",
+          "ids": [
+            "2c3c37c805c30749a93ab4ec7290f6e5d648a189d18860f54bc0efb0a4b2519c"
+          ]
+        },
+        {
+          "source": "missing-source.txt",
+          "ids": []
+        }
+      ]
+    },
+    {
+      "mode": "semantic",
+      "budget": 10,
+      "metrics": {
+        "total": 74,
+        "passed": 71,
+        "needs_review": 3,
+        "k": 5,
+        "precision_at_k": 0.2418,
+        "capped_precision_at_k": 0.8194,
+        "context_precision_at_k": 0.6475,
+        "recall_at_k": 0.9463,
+        "precision_percentage": 24.18,
+        "capped_precision_percentage": 81.94,
+        "context_precision_percentage": 64.75,
+        "recall_percentage": 94.63,
+        "f1_at_k": 0.3852,
+        "f1_percentage": 38.52,
+        "context_f1_at_k": 0.7689,
+        "context_f1_percentage": 76.89,
+        "mean_reciprocal_rank": 0.9353,
+        "mrr_percentage": 93.53,
+        "pass_percentage": 95.95,
+        "no_answer_passed": 6,
+        "no_answer_total": 6,
+        "no_answer_percentage": 100.0,
+        "quality_label": "Strong retrieval",
+        "metric_cases": 67
+      },
+      "latency": {
+        "sample_count": 148,
+        "unit": "ns",
+        "mean": 83279797.2972973,
+        "median": 68559600.0,
+        "p95": 188669900,
+        "minimum": 8707400,
+        "maximum": 267598300,
+        "sequential_requests_per_second": 12.00771414500613
+      },
+      "top_k_latency": {
+        "sample_count": 74,
+        "unit": "ns",
+        "mean": 70673917.56756757,
+        "median": 50594150.0,
+        "p95": 144586300,
+        "minimum": 8707400,
+        "maximum": 166176800,
+        "sequential_requests_per_second": 14.149491558097841
+      },
+      "comprehensive_latency": {
+        "sample_count": 74,
+        "unit": "ns",
+        "mean": 95885677.02702703,
+        "median": 84737400.0,
+        "p95": 206406700,
+        "minimum": 9280800,
+        "maximum": 267598300,
+        "sequential_requests_per_second": 10.42908629323369
+      },
+      "candidates": [
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 10,
+          "returned": 10
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        }
+      ],
+      "changed_call_indices": [
+        0,
+        2,
+        4,
+        6,
+        10,
+        14,
+        16,
+        26,
+        28,
+        30,
+        32,
+        34,
+        38,
+        42,
+        48,
+        52,
+        56,
+        60,
+        62,
+        64,
+        66,
+        68,
+        74,
+        76,
+        78,
+        82,
+        88,
+        96,
+        100,
+        104,
+        106,
+        112,
+        132,
+        134,
+        138,
+        140,
+        142,
+        144,
+        146
+      ],
+      "regressed_case_indices": [],
+      "ordered_output_fingerprint": "da0ccbf81c7b0d662117b85989d58e2fd9504ffe1746fc053078894dcee4a211",
+      "deterministic_source_controls": [
+        {
+          "source": null,
+          "ids": [
+            "2c3c37c805c30749a93ab4ec7290f6e5d648a189d18860f54bc0efb0a4b2519c"
+          ]
+        },
+        {
+          "source": "course.txt",
+          "ids": [
+            "2c3c37c805c30749a93ab4ec7290f6e5d648a189d18860f54bc0efb0a4b2519c"
+          ]
+        },
+        {
+          "source": "missing-source.txt",
+          "ids": []
+        }
+      ]
+    },
+    {
+      "mode": "semantic",
+      "budget": 20,
+      "metrics": {
+        "total": 74,
+        "passed": 71,
+        "needs_review": 3,
+        "k": 5,
+        "precision_at_k": 0.2418,
+        "capped_precision_at_k": 0.8194,
+        "context_precision_at_k": 0.6475,
+        "recall_at_k": 0.9463,
+        "precision_percentage": 24.18,
+        "capped_precision_percentage": 81.94,
+        "context_precision_percentage": 64.75,
+        "recall_percentage": 94.63,
+        "f1_at_k": 0.3852,
+        "f1_percentage": 38.52,
+        "context_f1_at_k": 0.7689,
+        "context_f1_percentage": 76.89,
+        "mean_reciprocal_rank": 0.9353,
+        "mrr_percentage": 93.53,
+        "pass_percentage": 95.95,
+        "no_answer_passed": 6,
+        "no_answer_total": 6,
+        "no_answer_percentage": 100.0,
+        "quality_label": "Strong retrieval",
+        "metric_cases": 67
+      },
+      "latency": {
+        "sample_count": 148,
+        "unit": "ns",
+        "mean": 83368393.24324325,
+        "median": 67743550.0,
+        "p95": 182539000,
+        "minimum": 7631700,
+        "maximum": 283200700,
+        "sequential_requests_per_second": 11.994953496132624
+      },
+      "top_k_latency": {
+        "sample_count": 74,
+        "unit": "ns",
+        "mean": 70884872.97297297,
+        "median": 48082500.0,
+        "p95": 149803600,
+        "minimum": 7631700,
+        "maximum": 161619500,
+        "sequential_requests_per_second": 14.107382267317888
+      },
+      "comprehensive_latency": {
+        "sample_count": 74,
+        "unit": "ns",
+        "mean": 95851913.51351352,
+        "median": 87281150.0,
+        "p95": 199659100,
+        "minimum": 8738400,
+        "maximum": 283200700,
+        "sequential_requests_per_second": 10.432759903734386
+      },
+      "candidates": [
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 20,
+          "returned": 20
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        }
+      ],
+      "changed_call_indices": [
+        0,
+        2,
+        4,
+        6,
+        10,
+        14,
+        16,
+        26,
+        28,
+        30,
+        32,
+        34,
+        38,
+        42,
+        48,
+        52,
+        56,
+        60,
+        62,
+        64,
+        66,
+        68,
+        74,
+        76,
+        78,
+        82,
+        88,
+        96,
+        100,
+        104,
+        106,
+        112,
+        132,
+        134,
+        138,
+        140,
+        142,
+        144,
+        146
+      ],
+      "regressed_case_indices": [],
+      "ordered_output_fingerprint": "d587dd40a99eedee283576f392de2ba77c42263fabb1cccd84598daaddb477a1",
+      "deterministic_source_controls": [
+        {
+          "source": null,
+          "ids": [
+            "2c3c37c805c30749a93ab4ec7290f6e5d648a189d18860f54bc0efb0a4b2519c"
+          ]
+        },
+        {
+          "source": "course.txt",
+          "ids": [
+            "2c3c37c805c30749a93ab4ec7290f6e5d648a189d18860f54bc0efb0a4b2519c"
+          ]
+        },
+        {
+          "source": "missing-source.txt",
+          "ids": []
+        }
+      ]
+    },
+    {
+      "mode": "semantic",
+      "budget": 40,
+      "metrics": {
+        "total": 74,
+        "passed": 71,
+        "needs_review": 3,
+        "k": 5,
+        "precision_at_k": 0.2418,
+        "capped_precision_at_k": 0.8194,
+        "context_precision_at_k": 0.6475,
+        "recall_at_k": 0.9463,
+        "precision_percentage": 24.18,
+        "capped_precision_percentage": 81.94,
+        "context_precision_percentage": 64.75,
+        "recall_percentage": 94.63,
+        "f1_at_k": 0.3852,
+        "f1_percentage": 38.52,
+        "context_f1_at_k": 0.7689,
+        "context_f1_percentage": 76.89,
+        "mean_reciprocal_rank": 0.9353,
+        "mrr_percentage": 93.53,
+        "pass_percentage": 95.95,
+        "no_answer_passed": 6,
+        "no_answer_total": 6,
+        "no_answer_percentage": 100.0,
+        "quality_label": "Strong retrieval",
+        "metric_cases": 67
+      },
+      "latency": {
+        "sample_count": 148,
+        "unit": "ns",
+        "mean": 85764046.62162162,
+        "median": 67401650.0,
+        "p95": 198032500,
+        "minimum": 9454100,
+        "maximum": 291980700,
+        "sequential_requests_per_second": 11.659897584029041
+      },
+      "top_k_latency": {
+        "sample_count": 74,
+        "unit": "ns",
+        "mean": 72166963.51351352,
+        "median": 48937000.0,
+        "p95": 147833000,
+        "minimum": 9454100,
+        "maximum": 174334200,
+        "sequential_requests_per_second": 13.856755935321383
+      },
+      "comprehensive_latency": {
+        "sample_count": 74,
+        "unit": "ns",
+        "mean": 99361129.72972973,
+        "median": 85979650.0,
+        "p95": 266243600,
+        "minimum": 11017400,
+        "maximum": 291980700,
+        "sequential_requests_per_second": 10.064297806597816
+      },
+      "candidates": [
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        },
+        {
+          "requested": 40,
+          "returned": 40
+        },
+        {
+          "requested": 97,
+          "returned": 97
+        }
+      ],
+      "changed_call_indices": [
+        0,
+        2,
+        4,
+        6,
+        10,
+        14,
+        16,
+        26,
+        28,
+        30,
+        32,
+        34,
+        38,
+        42,
+        48,
+        52,
+        56,
+        60,
+        62,
+        64,
+        66,
+        68,
+        74,
+        76,
+        78,
+        82,
+        88,
+        96,
+        100,
+        104,
+        106,
+        112,
+        132,
+        134,
+        138,
+        140,
+        142,
+        144,
+        146
+      ],
+      "regressed_case_indices": [],
+      "ordered_output_fingerprint": "54132615bb569dddce5724af2e9e87077261b1c6ebfe890a34642bb19515a4fc",
+      "deterministic_source_controls": [
+        {
+          "source": null,
+          "ids": [
+            "2c3c37c805c30749a93ab4ec7290f6e5d648a189d18860f54bc0efb0a4b2519c"
+          ]
+        },
+        {
+          "source": "course.txt",
+          "ids": [
+            "2c3c37c805c30749a93ab4ec7290f6e5d648a189d18860f54bc0efb0a4b2519c"
+          ]
+        },
+        {
+          "source": "missing-source.txt",
+          "ids": []
+        }
+      ]
+    }
+  ]
+}

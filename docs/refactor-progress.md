@@ -209,3 +209,14 @@ now reuse document preparation and corpus statistics under a lifecycle lock.
 controls match exactly. Warm mean 70.091 ms; measured preparation tokenizations
 13,764 → 240 on the captured 92-record union, with exact scores. Integrity passed.
 See [verification](phase3-bm25-verification.md) and `benchmarks/phase31-*.json`.
+
+## Phase 3.2 — bounded semantic candidates
+
+Added opt-in budgets with exhaustive comprehensive/large-k fallback. 95 tests
+pass; canonical report/148 outputs and mode/source controls remain exact under
+the safe zero default. Budgets 10/20/40 preserve each mode's passing cases and
+metrics on this corpus; 10 reduces candidates 14,356 → 10,615 (26.06%). Opt-in
+top-k score/output changes are explicit; all comprehensive outputs remain exact.
+No reduced default is justified for unseen/growing corpora by these measurements.
+Warm checkpoint mean 68.867 ms. Integrity unchanged. See
+[verification](phase3-semantic-verification.md), `benchmarks/phase32-*.json`.

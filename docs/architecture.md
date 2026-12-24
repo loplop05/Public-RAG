@@ -250,6 +250,13 @@ export and resource transitions. Successful refresh (including after migration
 or rollback) and closure invalidate caches. Scoring and all canonical outputs
 remain exact; see [BM25 verification](phase3-bm25-verification.md).
 
+Phase 3.2 adds `RAG_SEMANTIC_CANDIDATE_LIMIT` / constructor
+`semantic_candidate_limit`. Zero (default) preserves exhaustive semantic/hybrid
+retrieval. Positive budgets clamp vector pools while preserving source filters
+and rerank capacity; comprehensive questions and requests above the budget retain
+exhaustive retrieval. Candidate-local scoring can intentionally differ when opted
+in. See [candidate measurements and default decision](phase3-semantic-verification.md).
+
 ## Deferred work and limitations
 
 The independent evaluation extraction is complete. Evaluation cases, formulas,
