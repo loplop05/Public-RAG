@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Net.Http.Headers;
 using System.Text.Json;
 
 // Standalone .NET example: no dependency on the Python application or its storage.
@@ -15,7 +16,11 @@ client.DefaultRequestHeaders.Add("X-API-Key", Environment.GetEnvironmentVariable
 async Task<JsonElement> Send(string path, object? payload, bool retrySafe = false, string? idempotencyKey = null) {
     for (var attempt = 0; ; attempt++) {
         using var request = new HttpRequestMessage(payload is null ? HttpMethod.Get : HttpMethod.Post, path);
-        if (payload is not null) request.Content = JsonContent.Create(payload);
+        // Buffer explicitly: the API requires Content-Length and rejects chunked uploads.
+        if (payload is not null) {
+            request.Content = new ByteArrayContent(JsonSerializer.SerializeToUtf8Bytes(payload));
+            request.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
+        }
         if (idempotencyKey is not null) request.Headers.Add("Idempotency-Key", idempotencyKey);
         try {
             using var response = await client.SendAsync(request);
@@ -56,7 +61,7 @@ try {
             filename = Path.GetFileName(file), content_base64 = Convert.ToBase64String(await File.ReadAllBytesAsync(file))
         }}}, retrySafe: true, idempotencyKey: key)).GetRawText());
     }
-} catch (Exception error) when (error is HttpRequestException || error is TaskCanceledException || error is InvalidOperationException) {
+} catch (Exception error) when (error is HttpRequestException || error is TaskCanceledException || error is InvalidOperationException || error is JsonException) {
     Console.Error.WriteLine(error is InvalidOperationException ? error.Message : "RAG network failure or timeout");
     Environment.ExitCode = 1;
 }

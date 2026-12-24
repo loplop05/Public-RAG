@@ -50,6 +50,8 @@ inventory writes. Grounded answer and upload examples above remain explicit.
 
 `examples/dotnet/` is an independent .NET 8 console application using HttpClient
 and System.Text.Json, with timeouts, safe retries and redirects disabled:
+Requests buffer their JSON bytes to supply Content-Length; the API does not
+accept chunked transfer encoding.
 
 ```powershell
 dotnet run --project examples/dotnet

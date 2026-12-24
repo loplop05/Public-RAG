@@ -4,6 +4,21 @@ function apiHeaders() {
   const key = apiKeyInput.value.trim();
   return key ? {'X-API-Key': key} : {};
 }
+document.querySelectorAll('.download-link').forEach(link => link.addEventListener('click', async event => {
+  event.preventDefault();
+  try {
+    const response = await fetch('/api/chunks?download=1', {headers: apiHeaders()});
+    if (!response.ok) throw new Error('Download failed. Check your API key and retrieval permission.');
+    const url = URL.createObjectURL(await response.blob());
+    const download = document.createElement('a');
+    download.href = url;
+    download.download = 'rag-chunks.json';
+    download.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch (error) {
+    document.querySelector('#chunks-status').textContent = error.message;
+  }
+}));
 const question = document.querySelector('#question');
 const button = document.querySelector('#ask-button');
 const status = document.querySelector('#status');

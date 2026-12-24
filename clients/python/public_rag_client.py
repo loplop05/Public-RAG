@@ -6,6 +6,7 @@ import time
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import Request, build_opener, HTTPRedirectHandler
+from http.client import HTTPException
 
 
 class RAGAPIError(RuntimeError):
@@ -58,7 +59,7 @@ class PublicRAGClient:
                 failure = RAGAPIError(status, code, message, request_id)
                 if status not in {429, 503, 504} or attempt + 1 == attempts:
                     raise failure from None
-            except (URLError, TimeoutError, ConnectionError):
+            except (URLError, TimeoutError, ConnectionError, HTTPException):
                 if attempt + 1 == attempts:
                     raise RAGAPIError(None, "network_error", "RAG service could not be reached") from None
             except (ValueError, UnicodeError):
