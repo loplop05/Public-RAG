@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from rag.core import retriever as module
+from rag.core import retrieval_dedup as dedup
 
 
 def main():
@@ -20,7 +21,7 @@ def main():
     output = dict(records=len(records), repetitions=20, exact_output=True, boundary='duplicate selection only, saved evidence union; mock counting overhead included')
     selected_outputs = []
     for name in ('original', 'optimized'):
-        with patch.object(module, '_normalized_text', wraps=module._normalized_text) as normalize, patch.object(module, '_ranges_overlap', wraps=module._ranges_overlap) as overlap:
+        with patch.object(dedup, '_normalized_text', wraps=dedup._normalized_text) as normalize, patch.object(dedup, '_ranges_overlap', wraps=dedup._ranges_overlap) as overlap:
             start = perf_counter_ns()
             for _ in range(20):
                 if name == 'original':

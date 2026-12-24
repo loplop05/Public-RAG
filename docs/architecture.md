@@ -1,5 +1,58 @@
 # Modular architecture
 
+## Phase 8 architecture cleanup
+
+The application remains a modular monolith. `rag/core/retriever.py` owns the
+existing public `Retriever` interface, resource lifecycle, locking and fallback
+orchestration. Focused internal modules now own its algorithms:
+
+| Module | Responsibility |
+| --- | --- |
+| `core/retrieval_bm25.py` | Tokenization, cached corpus preparation and BM25 scoring |
+| `core/retrieval_ranking.py` | Mode aliases, normalization, ranking, reranking, thresholds and source diversity |
+| `core/retrieval_dedup.py` | Identity/text/range checks and the selected-chunk duplicate index |
+| `core/evidence_expansion.py` | Optional structural support selection using an injected neighbor lookup |
+| `infrastructure/vector_store.py` | Chroma query options, result decoding, distance conversion and explicit neighbor positions |
+| `infrastructure/index_builder.py` | Candidate database writes and index/manifest consistency checks |
+
+The retriever still owns and invalidates its caches on refresh/close. Ordering,
+rounding, thresholds, score arithmetic and opt-in settings retain their existing
+rules. Existing retrieval imports and module-level entry points remain available;
+the ingestion worker entry point delegates to infrastructure without changing its
+subprocess command or publication workflow.
+
+`RetrieverBackend` now declares preparation, dependency checks and snapshot
+index-version access; `IndexReaderBackend` declares its generation and dependency
+checks. `RAGService` uses the public `index_version()` method rather than private
+reader state. Older injected retrievers without that method report an unknown
+version (`None`); their private attributes are no longer inspected.
+
+`DocumentService` shares a private staging/ingestion path between direct and
+idempotent uploads. Each entry validates contents once, before staging or journal
+lookup. HTTP decoding and error mapping stay in the transport adapter; idempotency
+response fields and journal behavior remain unchanged.
+
+The workbench asks through `/api/v1/ask`, understands structured errors and reads
+mode metadata from the v1 envelope. The rendered form preserves `RAG_TOP_K`; when
+that depth exceeds the configured v1 limit, it retains the legacy ask route.
+Multipart uploads retain `/api/upload`: v1's base64 encoding would reduce accepted
+file sizes under the existing HTTP body limit. Full chunk browsing/downloads and
+evaluations also retain their routes because v1 has no equivalent response.
+
+The uncached historical BM25 implementation lives in
+`scripts/reference_retrieval.py`, with a lazy compatibility function at its old
+location. Offline measurement scripts target the extracted implementations for
+instrumentation. The duplicate predicate remains production code because evidence
+expansion still uses it. Only the unreferenced internal HTTP quarantine wrapper
+was removed; public compatibility names and used helpers were retained.
+
+Validation for this phase is limited to source review, Python/JavaScript syntax
+checks and diff whitespace checks. No automated tests, benchmarks, evaluations,
+model calls or index/document operations were run. Remaining debt includes the
+legacy workbench routes, dictionary-shaped collection contracts, compatibility
+facades, snapshot copying overhead and Chroma's private shutdown API inside its
+adapter. Runtime parity has not been remeasured in this phase.
+
 ## Phase 4 service boundary
 
 The existing HTTP framework is retained. `RAGHTTPServer` owns one initialized
@@ -31,7 +84,7 @@ Index versioning, safe migration and rollback were already complete; they were
 relocated without changing their rules. Current working branch:
 `refactor/modular-architecture`.
 
-## Current application layout (Phase 4)
+## Current application layout (Phase 8)
 
 Runtime/support structure below omits generated caches, individual corpus files
 and historical verification documents. Finalization removed Docker assets and
@@ -55,13 +108,14 @@ Public-RAG/
 │   └── dotnet/{InvoiceInventory.csproj,Program.cs}
 ├── rag/
 │   ├── core/{loader,chunker,retriever,prompt_builder}.py
+│   ├── core/{retrieval_bm25,retrieval_ranking,retrieval_dedup,evidence_expansion}.py
 │   ├── services/{rag_service,ingestion_service,document_service,upload_operations}.py
-│   ├── infrastructure/
+│   ├── infrastructure/        # includes vector_store.py and index_builder.py
 │   ├── evaluation_layer/      # retained independent evaluation package
 │   ├── config.py
 │   ├── models.py
 │   └── compatibility modules
-├── scripts/                  # existing migration/evaluation benchmarks + benchmark_api.py
+├── scripts/                  # admin/benchmarks + offline reference_retrieval.py
 ├── web/{index.html,app.js,style.css}
 ├── docs/                     # architecture, API, integration, security, deployment, verification
 │   └── benchmarks/           # committed JSON evidence

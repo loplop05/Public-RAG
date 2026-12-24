@@ -340,13 +340,13 @@ form.addEventListener('submit', async (event) => {
   status.textContent = 'Searching documents...';
   status.className = 'status';
   try {
-    const response = await fetch('/api/ask', {
+    const response = await fetch(form.action || '/api/v1/ask', {
       method: 'POST',
       headers: {'Content-Type': 'application/json', ...apiHeaders()},
-      body: JSON.stringify({question: value})
+      body: JSON.stringify({question: value, top_k: Number(form.dataset.topK || 5)})
     });
     const data = await response.json();
-    if (!response.ok) throw new Error(data.error || 'Request failed');
+    if (!response.ok) throw new Error(data.error?.message || data.error || 'Request failed');
     render(data, value);
     result.setAttribute('aria-busy', 'false');
     status.textContent = 'Complete';
@@ -382,7 +382,7 @@ function render(data, questionText) {
   answer.classList.remove('is-loading');
   answer.textContent = data.answer || 'No answer was generated.';
   document.querySelector('#answer-time').textContent = evidence.length
-    ? `${evidence.length} chunks · ${data.search_mode || 'hybrid'} retrieval`
+    ? `${evidence.length} chunks · ${data.retrieval?.mode || data.search_mode || 'hybrid'} retrieval`
     : 'No supporting chunks found';
   document.querySelector('#evidence-count').textContent = 'Inspect the retrieved context';
   const sources = Array.isArray(data.sources) ? data.sources : [];

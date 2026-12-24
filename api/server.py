@@ -15,7 +15,7 @@ from urllib.parse import parse_qs, urlparse
 from threading import BoundedSemaphore
 
 from rag.services import RAGService, IngestionService
-from rag.services.document_service import DocumentService, quarantine, UPLOAD_LOCK
+from rag.services.document_service import DocumentService, UPLOAD_LOCK
 from rag.services.upload_operations import UploadOperations
 from api.schemas import parse_ask_payload, decode_json
 from api.errors import APIError, error_body
@@ -25,7 +25,7 @@ from api.openapi import specification
 from api.security import authorize, RateLimiter
 from api.execution import Operations
 from api.observability import Metrics, REQUEST_ID
-from rag.config import PROJECT_ROOT, RAW_DOCS, PROCESSED_DOCS, STORAGE_DIR
+from rag.config import PROJECT_ROOT, RAW_DOCS, PROCESSED_DOCS, STORAGE_DIR, RAG_TOP_K
 
 ROOT = PROJECT_ROOT
 WEB_DIR = ROOT / "web"
@@ -33,10 +33,6 @@ RAW_DIR = RAW_DOCS
 FAILED_DIR = RAW_DOCS.parent / "failed"
 ALLOWED_EXTENSIONS = {".txt", ".md", ".pdf"}
 INGEST_LOCK = UPLOAD_LOCK
-
-
-def _quarantine_failed_files(paths, failed_dir=None):
-    return quarantine(paths, failed_dir or FAILED_DIR)
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -230,6 +226,19 @@ class Handler(SimpleHTTPRequestHandler):
                 self._json(self.server.operations.run(self.server.rag_service.export_chunks), download_name="rag-chunks.json" if download else None)
             elif path == "/api/evaluate":
                 self._json(self.server.operations.run(self.server.rag_service.evaluate))
+            elif path in {"/", "/index.html"} and not self.server.settings.public_demo:
+                # Preserve the workbench's configured retrieval depth on v1.
+                html = (WEB_DIR / "index.html").read_text(encoding="utf-8")
+                html = html.replace('data-top-k="5"', f'data-top-k="{RAG_TOP_K}"')
+                if RAG_TOP_K > self.server.settings.max_top_k:
+                    html = html.replace('action="/api/v1/ask"', 'action="/api/ask"')
+                encoded = html.encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(encoded)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(encoded)
             else:
                 if path not in {"/", "/index.html", "/app.js", "/style.css"}:
                     raise APIError(404, "not_found", "Resource not found")

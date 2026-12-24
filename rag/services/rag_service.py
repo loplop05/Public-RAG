@@ -153,7 +153,9 @@ class RAGService:
     def index_version(self) -> str | None:
         with self._lock:
             self._require_initialized()
-            return getattr(getattr(self.retriever, "_reader", None), "generation", None)
+            # Older injected backends may not expose version metadata yet.
+            version = getattr(self.retriever, "index_version", None)
+            return version() if version is not None else None
 
     def refresh(self) -> None:
         with self._lock:

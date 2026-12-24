@@ -1,7 +1,7 @@
 """Versioned transport adapter; workflows live in application services."""
 from api.errors import APIError
 from api.schemas import parse_query, parse_documents, public_evidence, public_source, document_id
-from rag.services.document_service import DocumentError, validate_documents
+from rag.services.document_service import DocumentError
 from rag.services.upload_operations import OperationConflict, OperationCapacity
 from rag.config import PROCESSED_DOCS
 
@@ -32,16 +32,11 @@ def dispatch(handler, path, payload=None):
                   "index_version": version}
     elif path == "/api/v1/ingest":
         documents = parse_documents(payload, settings)
-        def ingest():
-            outcome = server.document_service.ingest(documents, raw=handler.raw_dir(), processed=PROCESSED_DOCS,
-                                                       failed=handler.failed_dir(), limit=settings.max_payload,
-                                                       timeout=settings.ingestion_timeout)
-            return {"files": [name for name, _ in documents], "index_version": outcome.get("generation"),
-                    "status": "indexed"}
         try:
-            validate_documents(documents, settings.max_payload)
-            result = server.upload_operations.execute(handler.headers.get("Idempotency-Key"), documents, ingest,
-                                                       principal=getattr(handler, "principal", "shared"))
+            result = server.document_service.ingest_idempotent(
+                documents, operations=server.upload_operations, key=handler.headers.get("Idempotency-Key"),
+                principal=getattr(handler, "principal", "shared"), raw=handler.raw_dir(), processed=PROCESSED_DOCS,
+                failed=handler.failed_dir(), limit=settings.max_payload, timeout=settings.ingestion_timeout)
         except DocumentError as error:
             raise APIError(400, "invalid_document", str(error)) from None
         except OperationConflict as error:

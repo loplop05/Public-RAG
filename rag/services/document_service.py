@@ -69,6 +69,20 @@ class DocumentService:
 
     def ingest(self, documents, *, raw, processed, failed, limit, timeout=300):
         validate_documents(documents, limit)
+        return self._ingest_validated(documents, raw=raw, processed=processed, failed=failed, timeout=timeout)
+
+    def ingest_idempotent(self, documents, *, operations, key, principal, raw, processed, failed, limit, timeout=300):
+        """Validate before journal lookup, without parsing each PDF a second time."""
+        validate_documents(documents, limit)
+
+        def ingest():
+            result = self._ingest_validated(documents, raw=raw, processed=processed, failed=failed, timeout=timeout)
+            return {"files": [name for name, _ in documents], "index_version": result.get("generation"),
+                    "status": "indexed"}
+
+        return operations.execute(key, documents, ingest, principal=principal)
+
+    def _ingest_validated(self, documents, *, raw, processed, failed, timeout):
         raw, processed = Path(raw), Path(processed)
         with UPLOAD_LOCK:
             raw.mkdir(parents=True, exist_ok=True)

@@ -37,7 +37,7 @@
               </div>
               <span class="icon-badge" aria-hidden="true">?</span>
             </div>
-            <form id="ask-form" action="/api/ask" method="post" aria-labelledby="ask-title">
+            <form id="ask-form" action="/api/v1/ask" data-top-k="5" method="post" aria-labelledby="ask-title">
               <label for="question">Your question</label>
               <p id="question-help" class="field-help">Ask about anything in your indexed documents. Retrieval automatically combines meaning and exact-term matching.</p>
               <textarea id="question" name="question" rows="4" aria-describedby="question-help" placeholder="e.g. What are the prerequisites for AI-101?" required></textarea>
