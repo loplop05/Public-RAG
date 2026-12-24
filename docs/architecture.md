@@ -242,6 +242,14 @@ Artifacts live in `docs/benchmarks/phase3-run{1,2}.json`; see
 [Phase 3.0 verification](phase3-benchmark-verification.md) for exact commands,
 measurement boundaries, timing variability and provenance limits.
 
+## Phase 3.1 lexical preparation
+
+Retriever instances cache document tokens/counts and source-local BM25 corpus
+statistics, independent of query order. An instance RLock serializes retrieval,
+export and resource transitions. Successful refresh (including after migration
+or rollback) and closure invalidate caches. Scoring and all canonical outputs
+remain exact; see [BM25 verification](phase3-bm25-verification.md).
+
 ## Deferred work and limitations
 
 The independent evaluation extraction is complete. Evaluation cases, formulas,

@@ -1,0 +1,14 @@
+{
+  "records": 92,
+  "requests": 148,
+  "boundary": "BM25 only; preserved evidence union, no DB/models",
+  "exact_scores": true,
+  "original": {
+    "elapsed_ns": 562395300,
+    "tokenization_calls": 13764
+  },
+  "cached": {
+    "elapsed_ns": 12529700,
+    "tokenization_calls": 240
+  }
+}

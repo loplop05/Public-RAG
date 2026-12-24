@@ -6,6 +6,8 @@ from pathlib import Path
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from typing import Callable, Self
+from functools import wraps
+from threading import RLock
 from rag.models import Evidence, IndexReaderBackend, EmbeddingBackend, RerankerBackend
 
 from rag.infrastructure.vector_store import IndexReader
@@ -166,6 +168,41 @@ def _normalize_scores(scores: list[float]) -> list[float]:
     return [score / maximum for score in scores]
 
 
+def _synchronized(operation):
+    @wraps(operation)
+    def locked(self, *args, **kwargs):
+        with self._lock:
+            return operation(self, *args, **kwargs)
+    return locked
+
+
+class _BM25Corpus:
+    """Query-independent statistics; scoring preserves the original arithmetic."""
+
+    def __init__(self, keys, documents):
+        self.documents = {key: documents[key] for key in keys}
+        self.count = len(keys)
+        self.average_length = sum(length for _, length in self.documents.values()) / self.count if keys else 0
+        self.frequency = Counter(term for counts, _ in self.documents.values() for term in counts)
+
+    def score(self, question, keys):
+        terms = _terms(question)
+        if not terms or not self.average_length:
+            return [0.0] * len(keys)
+        scores = []
+        for key in keys:
+            counts, length = self.documents[key]
+            normalization = 1.5 * (1 - 0.75 + 0.75 * length / self.average_length)
+            score = 0.0
+            for term in terms:
+                frequency = counts.get(term, 0)
+                if frequency:
+                    idf = math.log(1 + (self.count - self.frequency[term] + 0.5) / (self.frequency[term] + 0.5))
+                    score += idf * (frequency * (1.5 + 1)) / (frequency + normalization)
+            scores.append(score)
+        return scores
+
+
 def _semantic_score(distance: float | None) -> float:
     if distance is None:
         return 0.0
@@ -295,7 +332,11 @@ class Retriever:
         self._reader_factory = reader_factory
         self._embedding_factory = embedding_factory
         self._reranker_factory = reranker_factory
+        self._lock = RLock()
+        self._bm25_documents = {}
+        self._bm25_corpora = {}
 
+    @_synchronized
     def initialize(self) -> Self:
         if self.collection is None:
             self.refresh_collection()
@@ -305,20 +346,27 @@ class Retriever:
         if self.collection is None:
             raise RuntimeError("Initialize the retriever before using it")
 
+    @_synchronized
     def refresh_collection(self) -> None:
         replacement = self._reader_factory(self.storage, self.collection_name)
         refreshed = replacement.open()
         previous = self._reader
         self._reader, self.collection, self.client = replacement, refreshed, replacement.client
+        self._bm25_documents.clear()
+        self._bm25_corpora.clear()
         if previous is not None:
             previous.close()
 
+    @_synchronized
     def close(self) -> None:
         if self._reader is not None:
             self._reader.close()
         self._reader = self.collection = self.client = None
         self._model = self._reranker = None
+        self._bm25_documents.clear()
+        self._bm25_corpora.clear()
 
+    @_synchronized
     def get_chunk_export(self) -> dict:
         """Return every indexed chunk grouped under its source document."""
         self._require_initialized()
@@ -379,6 +427,22 @@ class Retriever:
             self._reranker = self._reranker_factory(self.rerank_model_name)
         return self._reranker
 
+    @_synchronized
+    def _keyword_scores(self, question, records, source=None):
+        keys = [(record["id"], record["text"]) for record in records]
+        # Chroma's semantic ordering varies by question. Corpus statistics must
+        # depend on membership, while scores must follow the current record order.
+        signature = frozenset(keys)
+        cached = self._bm25_corpora.get(source)
+        if cached is None or cached[0] != signature:
+            for key in keys:
+                if key not in self._bm25_documents:
+                    tokens = [token for token in _tokenize(key[1]) if _keep_token(token)]
+                    self._bm25_documents[key] = (Counter(tokens), len(tokens))
+            cached = (signature, _BM25Corpus(keys, self._bm25_documents))
+            self._bm25_corpora[source] = cached
+        return cached[1].score(question, keys)
+
     def _load_records(self, question: str, mode: str, source: str | None) -> list[dict]:
         where = {"source": source} if source is not None else None
 
@@ -403,6 +467,7 @@ class Retriever:
             options["where"] = where
         return _records_from_chroma(self.collection.get(**options))
 
+    @_synchronized
     def retrieve(
         self,
         question: str,
@@ -433,7 +498,7 @@ class Retriever:
         if not chunks:
             return []
 
-        raw_keyword_scores = _bm25_scores(question, chunks)
+        raw_keyword_scores = self._keyword_scores(question, chunks, source)
         keyword_scores = _normalize_scores(raw_keyword_scores)
         semantic_scores = [
             _semantic_score(chunk["distance"])

@@ -198,3 +198,14 @@ Evidence: `docs/benchmarks/phase3-run{1,2}.json` and
 [Phase 3.0 verification](phase3-benchmark-verification.md), with commands, complete
 results, integrity evidence and limitations. **Phase 3.0 is complete. Stop before
 Phase 3.1; no retrieval optimization, ingestion, migration or index rebuild.**
+
+## Phase 3.1 — BM25 caching
+
+Preflight: clean `refactor/modular-architecture`, original 84 tests passing,
+baseline artifacts available; 53 canonical/21 original file inventories, seals,
+pointer and 12 document hashes unchanged. Instance/source-local lexical caches
+now reuse document preparation and corpus statistics under a lifecycle lock.
+90 tests pass; complete canonical report, all 148 outputs and mode/source
+controls match exactly. Warm mean 70.091 ms; measured preparation tokenizations
+13,764 → 240 on the captured 92-record union, with exact scores. Integrity passed.
+See [verification](phase3-bm25-verification.md) and `benchmarks/phase31-*.json`.
