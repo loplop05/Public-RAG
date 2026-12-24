@@ -1,0 +1,250 @@
+{
+  "method": "one 19-call profile; one alternating-order matched 19-call pair, 13 evenly spaced canonical k=5 calls plus six mode/source controls; one warm pass each; same process, interpreter, cached models and canonical reader snapshot; no fix applied",
+  "workload": [
+    {
+      "request_index": 0,
+      "scenario": "canonical",
+      "case_index": 0,
+      "question": "What are the prerequisites for AI-101?",
+      "source": null,
+      "k": 5,
+      "mode": null
+    },
+    {
+      "request_index": 12,
+      "scenario": "canonical",
+      "case_index": 6,
+      "question": "What are the final project requirements?",
+      "source": null,
+      "k": 5,
+      "mode": null
+    },
+    {
+      "request_index": 24,
+      "scenario": "canonical",
+      "case_index": 12,
+      "question": "Explain quantum entanglement.",
+      "source": null,
+      "k": 5,
+      "mode": null
+    },
+    {
+      "request_index": 36,
+      "scenario": "canonical",
+      "case_index": 18,
+      "question": "How does a latte differ from the espresso brewing process?",
+      "source": null,
+      "k": 5,
+      "mode": null
+    },
+    {
+      "request_index": 48,
+      "scenario": "canonical",
+      "case_index": 24,
+      "question": "Which coffee species has more caffeine, Arabica or Robusta?",
+      "source": null,
+      "k": 5,
+      "mode": null
+    },
+    {
+      "request_index": 60,
+      "scenario": "canonical",
+      "case_index": 30,
+      "question": "How much sleep do most adults need?",
+      "source": null,
+      "k": 5,
+      "mode": null
+    },
+    {
+      "request_index": 72,
+      "scenario": "canonical",
+      "case_index": 36,
+      "question": "What is the central invention of mechanical timekeeping?",
+      "source": null,
+      "k": 5,
+      "mode": null
+    },
+    {
+      "request_index": 84,
+      "scenario": "canonical",
+      "case_index": 42,
+      "question": "Where are most of an octopus's neurons located?",
+      "source": null,
+      "k": 5,
+      "mode": null
+    },
+    {
+      "request_index": 96,
+      "scenario": "canonical",
+      "case_index": 48,
+      "question": "How does heat affect crystalline silicon panels?",
+      "source": null,
+      "k": 5,
+      "mode": null
+    },
+    {
+      "request_index": 108,
+      "scenario": "canonical",
+      "case_index": 54,
+      "question": "How do you create and activate a virtual environment on Windows?",
+      "source": null,
+      "k": 5,
+      "mode": null
+    },
+    {
+      "request_index": 120,
+      "scenario": "canonical",
+      "case_index": 60,
+      "question": "What is the difference between photovoltaic and solar thermal energy?",
+      "source": null,
+      "k": 5,
+      "mode": null
+    },
+    {
+      "request_index": 132,
+      "scenario": "canonical",
+      "case_index": 66,
+      "question": "What attendance notification deadline applies after a missed class?",
+      "source": null,
+      "k": 5,
+      "mode": null
+    },
+    {
+      "request_index": 144,
+      "scenario": "canonical",
+      "case_index": 72,
+      "question": "How many sunny days does Lebanon receive each year?",
+      "source": null,
+      "k": 5,
+      "mode": null
+    },
+    {
+      "request_index": 148,
+      "scenario": "keyword/unfiltered",
+      "case_index": 0,
+      "question": "What are the prerequisites for AI-101?",
+      "source": null,
+      "k": 5,
+      "mode": "keyword"
+    },
+    {
+      "request_index": 149,
+      "scenario": "keyword/filtered",
+      "case_index": 0,
+      "question": "What are the prerequisites for AI-101?",
+      "source": "course.txt",
+      "k": 5,
+      "mode": "keyword"
+    },
+    {
+      "request_index": 150,
+      "scenario": "semantic/unfiltered",
+      "case_index": 0,
+      "question": "What are the prerequisites for AI-101?",
+      "source": null,
+      "k": 5,
+      "mode": "semantic"
+    },
+    {
+      "request_index": 151,
+      "scenario": "semantic/filtered",
+      "case_index": 0,
+      "question": "What are the prerequisites for AI-101?",
+      "source": "course.txt",
+      "k": 5,
+      "mode": "semantic"
+    },
+    {
+      "request_index": 152,
+      "scenario": "hybrid/unfiltered",
+      "case_index": 0,
+      "question": "What are the prerequisites for AI-101?",
+      "source": null,
+      "k": 5,
+      "mode": "hybrid"
+    },
+    {
+      "request_index": 153,
+      "scenario": "hybrid/filtered",
+      "case_index": 0,
+      "question": "What are the prerequisites for AI-101?",
+      "source": "course.txt",
+      "k": 5,
+      "mode": "hybrid"
+    }
+  ],
+  "workload_fingerprint": "c4a1e455da66236b5c0ed63377087533446c0452b974fb67ec518b30bf284820",
+  "summaries": {
+    "phase3": {
+      "sample_count": 19,
+      "unit": "ns",
+      "mean": 71682184.21052632,
+      "median": 50860600,
+      "p95": 205826700,
+      "minimum": 16095400,
+      "maximum": 205826700,
+      "sequential_requests_per_second": 13.950467762855265
+    },
+    "phase4": {
+      "sample_count": 19,
+      "unit": "ns",
+      "mean": 68140221.05263157,
+      "median": 54443900,
+      "p95": 200004200,
+      "minimum": 14777400,
+      "maximum": 200004200,
+      "sequential_requests_per_second": 14.675620133776773
+    }
+  },
+  "samples_ns": {
+    "phase3": [
+      48427800,
+      54506000,
+      16095400,
+      169580200,
+      85307700,
+      32715100,
+      109335600,
+      168239500,
+      105591300,
+      28092600,
+      205826700,
+      88666800,
+      63721500,
+      19769300,
+      19457700,
+      50121000,
+      22761700,
+      50860600,
+      22885000
+    ],
+    "phase4": [
+      47255600,
+      56474100,
+      14777400,
+      179971700,
+      84556500,
+      36555300,
+      97821000,
+      137451700,
+      98834300,
+      27880200,
+      200004200,
+      66558800,
+      54443900,
+      21527500,
+      22208900,
+      55087600,
+      24154800,
+      44007600,
+      25093100
+    ]
+  },
+  "outputs_equal": true,
+  "output_fingerprints": {
+    "phase3": "c31c762adc44278539af378fe06c7c1fad9dc722cbc045606b30219d0921a7b2",
+    "phase4": "c31c762adc44278539af378fe06c7c1fad9dc722cbc045606b30219d0921a7b2"
+  },
+  "profile": "         377043 function calls (348273 primitive calls) in 1.325 seconds\n\n   Ordered by: cumulative time\n   List reduced from 501 to 18 due to restriction <18>\n\n   ncalls  tottime  percall  cumtime  percall filename:lineno(function)\n       19    0.000    0.000    1.325    0.070 phase4-focused-profile.py:30(call)\n    38/19    0.001    0.000    1.325    0.070 retriever.py:176(locked)\n       19    0.004    0.000    1.324    0.070 retriever.py:609(retrieve)\n       35    0.000    0.000    1.187    0.034 decorators.py:29(wrapper)\n  4096/53    0.007    0.000    1.000    0.019 module.py:1784(_wrapped_call_impl)\n  4096/53    0.012    0.000    1.000    0.019 module.py:1792(_call_impl)\n       35    0.000    0.000    1.000    0.029 model.py:502(forward)\n       35    0.001    0.000    0.995    0.028 transformer.py:1149(forward)\n       35    0.001    0.000    0.990    0.028 generic.py:1157(wrapper)\n       18    0.000    0.000    0.989    0.055 reranker.py:9(predict)\n       35    0.001    0.000    0.989    0.028 output_capturing.py:326(wrapper)\n       18    0.001    0.000    0.988    0.055 decorators.py:175(wrapper)\n       18    0.001    0.000    0.987    0.055 model.py:542(predict)\n   735/35    0.007    0.000    0.986    0.028 deprecation.py:126(wrapped_func)\n       35    0.001    0.000    0.986    0.028 modeling_bert.py:623(forward)\n       35    0.001    0.000    0.951    0.027 modeling_bert.py:428(forward)\n      210    0.001    0.000    0.944    0.004 modeling_layers.py:89(forward_with_checkpointing)\n      210    0.001    0.000    0.940    0.004 modeling_bert.py:376(forward)\n\n\n",
+  "mean_change_percent": -4.941204285143163
+}

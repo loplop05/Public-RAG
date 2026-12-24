@@ -1,0 +1,33 @@
+{
+  "isolated_directory": ".foundation\\phase4-native-smoke-b4e118ec",
+  "paid_calls": 0,
+  "isolated_migration_exit": 0,
+  "readiness": {
+    "http_status": 200,
+    "status": "ready"
+  },
+  "liveness": {
+    "http_status": 200,
+    "status": "live"
+  },
+  "missing_credential_http": 401,
+  "invalid_credential_http": 401,
+  "reader_ingest_http": 403,
+  "retrieval": {
+    "api_version": "1",
+    "returned": 1,
+    "has_request_id": true,
+    "index_version": "65cd0985c8d8455aaf19ca4b05bfe4de"
+  },
+  "ingestion": {
+    "status": "indexed",
+    "documents_before": 12,
+    "documents_after": 13,
+    "index_changed": true,
+    "replay_same_generation": true,
+    "uploaded_document_retrievable": true
+  },
+  "shutdown_exit": 0,
+  "original_documents_indexes_unchanged": true,
+  "protected_files": 87
+}

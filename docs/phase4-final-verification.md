@@ -1,5 +1,45 @@
 # Phase 4 verification
 
+## Focused follow-up — 2026-12-24
+
+One warm profiling pass found reranking consumed **0.989 of 1.325 seconds
+(74.6%)** across 19 requests. Focused comparison of `cdbddcc` to Phase 4 found
+only startup model preparation, fallback instrumentation and an initialization
+generation label in retrieval-related code. Service instrumentation is outside
+the direct benchmark boundary; the LLM timeout applies only to generation.
+No evidence supports changing retrieval code, so **no runtime fix was applied**.
+
+One short matched comparison used 13 evenly spaced canonical k=5 requests and
+the six existing mode/source controls, one warm pass per implementation, then
+one measured pass each with alternating execution order. Phase 3 code was loaded
+from `cdbddcc`; both implementations used the same process, interpreter, cached
+model instances and canonical generation, with separate reader/BM25 caches.
+
+| Implementation | Mean ms | Median ms | Requests |
+| --- | ---: | ---: | ---: |
+| Phase 3 reference | 71.682 | 50.861 | 19 |
+| Current Phase 4 | 68.140 | 54.444 | 19 |
+
+Ordered outputs were identical for **19/19** requests. Mean change was **−4.94%**;
+the historical 11.39% slowdown **was not reproduced on this short workload**.
+This is a reference/current comparison, not a before/after fix claim. It omits
+canonical k=1000 calls and cannot resolve the earlier full-workload result or
+establish significance, causation, or production performance acceptance. No
+additional profiling, repeated benchmarks, automated tests or paid calls were run.
+[Profile and raw matched timings](benchmarks/phase4-focused-profile.json).
+
+Native smoke used the real `web_server.py` subprocess with production auth and
+offline local models. A disposable canonical copy was explicitly migrated to
+its isolated document path before startup. Liveness/readiness returned 200;
+missing/invalid credentials returned 401; a retrieve-only key's ingest returned
+403. Authorized retrieval returned a v1 envelope, request ID and evidence. Real
+keyed ingestion increased inventory from 12 to 13 documents, changed generation,
+and made the uploaded document retrievable. Replaying the key reused its
+generation. Graceful shutdown exited 0. Hashes of 87 original document/index
+files (normal and canonical storage) were unchanged. No generation endpoint or
+paid provider was called. [Smoke results](benchmarks/phase4-native-smoke.json).
+These limited checks do not establish full production acceptance.
+
 ## Finalization — 2026-12-24
 
 This note supersedes the cleanup/deployment status in the historical report below.
