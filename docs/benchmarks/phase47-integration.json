@@ -1,0 +1,147 @@
+{
+  "status": "passed",
+  "storage": "disposable copy only",
+  "real_offline_migration": true,
+  "original_chunks": 97,
+  "original_documents": 12,
+  "python_independent_process": {
+    "retrieved_evidence": 1,
+    "generation": "stubbed",
+    "ingestion_replay": "exact generation",
+    "documents": 13
+  },
+  "dotnet_independent_process": {
+    "retrieve": "passed",
+    "ask": "provider stub",
+    "ingest": "passed",
+    "target": "net8.0",
+    "roll_forward": "Major"
+  },
+  "generation_provider": "injected local stub; zero paid/network provider calls",
+  "readiness_probe": "passed (public minimal endpoint)",
+  "unauthorized_401": true,
+  "insufficient_permissions_403": true,
+  "concurrent_requests": 12,
+  "concurrent_refresh": "passed",
+  "worker_failure_pointer_unchanged": true,
+  "failed_upload_quarantined": true,
+  "real_upload_refreshes": 2,
+  "documents_after_uploads": 14,
+  "original_copied_documents_unchanged": 12,
+  "retained_copied_generation_unchanged": true,
+  "isolated_rollback_refresh": "passed",
+  "metrics": {
+    "requests": {
+      "GET /health/ready": 1,
+      "GET /api/v1/documents": 3,
+      "POST /api/v1/ask": 4,
+      "POST /api/v1/retrieve": 15,
+      "POST /api/v1/ingest": 4
+    },
+    "statuses": {
+      "200": 24,
+      "401": 1,
+      "403": 1,
+      "503": 1
+    },
+    "events": {
+      "resource_initialized": 1,
+      "models_initialized": 1,
+      "readiness": 1,
+      "retrieval": 17,
+      "generation": 2,
+      "index_refresh": 4,
+      "ingestion": 3
+    },
+    "durations": {
+      "resource_initialized": {
+        "count": 1,
+        "total_ns": 904553000,
+        "max_ns": 904553000,
+        "first_ns": 904553000
+      },
+      "models_initialized": {
+        "count": 1,
+        "total_ns": 8030567100,
+        "max_ns": 8030567100,
+        "first_ns": 8030567100
+      },
+      "http GET /health/ready": {
+        "count": 1,
+        "total_ns": 38916600,
+        "max_ns": 38916600,
+        "first_ns": 38916600
+      },
+      "http GET /api/v1/documents": {
+        "count": 3,
+        "total_ns": 74864700,
+        "max_ns": 42823800,
+        "first_ns": 5205300
+      },
+      "http POST /api/v1/ask": {
+        "count": 4,
+        "total_ns": 102633300,
+        "max_ns": 52729700,
+        "first_ns": 376700
+      },
+      "retrieval_cold": {
+        "count": 1,
+        "total_ns": 67080000,
+        "max_ns": 67080000,
+        "first_ns": 67080000
+      },
+      "http POST /api/v1/retrieve": {
+        "count": 15,
+        "total_ns": 2972491500,
+        "max_ns": 292702900,
+        "first_ns": 67899800
+      },
+      "retrieval_warm": {
+        "count": 16,
+        "total_ns": 951306100,
+        "max_ns": 91784800,
+        "first_ns": 46392300
+      },
+      "generation_cold": {
+        "count": 1,
+        "total_ns": 5300,
+        "max_ns": 5300,
+        "first_ns": 5300
+      },
+      "index_refresh": {
+        "count": 4,
+        "total_ns": 187556000,
+        "max_ns": 53818600,
+        "first_ns": 42103200
+      },
+      "ingestion": {
+        "count": 3,
+        "total_ns": 16327533700,
+        "max_ns": 8477826000,
+        "first_ns": 7848651300
+      },
+      "http POST /api/v1/ingest": {
+        "count": 4,
+        "total_ns": 16372625800,
+        "max_ns": 8482727000,
+        "first_ns": 7854455300
+      },
+      "generation_warm": {
+        "count": 1,
+        "total_ns": 3800,
+        "max_ns": 3800,
+        "first_ns": 3800
+      }
+    },
+    "index_version": "4f10f25e63a34cae8ca27ecf3af52709",
+    "dependencies": {
+      "index": "available",
+      "embedding": "prepared",
+      "reranker": "prepared",
+      "generation": "unconfigured"
+    }
+  },
+  "resource_shutdown": "passed",
+  "canonical_files_unchanged": 53,
+  "original_local_files_unchanged": 21
+}

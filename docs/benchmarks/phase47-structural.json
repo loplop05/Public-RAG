@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "comparison_commit": "cdbddcc",
+  "retrieval_algorithm_ast": "exact after removing only model preparation and static fallback/event instrumentation",
+  "unchanged_files": {
+    "rag/core/prompt_builder.py": "84e821a49529d804fcf4fffd69b468d39f78f85a68a2a655aedd5c50c7d83e3b",
+    "rag/core/chunker.py": "f3961724b43e754c7b0c598c40f176c83f99a3ed5c771ad9a629d2c99b43ef48",
+    "rag/core/loader.py": "5dfda0291f0dc5f14129cd7d5b8a2179b006e2713c75a50714650fe503006867",
+    "rag/evaluation_layer/dataset.py": "ecfe614fcdeef7627ebf3b2b41fd1ed77ff2520fc1a921dac34cf7716b5b0019",
+    "rag/evaluation_layer/metrics.py": "bce7fe06aca9d458007bd9f1a5564cdf353ff731c7b49f4d12d6b9da80291905",
+    "requirements.txt": "19802a97b2a22f657a1a884f49ca3e8eda018f21bbedf6856f5d5ffc3b3b49fb",
+    "requirements-lock.txt": "e2fe39ccabec0e228643e70f7202a128fa885047eea382b81e2db2421532aba4"
+  },
+  "datasets_metrics_thresholds_prompts_changed": false
+}

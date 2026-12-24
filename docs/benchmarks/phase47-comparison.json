@@ -1,0 +1,100 @@
+{
+  "status": "measurements_complete",
+  "method": "sequential ABBA, baseline cdbddcc / Phase 4; no overlapping model/test workloads; same venv/offline models and canonical generation",
+  "workload_configuration_outputs_equal": true,
+  "historical_phase3": {
+    "files": [
+      "phase35-run1",
+      "phase35-run2"
+    ],
+    "sample_count": 888,
+    "mean_ms": 70.35170315315315,
+    "median_ms": 53.86705,
+    "p95_ms": 170.6512,
+    "first_retrieval_mean_ms": 5272.44585,
+    "sequential_requests_per_second": 14.214296956294513
+  },
+  "preflight": {
+    "files": [
+      "phase40-run1",
+      "phase40-run2"
+    ],
+    "sample_count": 888,
+    "mean_ms": 73.32231936936937,
+    "median_ms": 56.8809,
+    "p95_ms": 179.5562,
+    "first_retrieval_mean_ms": 5436.69055,
+    "sequential_requests_per_second": 13.638411995157822
+  },
+  "initial_final_pair": {
+    "files": [
+      "phase47-run1",
+      "phase47-run2"
+    ],
+    "sample_count": 888,
+    "mean_ms": 77.00253457207208,
+    "median_ms": 57.7891,
+    "p95_ms": 182.9613,
+    "first_retrieval_mean_ms": 7160.08675,
+    "sequential_requests_per_second": 12.986585513805782
+  },
+  "matched_before": {
+    "files": [
+      "phase47-control-before1",
+      "phase47-control-before2"
+    ],
+    "sample_count": 888,
+    "mean_ms": 77.93456452702702,
+    "median_ms": 60.10425,
+    "p95_ms": 189.5147,
+    "first_retrieval_mean_ms": 7702.3868,
+    "sequential_requests_per_second": 12.83127718835471
+  },
+  "matched_after": {
+    "files": [
+      "phase47-control-after1",
+      "phase47-control-after2"
+    ],
+    "sample_count": 888,
+    "mean_ms": 86.80760777027027,
+    "median_ms": 67.36525,
+    "p95_ms": 206.8087,
+    "first_retrieval_mean_ms": 6827.5459,
+    "sequential_requests_per_second": 11.519727656202944
+  },
+  "http": {
+    "startup_ms": 8973.362,
+    "first_prepared_request_ms": 59.6646,
+    "direct": {
+      "mean": 78.64538626126125,
+      "median": 64.4495,
+      "p95": 186.1753
+    },
+    "end_to_end": {
+      "mean": 79.2462259009009,
+      "median": 64.97055,
+      "p95": 180.9021
+    },
+    "concurrent": {
+      "clients": 4,
+      "requests": 24,
+      "errors": 0,
+      "elapsed_ns": 1313457800,
+      "requests_per_second": 18.27237997292338,
+      "latency": {
+        "sample_count": 24,
+        "unit": "ns",
+        "mean": 214329225,
+        "median": 180404350.0,
+        "p95": 489929000,
+        "minimum": 47936600,
+        "maximum": 533148200,
+        "sequential_requests_per_second": 4.6657192923643525
+      }
+    },
+    "errors": []
+  },
+  "limits": "Local sequential CPU observations; historical absolute timings did not reproduce; no significance or cold-OS-cache claim. Concurrent workload is the first 24 authoritative requests, not the whole 154-call workload.",
+  "matched_mean_change_percent": 11.385247735831205,
+  "performance_acceptance": "unresolved; measurements do not constitute performance acceptance"
+}

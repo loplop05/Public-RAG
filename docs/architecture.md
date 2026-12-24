@@ -31,7 +31,56 @@ Index versioning, safe migration and rollback were already complete; they were
 relocated without changing their rules. Current working branch:
 `refactor/modular-architecture`.
 
-## Actual application layout
+## Current application layout (Phase 4)
+
+Runtime/support structure below omits generated caches, individual corpus files
+and historical verification documents. The tests remain because deployment and
+performance acceptance are blocked; no cleanup was authorized by passing all gates.
+
+```text
+Public-RAG/
+├── api/
+│   ├── server.py              # HTTP transport and lifecycle
+│   ├── v1.py                  # versioned service adapter
+│   ├── schemas.py             # validation and public serialization
+│   ├── errors.py
+│   ├── settings.py
+│   ├── security.py
+│   ├── execution.py
+│   ├── observability.py
+│   ├── openapi.py
+│   └── healthcheck.py
+├── clients/python/public_rag_client.py
+├── examples/
+│   ├── invoice_inventory.py
+│   └── dotnet/{InvoiceInventory.csproj,Program.cs}
+├── rag/
+│   ├── core/{loader,chunker,retriever,prompt_builder}.py
+│   ├── services/{rag_service,ingestion_service,document_service,upload_operations}.py
+│   ├── infrastructure/
+│   ├── evaluation_layer/      # retained independent evaluation package
+│   ├── config.py
+│   ├── models.py
+│   └── compatibility modules
+├── scripts/                  # existing migration/evaluation benchmarks + benchmark_api.py
+├── tests/{unit,integration,regression}/
+├── web/{index.html,app.js,style.css}
+├── docs/                     # architecture, API, integration, security, deployment, verification
+│   └── benchmarks/           # committed JSON evidence
+├── data/{raw,processed}/
+├── storage/                  # original local storage; never rebuilt during acceptance
+├── Dockerfile
+├── compose.yaml
+├── .dockerignore
+├── .env.example
+├── requirements.txt
+├── requirements-lock.txt
+├── web_server.py
+├── ingest.py
+└── evaluation.py
+```
+
+## Historical extraction layout
 
 Generated caches, corpus filenames and unchanged editor configuration are omitted.
 The dependency lockfile and existing workflow retain their actual names.

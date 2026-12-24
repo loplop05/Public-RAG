@@ -6,6 +6,9 @@ base and one service instance. Start with the [API reference](docs/api-reference
 [integration examples](docs/integration-guide.md), [security model](docs/security-model.md)
 and [deployment guide](docs/deployment-guide.md). Actual acceptance results and
 deployment limitations are in [Phase 4 verification](docs/phase4-final-verification.md).
+Current recommendation: **NO-GO** pending the unresolved performance comparison
+and clean Docker deployment. All 134 software tests pass and remain in the repository;
+the requested conditional test cleanup has not been performed.
 
 ## Project layout
 

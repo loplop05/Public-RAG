@@ -1,0 +1,196 @@
+test_retrieve_reuses_owned_backend_and_never_initializes_generator (tests.integration.test_api_lifecycle.APILifecycleTests.test_retrieve_reuses_owned_backend_and_never_initializes_generator) ... ok
+test_server_owns_initialization_and_closes_once (tests.integration.test_api_lifecycle.APILifecycleTests.test_server_owns_initialization_and_closes_once) ... ok
+test_auth_permissions_and_all_legacy_routes (tests.integration.test_api_security.APISecurityTests.test_auth_permissions_and_all_legacy_routes) ... {"timestamp":1798138926.0370467,"event":"http_request","request_id":"9edbe89203804f74aae35c3909d27c17","method":"POST","endpoint":"/api/v1/retrieve","status":401,"elapsed_ns":678900}
+{"timestamp":1798138926.0406482,"event":"http_request","request_id":"af19350efe2247a891ad5eb63f7086f2","method":"GET","endpoint":"/api/v1/documents","status":401,"elapsed_ns":727300}
+{"timestamp":1798138926.0406482,"event":"http_request","request_id":"345791de1e0b48f5885d2676d099fffb","method":"POST","endpoint":"/api/ask","status":401,"elapsed_ns":586800}
+{"timestamp":1798138926.0441217,"event":"http_request","request_id":"a41a9a53efa342259ab527632e8917e5","method":"POST","endpoint":"/api/upload","status":401,"elapsed_ns":462400}
+{"timestamp":1798138926.0441217,"event":"http_request","request_id":"fcc6b3f231c34a558a91a7ff484c35a1","method":"GET","endpoint":"/api/chunks","status":401,"elapsed_ns":443600}
+{"timestamp":1798138926.0441217,"event":"http_request","request_id":"c4dd4fc0a1644d3c869f7512f8190a6f","method":"GET","endpoint":"/api/evaluate","status":401,"elapsed_ns":457300}
+{"timestamp":1798138926.0441217,"event":"http_request","request_id":"b6ae67bad3e246a1897db0048ddd3bcf","method":"POST","endpoint":"/api/evaluate/full","status":401,"elapsed_ns":550100}
+{"timestamp":1798138926.0510275,"event":"http_request","request_id":"c1203785ea1a4051aa2b289b45b073b0","method":"POST","endpoint":"/api/v1/retrieve","status":200,"elapsed_ns":875900}
+{"timestamp":1798138926.0520332,"event":"http_request","request_id":"d3a11939a41b4f75873e4947bf4dad03","method":"POST","endpoint":"/api/v1/ask","status":403,"elapsed_ns":423200}
+{"timestamp":1798138926.0647418,"event":"http_request","request_id":"88da695cb12e45a2a76c09ef47134db2","method":"POST","endpoint":"/api/v1/ingest","status":403,"elapsed_ns":11741100}
+{"timestamp":1798138926.0805035,"event":"http_request","request_id":"5814c81401fc4953b2397e8eae91b261","method":"GET","endpoint":"/api/evaluate","status":403,"elapsed_ns":14792500}
+{"timestamp":1798138926.0815337,"event":"http_request","request_id":"80cd24e5855745b792ee4aa2d7b131df","method":"GET","endpoint":"/health/live","status":200,"elapsed_ns":294900}
+{"timestamp":1798138926.0825088,"event":"http_request","request_id":"d03eafb9784c41d2b02454ebcec9d305","method":"HEAD","endpoint":"/api/chunks","status":401,"elapsed_ns":355100}
+{"timestamp":1798138926.0835085,"event":"http_request","request_id":"a7cc6f6ee36243dba09cfbd5479be3fb","method":"GET","endpoint":"other","status":404,"elapsed_ns":260600}
+ok
+test_deadline_does_not_release_capacity_until_work_finishes (tests.integration.test_api_security.APISecurityTests.test_deadline_does_not_release_capacity_until_work_finishes) ... ok
+test_limits_cors_validation_and_safe_failure (tests.integration.test_api_security.APISecurityTests.test_limits_cors_validation_and_safe_failure) ... {"timestamp":1798138927.108725,"event":"http_request","request_id":"5bd598b5e6774ac9869568f39e22e815","method":"POST","endpoint":"/api/v1/retrieve","status":413,"elapsed_ns":400400}
+{"timestamp":1798138927.1273997,"event":"http_request","request_id":"cd5a0fbb8026413688ed41213e37d759","method":"POST","endpoint":"/api/v1/retrieve","status":400,"elapsed_ns":15961000}
+{"timestamp":1798138927.1283994,"event":"http_request","request_id":"aafe067c40cd495290e423678add996c","method":"POST","endpoint":"/api/v1/retrieve","status":400,"elapsed_ns":784200}
+{"timestamp":1798138927.130424,"event":"http_request","request_id":"200f0d15d30a4fbf87ce91f0bbf17a5c","method":"POST","endpoint":"/api/v1/retrieve","status":415,"elapsed_ns":424200}
+{"timestamp":1798138927.1309316,"event":"http_request","request_id":"d3805d6900b248f6a1c62866bae09460","method":"POST","endpoint":"/api/v1/retrieve","status":403,"elapsed_ns":311200}
+{"timestamp":1798138927.1319351,"event":"http_request","request_id":"592b395a241c446d867a3f0eda59c5b5","method":"POST","endpoint":"/api/v1/retrieve","status":400,"elapsed_ns":376300}
+{"timestamp":1798138927.133938,"event":"http_request","request_id":"ecc76ffa69fc4e77ac0f13925419be00","method":"POST","endpoint":"/api/v1/retrieve","status":503,"elapsed_ns":795300}
+ok
+test_metrics_are_administrative_and_do_not_include_contents (tests.integration.test_api_security.APISecurityTests.test_metrics_are_administrative_and_do_not_include_contents) ... {"timestamp":1798138927.6503918,"event":"http_request","request_id":"0015d0cb703047929d40f7fe7d368576","method":"GET","endpoint":"/api/v1/metrics","status":403,"elapsed_ns":349600}
+{"timestamp":1798138927.6514573,"event":"http_request","request_id":"6fecbc974e9447f1b4811a89614c7ade","method":"POST","endpoint":"/api/v1/retrieve","status":200,"elapsed_ns":518900}
+{"timestamp":1798138927.652457,"event":"http_request","request_id":"d703a33d165a4a10aa572bba50d4e6a4","method":"GET","endpoint":"/api/v1/metrics","status":200,"elapsed_ns":344000}
+ok
+test_rate_limit (tests.integration.test_api_security.APISecurityTests.test_rate_limit) ... {"timestamp":1798138928.171472,"event":"http_request","request_id":"5c8bfd93c232487b8fcae76310f0a098","method":"GET","endpoint":"/api/v1/documents","status":200,"elapsed_ns":13605000}
+{"timestamp":1798138928.171472,"event":"http_request","request_id":"089d4705012c48ccb24be8954135fc32","method":"GET","endpoint":"/api/v1/documents","status":429,"elapsed_ns":311900}
+ok
+test_file_validation_and_failure_quarantine (tests.integration.test_api_security.ConfigurationAndUploadTests.test_file_validation_and_failure_quarantine) ... ok
+test_secure_defaults_and_development_bind_restriction (tests.integration.test_api_security.ConfigurationAndUploadTests.test_secure_defaults_and_development_bind_restriction) ... ok
+test_contracts_and_sanitization (tests.integration.test_api_v1.APIV1Tests.test_contracts_and_sanitization) ... {"timestamp":1798138928.6915123,"event":"http_request","request_id":"50bd0661129047188a5dc4a08d959df2","method":"POST","endpoint":"/api/v1/retrieve","status":200,"elapsed_ns":659700}
+{"timestamp":1798138928.692512,"event":"http_request","request_id":"8c149f9942794f6f8415641d0786fc88","method":"POST","endpoint":"/api/v1/ask","status":200,"elapsed_ns":413900}
+{"timestamp":1798138928.6935282,"event":"http_request","request_id":"0b6080f5af844f8abebab67acbc93e4c","method":"GET","endpoint":"/api/v1/documents","status":200,"elapsed_ns":352500}
+{"timestamp":1798138928.6952016,"event":"http_request","request_id":"7e43d2bc174745cea6dffab07ff0a568","method":"GET","endpoint":"/health/live","status":200,"elapsed_ns":485300}
+{"timestamp":1798138928.6960723,"event":"http_request","request_id":"70e313f33bff4397bf2020152d870558","method":"GET","endpoint":"/health/ready","status":200,"elapsed_ns":334500}
+{"timestamp":1798138928.6976037,"event":"http_request","request_id":"ac78430d98c0498fb0b97095094f2354","method":"GET","endpoint":"/api/v1/openapi.json","status":200,"elapsed_ns":909800}
+ok
+test_independent_client_process_and_durable_ingestion_retry (tests.integration.test_api_v1.APIV1Tests.test_independent_client_process_and_durable_ingestion_retry) ... {"timestamp":1798138929.384591,"event":"http_request","request_id":"e0abf64f9ed144739eaf4a537941dbd3","method":"POST","endpoint":"/api/v1/retrieve","status":200,"elapsed_ns":1255700}
+{"timestamp":1798138929.3972514,"event":"http_request","request_id":"26e61b12eab44c59a3e9f7eaab1eb05a","method":"POST","endpoint":"/api/v1/ask","status":200,"elapsed_ns":10994900}
+{"timestamp":1798138929.3972514,"event":"http_request","request_id":"6a237bbcf9fb47ac811bc583ceaa5f9a","method":"GET","endpoint":"/api/v1/documents","status":200,"elapsed_ns":498900}
+{"timestamp":1798138929.4227903,"event":"http_request","request_id":"49121f55cc554bf3b389f5310b990c25","method":"POST","endpoint":"/api/v1/ingest","status":200,"elapsed_ns":22607900}
+{"timestamp":1798138929.4404595,"event":"http_request","request_id":"c38e217a377c49b0b76c57ca6661d83d","method":"POST","endpoint":"/api/v1/ingest","status":200,"elapsed_ns":18142800}
+ok
+test_strict_validation_and_safe_failures (tests.integration.test_api_v1.APIV1Tests.test_strict_validation_and_safe_failures) ... {"timestamp":1798138929.9321942,"event":"http_request","request_id":"becb614b83de4046a533d441e30083ba","method":"POST","endpoint":"/api/v1/retrieve","status":400,"elapsed_ns":1428100}
+{"timestamp":1798138929.9523847,"event":"http_request","request_id":"3da5921fc12b441198c9dd3a44fbde3e","method":"POST","endpoint":"/api/v1/retrieve","status":400,"elapsed_ns":17885400}
+{"timestamp":1798138929.9523847,"event":"http_request","request_id":"51eaad2f573745d2850f9ea2f8c7392d","method":"POST","endpoint":"/api/v1/retrieve","status":400,"elapsed_ns":1252300}
+{"timestamp":1798138929.958739,"event":"http_request","request_id":"27e7f9e7a1084f49922bd45c8a14dc6a","method":"POST","endpoint":"/api/v1/retrieve","status":400,"elapsed_ns":795100}
+{"timestamp":1798138929.9607446,"event":"http_request","request_id":"c1c608eb46ba45e99c65cb7c0bf9714f","method":"POST","endpoint":"/api/v1/retrieve","status":400,"elapsed_ns":658200}
+{"timestamp":1798138929.9619315,"event":"http_request","request_id":"d97b6347f7a143a289962720c5b333e4","method":"POST","endpoint":"/api/v1/retrieve","status":400,"elapsed_ns":783500}
+{"timestamp":1798138929.9634593,"event":"http_request","request_id":"b6410f4e0bea47e987218bcc76c5dcde","method":"POST","endpoint":"/api/v1/retrieve","status":400,"elapsed_ns":664900}
+{"timestamp":1798138929.9654987,"event":"http_request","request_id":"4d7c9f17587c41938280b528fde63a19","method":"POST","endpoint":"/api/v1/retrieve","status":400,"elapsed_ns":737600}
+{"timestamp":1798138929.9666939,"event":"http_request","request_id":"c48bf8ca646c4ba08ebbdca1fbe99bda","method":"POST","endpoint":"/api/v1/retrieve","status":400,"elapsed_ns":401300}
+{"timestamp":1798138929.9678502,"event":"http_request","request_id":"dd2b8abca63449808990c1d30871ee7d","method":"POST","endpoint":"/api/v1/retrieve","status":503,"elapsed_ns":610600}
+ok
+test_http_question_conversion_matches_existing_contract (tests.integration.test_architecture_contracts.ArchitectureContractTests.test_http_question_conversion_matches_existing_contract) ... ok
+test_legacy_module_aliases_preserve_identity_and_patch_targets (tests.integration.test_architecture_contracts.ArchitectureContractTests.test_legacy_module_aliases_preserve_identity_and_patch_targets) ... ok
+test_migration_script_delegates_without_running_indexing (tests.integration.test_architecture_contracts.ArchitectureContractTests.test_migration_script_delegates_without_running_indexing) ... ok
+test_modules_import_in_both_orders_without_database_models_or_file_creation (tests.integration.test_architecture_contracts.ArchitectureContractTests.test_modules_import_in_both_orders_without_database_models_or_file_creation) ... ok
+test_public_service_and_index_exports_remain_compatible (tests.integration.test_architecture_contracts.ArchitectureContractTests.test_public_service_and_index_exports_remain_compatible) ... ok
+test_cli_help_and_supported_flags_do_not_initialize_service (tests.integration.test_evaluation_interfaces.EvaluationInterfaceTests.test_cli_help_and_supported_flags_do_not_initialize_service) ... ok
+test_cli_history_list_failures_and_compare_use_isolated_jsonl (tests.integration.test_evaluation_interfaces.EvaluationInterfaceTests.test_cli_history_list_failures_and_compare_use_isolated_jsonl) ... ok
+test_cli_retrieval_and_mocked_full_answer_paths_preserve_service_arguments (tests.integration.test_evaluation_interfaces.EvaluationInterfaceTests.test_cli_retrieval_and_mocked_full_answer_paths_preserve_service_arguments) ... ok
+test_full_service_evaluation_uses_injected_generation_metadata_and_cache (tests.integration.test_evaluation_interfaces.EvaluationInterfaceTests.test_full_service_evaluation_uses_injected_generation_metadata_and_cache) ... ok
+test_layer_import_orders_do_not_initialize_database_models_or_files (tests.integration.test_evaluation_interfaces.EvaluationInterfaceTests.test_layer_import_orders_do_not_initialize_database_models_or_files) ... ok
+test_module_entry_point_keeps_report_output_and_context_lifecycle (tests.integration.test_evaluation_interfaces.EvaluationInterfaceTests.test_module_entry_point_keeps_report_output_and_context_lifecycle) ... ok
+test_existing_routes_delegate_and_keep_json_shapes (tests.integration.test_http_services.HTTPServiceTests.test_existing_routes_delegate_and_keep_json_shapes) ... {"timestamp":1798138937.7553988,"event":"http_request","request_id":"6e0b1e491b1b4d199d2816b082e48778","method":"GET","endpoint":"/","status":200,"elapsed_ns":85694600}
+{"timestamp":1798138939.7871668,"event":"http_request","request_id":"7e59d9d4a42549a2b695cba91d6cdc3e","method":"POST","endpoint":"/api/ask","status":200,"elapsed_ns":591100}
+{"timestamp":1798138941.8360775,"event":"http_request","request_id":"637fd0dd2e704b29a332d840a3f678f6","method":"GET","endpoint":"/api/chunks","status":200,"elapsed_ns":425200}
+{"timestamp":1798138943.8775008,"event":"http_request","request_id":"3e0dc893dccc46498e1044ca7fa5dd97","method":"GET","endpoint":"/api/evaluate","status":200,"elapsed_ns":512500}
+{"timestamp":1798138945.91073,"event":"http_request","request_id":"9af0da458b17442d8a5e7b40cf205f9e","method":"POST","endpoint":"/api/evaluate/full","status":200,"elapsed_ns":588800}
+{"timestamp":1798138947.9518373,"event":"http_request","request_id":"c0c5a5b48a064f788e20b93073e275ce","method":"POST","endpoint":"/api/ask","status":500,"elapsed_ns":809800}
+ok
+test_upload_delegates_refreshes_and_quarantines_failures (tests.integration.test_http_services.HTTPServiceTests.test_upload_delegates_refreshes_and_quarantines_failures) ... {"timestamp":1798138950.5406313,"event":"ingestion","request_id":"67c61ac04ff443cabe10c3ccadec5f13","elapsed_ns":10074300,"success":true}
+{"timestamp":1798138950.5406313,"event":"http_request","request_id":"67c61ac04ff443cabe10c3ccadec5f13","method":"POST","endpoint":"/api/upload","status":200,"elapsed_ns":16192000}
+{"timestamp":1798138952.5807552,"event":"ingestion","request_id":"6ce965f959384573bd4c9e19cf5efb56","elapsed_ns":1102000,"success":false}
+{"timestamp":1798138952.5807552,"event":"http_request","request_id":"6ce965f959384573bd4c9e19cf5efb56","method":"POST","endpoint":"/api/upload","status":400,"elapsed_ns":3307800}
+ok
+test_explicit_migration_does_not_trust_a_damaged_previous_generation (tests.integration.test_index_versions.IndexVersionTests.test_explicit_migration_does_not_trust_a_damaged_previous_generation) ... ok
+test_failed_migration_leaves_active_pointer_and_legacy_untouched (tests.integration.test_index_versions.IndexVersionTests.test_failed_migration_leaves_active_pointer_and_legacy_untouched) ... ok
+test_lock_rejects_simultaneous_writer_and_releases (tests.integration.test_index_versions.IndexVersionTests.test_lock_rejects_simultaneous_writer_and_releases) ... ok
+test_old_chunker_is_rejected_before_database_or_worker_access (tests.integration.test_index_versions.IndexVersionTests.test_old_chunker_is_rejected_before_database_or_worker_access) ... ok
+test_path_traversal_is_rejected (tests.integration.test_index_versions.IndexVersionTests.test_path_traversal_is_rejected) ... ok
+test_publish_and_rollback_do_not_change_databases (tests.integration.test_index_versions.IndexVersionTests.test_publish_and_rollback_do_not_change_databases) ... ok
+test_unvalidated_or_modified_generation_cannot_activate (tests.integration.test_index_versions.IndexVersionTests.test_unvalidated_or_modified_generation_cannot_activate) ... ok
+test_empty_replacement_removes_old_indexed_chunks (tests.integration.test_ingest_empty.EmptyDocumentIngestTests.test_empty_replacement_removes_old_indexed_chunks) ... ok
+test_ask_preserves_payload_context_citations_and_source_filter (tests.integration.test_services.ServiceTests.test_ask_preserves_payload_context_citations_and_source_filter) ... ok
+test_blank_question_is_rejected_before_retrieval (tests.integration.test_services.ServiceTests.test_blank_question_is_rejected_before_retrieval) ... ok
+test_empty_evidence_does_not_construct_generator_or_call_api (tests.integration.test_services.ServiceTests.test_empty_evidence_does_not_construct_generator_or_call_api) ... ok
+test_explicit_initialization_and_close_lifecycle (tests.integration.test_services.ServiceTests.test_explicit_initialization_and_close_lifecycle) ... ok
+test_failed_refresh_retains_current_collection (tests.integration.test_services.ServiceTests.test_failed_refresh_retains_current_collection) ... ok
+test_imports_and_construction_do_not_open_database_or_create_model_clients (tests.integration.test_services.ServiceTests.test_imports_and_construction_do_not_open_database_or_create_model_clients) ... ok
+test_independent_generation_clients_and_metadata (tests.integration.test_services.ServiceTests.test_independent_generation_clients_and_metadata) ... ok
+test_ingestion_service_passes_paths_and_migration_intent (tests.integration.test_services.ServiceTests.test_ingestion_service_passes_paths_and_migration_intent) ... ok
+test_failed_upload_is_moved_out_of_raw_queue (tests.integration.test_upload_safety.UploadSafetyTests.test_failed_upload_is_moved_out_of_raw_queue) ... ok
+test_upload_directory_uses_configured_path (tests.integration.test_upload_safety.UploadSafetyTests.test_upload_directory_uses_configured_path) ... ok
+test_markdown_heading_with_body_does_not_absorb_next_section (tests.regression.test_chunker_loader.ChunkerTests.test_markdown_heading_with_body_does_not_absorb_next_section) ... ok
+test_pdf_cleanup_keeps_repeated_body_lines (tests.regression.test_chunker_loader.ChunkerTests.test_pdf_cleanup_keeps_repeated_body_lines) ... ok
+test_plain_pdf_headings_get_section_titles (tests.regression.test_chunker_loader.ChunkerTests.test_plain_pdf_headings_get_section_titles) ... ok
+test_text_loader_detects_bomless_utf16_and_cp1252 (tests.regression.test_chunker_loader.ChunkerTests.test_text_loader_detects_bomless_utf16_and_cp1252) ... ok
+test_txt_behavior_does_not_enable_plain_pdf_heading_detection (tests.regression.test_chunker_loader.ChunkerTests.test_txt_behavior_does_not_enable_plain_pdf_heading_detection) ... ok
+test_full_answer_cache_and_tolerant_percentage_match (tests.regression.test_evaluation.EvaluationTests.test_full_answer_cache_and_tolerant_percentage_match) ... ok
+test_history_round_trip_and_failure_summary (tests.regression.test_evaluation.EvaluationTests.test_history_round_trip_and_failure_summary) ... ok
+test_precision_variants (tests.regression.test_evaluation.EvaluationTests.test_precision_variants) ... ok
+test_all_legacy_functions_keep_signatures_and_canonical_identity (tests.regression.test_evaluation_extraction.EvaluationExtractionTests.test_all_legacy_functions_keep_signatures_and_canonical_identity) ... ok
+test_cache_key_and_json_invalid_cache_and_atomic_replacement_are_unchanged (tests.regression.test_evaluation_extraction.EvaluationExtractionTests.test_cache_key_and_json_invalid_cache_and_atomic_replacement_are_unchanged) ... ok
+test_dataset_has_one_authoritative_identity_and_matches_pre_extraction_bytes (tests.regression.test_evaluation_extraction.EvaluationExtractionTests.test_dataset_has_one_authoritative_identity_and_matches_pre_extraction_bytes) ... ok
+test_deterministic_retrieval_report_matches_original_and_keeps_two_calls_per_case (tests.regression.test_evaluation_extraction.EvaluationExtractionTests.test_deterministic_retrieval_report_matches_original_and_keeps_two_calls_per_case) ... ok
+test_full_answer_reports_cache_calls_retry_timing_and_metadata_match_original (tests.regression.test_evaluation_extraction.EvaluationExtractionTests.test_full_answer_reports_cache_calls_retry_timing_and_metadata_match_original) ... ok
+test_generation_metadata_prefers_bound_instance_and_retains_module_fallback (tests.regression.test_evaluation_extraction.EvaluationExtractionTests.test_generation_metadata_prefers_bound_instance_and_retains_module_fallback) ... ok
+test_history_default_paths_clock_ids_jsonl_sorting_and_comparison (tests.regression.test_evaluation_extraction.EvaluationExtractionTests.test_history_default_paths_clock_ids_jsonl_sorting_and_comparison) ... ok
+test_legacy_dataset_settings_and_paths_rebind_all_consumers_and_restore (tests.regression.test_evaluation_extraction.EvaluationExtractionTests.test_legacy_dataset_settings_and_paths_rebind_all_consumers_and_restore) ... ok
+test_legacy_metric_and_cache_helper_patches_reach_canonical_call_sites (tests.regression.test_evaluation_extraction.EvaluationExtractionTests.test_legacy_metric_and_cache_helper_patches_reach_canonical_call_sites) ... ok
+test_metric_edge_cases_preserve_duplicate_denominators_none_and_exceptions (tests.regression.test_evaluation_extraction.EvaluationExtractionTests.test_metric_edge_cases_preserve_duplicate_denominators_none_and_exceptions) ... ok
+test_rate_limit_retries_and_non_retry_failures_keep_timing (tests.regression.test_evaluation_extraction.EvaluationExtractionTests.test_rate_limit_retries_and_non_retry_failures_keep_timing) ... ok
+test_readiness_requires_prepared_dependencies_and_no_paid_client (tests.unit.test_api_observability.ObservabilityTests.test_readiness_requires_prepared_dependencies_and_no_paid_client) ... ok
+test_request_context_and_bounded_metrics (tests.unit.test_api_observability.ObservabilityTests.test_request_context_and_bounded_metrics) ... ok
+test_authoritative_order_and_controls (tests.unit.test_benchmark_retrieval.BenchmarkTests.test_authoritative_order_and_controls) ... ok
+test_cleanup_after_initialization_retrieval_inspection_and_cleanup_failures (tests.unit.test_benchmark_retrieval.BenchmarkTests.test_cleanup_after_initialization_retrieval_inspection_and_cleanup_failures) ... ok
+test_cli_requires_paths_and_positive_counts (tests.unit.test_benchmark_retrieval.BenchmarkTests.test_cli_requires_paths_and_positive_counts) ... ok
+test_failure_artifact_and_nonzero_exit_without_models (tests.unit.test_benchmark_retrieval.BenchmarkTests.test_failure_artifact_and_nonzero_exit_without_models) ... ok
+test_fallback_is_incomplete_even_when_retrieval_returns (tests.unit.test_benchmark_retrieval.BenchmarkTests.test_fallback_is_incomplete_even_when_retrieval_returns) ... ok
+test_import_is_inert (tests.unit.test_benchmark_retrieval.BenchmarkTests.test_import_is_inert) ... ok
+test_manifest_document_path_is_protected (tests.unit.test_benchmark_retrieval.BenchmarkTests.test_manifest_document_path_is_protected) ... ok
+test_output_drift_is_reported (tests.unit.test_benchmark_retrieval.BenchmarkTests.test_output_drift_is_reported) ... ok
+test_partial_warm_failure_retains_samples (tests.unit.test_benchmark_retrieval.BenchmarkTests.test_partial_warm_failure_retains_samples) ... ok
+test_path_validation_preserves_protected_and_existing_files (tests.unit.test_benchmark_retrieval.BenchmarkTests.test_path_validation_preserves_protected_and_existing_files) ... ok
+test_summary_nearest_rank_and_throughput (tests.unit.test_benchmark_retrieval.BenchmarkTests.test_summary_nearest_rank_and_throughput) ... ok
+test_timing_boundaries_and_warmup_order (tests.unit.test_benchmark_retrieval.BenchmarkTests.test_timing_boundaries_and_warmup_order) ... ok
+test_concurrent_scoring_builds_one_corpus (tests.unit.test_bm25_cache.BM25CacheTests.test_concurrent_scoring_builds_one_corpus) ... ok
+test_exact_scores_for_queries_orders_and_source_subsets (tests.unit.test_bm25_cache.BM25CacheTests.test_exact_scores_for_queries_orders_and_source_subsets) ... ok
+test_failed_refresh_retains_previous_cache (tests.unit.test_bm25_cache.BM25CacheTests.test_failed_refresh_retains_previous_cache) ... ok
+test_instance_generation_and_close_isolation (tests.unit.test_bm25_cache.BM25CacheTests.test_instance_generation_and_close_isolation) ... ok
+test_reuses_document_tokens_and_corpus_when_semantic_order_changes (tests.unit.test_bm25_cache.BM25CacheTests.test_reuses_document_tokens_and_corpus_when_semantic_order_changes) ... ok
+test_source_views_use_local_statistics_and_share_document_tokens (tests.unit.test_bm25_cache.BM25CacheTests.test_source_views_use_local_statistics_and_share_document_tokens) ... ok
+test_dotenv_is_root_relative_and_does_not_override_environment (tests.unit.test_config.ConfigurationTests.test_dotenv_is_root_relative_and_does_not_override_environment) ... ok
+test_example_covers_all_application_environment_variables (tests.unit.test_config.ConfigurationTests.test_example_covers_all_application_environment_variables) ... ok
+test_invalid_retrieval_settings_keep_validation (tests.unit.test_config.ConfigurationTests.test_invalid_retrieval_settings_keep_validation) ... ok
+test_original_defaults (tests.unit.test_config.ConfigurationTests.test_original_defaults) ... ok
+test_overrides_and_original_clamps (tests.unit.test_config.ConfigurationTests.test_overrides_and_original_clamps) ... ok
+test_paths_do_not_depend_on_working_directory (tests.unit.test_config.ConfigurationTests.test_paths_do_not_depend_on_working_directory) ... ok
+test_exact_cross_source_and_empty_text_identity (tests.unit.test_duplicate_index.DuplicateIndexTests.test_exact_cross_source_and_empty_text_identity) ... ok
+test_near_duplicates_ranges_sections_and_threshold_edges (tests.unit.test_duplicate_index.DuplicateIndexTests.test_near_duplicates_ranges_sections_and_threshold_edges) ... ok
+test_normalization_is_linear_and_cross_source_range_checks_are_skipped (tests.unit.test_duplicate_index.DuplicateIndexTests.test_normalization_is_linear_and_cross_source_range_checks_are_skipped) ... ok
+test_randomized_order_ranking_and_source_cap_equivalence (tests.unit.test_duplicate_index.DuplicateIndexTests.test_randomized_order_ranking_and_source_cap_equivalence) ... ok
+test_rejected_duplicates_do_not_suppress_later_chunks (tests.unit.test_duplicate_index.DuplicateIndexTests.test_rejected_duplicates_do_not_suppress_later_chunks) ... ok
+test_baseline_empty_noncode_and_existing_support_do_not_expand (tests.unit.test_evidence_expansion.EvidenceExpansionTests.test_baseline_empty_noncode_and_existing_support_do_not_expand) ... ok
+test_general_structural_support_preserves_ids_scores_citations_and_k (tests.unit.test_evidence_expansion.EvidenceExpansionTests.test_general_structural_support_preserves_ids_scores_citations_and_k) ... ok
+test_heading_boundary_and_unavailable_candidates_are_respected (tests.unit.test_evidence_expansion.EvidenceExpansionTests.test_heading_boundary_and_unavailable_candidates_are_respected) ... ok
+test_long_tail_code_cannot_expand_comprehensive_evidence (tests.unit.test_evidence_expansion.EvidenceExpansionTests.test_long_tail_code_cannot_expand_comprehensive_evidence) ... ok
+test_missing_ambiguous_or_noninteger_indices_are_rejected (tests.unit.test_evidence_expansion.EvidenceExpansionTests.test_missing_ambiguous_or_noninteger_indices_are_rejected) ... ok
+test_neighbor_metadata_is_cached_and_invalidated_on_refresh_and_close (tests.unit.test_evidence_expansion.EvidenceExpansionTests.test_neighbor_metadata_is_cached_and_invalidated_on_refresh_and_close) ... ok
+test_source_cap_and_configuration_validation (tests.unit.test_evidence_expansion.EvidenceExpansionTests.test_source_cap_and_configuration_validation) ... ok
+test_abstains_without_valid_source_id (tests.unit.test_generator.GeneratorTests.test_abstains_without_valid_source_id) ... ok
+test_accepts_answer_with_valid_source_id (tests.unit.test_generator.GeneratorTests.test_accepts_answer_with_valid_source_id) ... ok
+test_answer_cleanup_preserves_asterisks_in_technical_text (tests.unit.test_generator.GeneratorTests.test_answer_cleanup_preserves_asterisks_in_technical_text) ... ok
+test_additions_removals_and_configuration_are_reported (tests.unit.test_index_comparison.IndexComparisonTests.test_additions_removals_and_configuration_are_reported) ... ok
+test_identical_exports_have_no_differences (tests.unit.test_index_comparison.IndexComparisonTests.test_identical_exports_have_no_differences) ... ok
+test_same_id_and_metadata_do_not_hide_changed_content (tests.unit.test_index_comparison.IndexComparisonTests.test_same_id_and_metadata_do_not_hide_changed_content) ... ok
+test_vector_drift_is_separate_from_boundary_changes (tests.unit.test_index_comparison.IndexComparisonTests.test_vector_drift_is_separate_from_boundary_changes) ... ok
+test_core_retrieval_runs_entirely_with_injected_ports (tests.unit.test_infrastructure_adapters.InfrastructureAdapterTests.test_core_retrieval_runs_entirely_with_injected_ports) ... ok
+test_embedding_adapter_is_lazy_and_preserves_encode_options (tests.unit.test_infrastructure_adapters.InfrastructureAdapterTests.test_embedding_adapter_is_lazy_and_preserves_encode_options) ... ok
+test_reranker_adapter_is_lazy_and_preserves_prediction_options (tests.unit.test_infrastructure_adapters.InfrastructureAdapterTests.test_reranker_adapter_is_lazy_and_preserves_prediction_options) ... ok
+test_small_does_not_trigger_comprehensive_reordering (tests.unit.test_prompt_builder.PromptBuilderTests.test_small_does_not_trigger_comprehensive_reordering) ... ok
+test_close_invalidates_state_even_on_failure_and_retries_owned_reader (tests.unit.test_retrieval_reliability.RetrievalReliabilityTests.test_close_invalidates_state_even_on_failure_and_retries_owned_reader) ... ok
+test_embedding_failure_is_reported_without_query_or_cache_pollution (tests.unit.test_retrieval_reliability.RetrievalReliabilityTests.test_embedding_failure_is_reported_without_query_or_cache_pollution) ... ok
+test_failed_open_cleanup_preserves_original_error_and_can_retry (tests.unit.test_retrieval_reliability.RetrievalReliabilityTests.test_failed_open_cleanup_preserves_original_error_and_can_retry) ... ok
+test_failed_open_closes_replacement_and_retains_live_reader_and_cache (tests.unit.test_retrieval_reliability.RetrievalReliabilityTests.test_failed_open_closes_replacement_and_retains_live_reader_and_cache) ... ok
+test_invalid_requests_fail_before_model_calls_and_empty_collection_is_safe (tests.unit.test_retrieval_reliability.RetrievalReliabilityTests.test_invalid_requests_fail_before_model_calls_and_empty_collection_is_safe) ... ok
+test_malformed_reranker_scores_fall_back_without_partial_metadata (tests.unit.test_retrieval_reliability.RetrievalReliabilityTests.test_malformed_reranker_scores_fall_back_without_partial_metadata) ... ok
+test_optional_neighbor_read_failure_preserves_primary_evidence (tests.unit.test_retrieval_reliability.RetrievalReliabilityTests.test_optional_neighbor_read_failure_preserves_primary_evidence) ... ok
+test_publish_refresh_and_rollback_isolate_generation_statistics (tests.unit.test_retrieval_reliability.RetrievalReliabilityTests.test_publish_refresh_and_rollback_isolate_generation_statistics) ... ok
+test_refresh_waits_for_inflight_retrieval (tests.unit.test_retrieval_reliability.RetrievalReliabilityTests.test_refresh_waits_for_inflight_retrieval) ... ok
+test_replaced_reader_cleanup_failure_retains_both_resource_owners (tests.unit.test_retrieval_reliability.RetrievalReliabilityTests.test_replaced_reader_cleanup_failure_retains_both_resource_owners) ... ok
+test_service_attempts_all_cleanup_and_disables_requests_after_failure (tests.unit.test_retrieval_reliability.RetrievalReliabilityTests.test_service_attempts_all_cleanup_and_disables_requests_after_failure) ... ok
+test_comprehensive_queries_use_the_lower_cutoff (tests.unit.test_retriever_filters.RetrieverFilterTests.test_comprehensive_queries_use_the_lower_cutoff) ... ok
+test_exact_duplicate_is_removed (tests.unit.test_retriever_filters.RetrieverFilterTests.test_exact_duplicate_is_removed) ... ok
+test_low_confidence_chunks_are_rejected (tests.unit.test_retriever_filters.RetrieverFilterTests.test_low_confidence_chunks_are_rejected) ... ok
+test_per_source_cap_is_applied (tests.unit.test_retriever_filters.RetrieverFilterTests.test_per_source_cap_is_applied) ... ok
+test_rerank_pool_applies_source_cap_before_candidate_limit (tests.unit.test_retriever_filters.RetrieverFilterTests.test_rerank_pool_applies_source_cap_before_candidate_limit) ... ok
+test_exhaustive_fallback_for_comprehensive_large_k_or_zero_limit (tests.unit.test_semantic_candidates.SemanticCandidateTests.test_exhaustive_fallback_for_comprehensive_large_k_or_zero_limit) ... ok
+test_keyword_path_does_not_use_candidate_limit (tests.unit.test_semantic_candidates.SemanticCandidateTests.test_keyword_path_does_not_use_candidate_limit) ... ok
+test_rerank_pool_small_and_empty_collections (tests.unit.test_semantic_candidates.SemanticCandidateTests.test_rerank_pool_small_and_empty_collections) ... ok
+test_safe_default_and_invalid_configuration (tests.unit.test_semantic_candidates.SemanticCandidateTests.test_safe_default_and_invalid_configuration) ... ok
+test_semantic_and_hybrid_budget_preserves_source_filter (tests.unit.test_semantic_candidates.SemanticCandidateTests.test_semantic_and_hybrid_budget_preserves_source_filter) ... ok
+test_durable_success_conflicts_and_principal_scope (tests.unit.test_upload_operations.UploadOperationTests.test_durable_success_conflicts_and_principal_scope) ... ok
+test_failed_or_interrupted_operation_is_never_repeated (tests.unit.test_upload_operations.UploadOperationTests.test_failed_or_interrupted_operation_is_never_repeated) ... ok
+
+----------------------------------------------------------------------
+Ran 134 tests in 32.343s
+
+OK

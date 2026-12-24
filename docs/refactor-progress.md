@@ -1,6 +1,6 @@
 # Refactor progress
 
-## Phase 4 in progress
+## Phase 4 — stopped at acceptance
 
 4.0 verified the clean `cdbddcc` starting point, all 118 tests, exact default
 148-output parity, 73/74 evaluation, opt-in 74/74 and retained data integrity.
@@ -12,9 +12,15 @@ and .NET clients, invoice-assistant examples and durable ingestion idempotency.
 4.4 applies secure defaults, shared permissions, bounded requests and safe errors.
 4.5 adds JSON tracing, bounded metrics and actual local-model readiness.
 4.6 adds Docker/Compose deployment assets; Compose parses successfully, but Linux
-engine deployment is blocked because WSL is absent. Final 4.7 verification is in
-progress. Conditional removal of tests remains blocked until all acceptance gates
-pass. No new dependencies, remote pushes or Phase 5 work.
+engine deployment is blocked because WSL is absent. Final 4.7 software/quality/
+integration/integrity checks pass: 134/134 tests, exact default 148-output parity,
+73/74 default and 74/74 opt-in expansion, actual Python/.NET HTTP integration.
+The matched sequential Phase 3/Phase 4 comparison shows an unresolved 11.39%
+warm-mean increase (77.935 → 86.808 ms). Implementation stopped under the owner's
+regression rule. Production recommendation is NO-GO. Tests and CI remain because
+all acceptance gates did not pass; no cleanup/post-cleanup verification occurred.
+No new dependencies, remote pushes or Phase 5 work. See
+[final Phase 4 report](phase4-final-verification.md) and its committed evidence.
 
 ## Completed foundation and investigation
 

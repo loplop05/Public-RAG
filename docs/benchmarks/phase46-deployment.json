@@ -11,5 +11,6 @@
   "container_startup_health_nonroot_storage_shutdown": "not verified",
   "linux_dependency_compatibility": "not verified",
   "os_features_installed": false,
+  "docker_desktop_restored_to_stopped": true,
   "production_secrets_printed": false
 }

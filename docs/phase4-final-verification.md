@@ -93,5 +93,240 @@ changes. Docker Desktop startup was attempted; Linux engine remains unavailable
 and `wsl --status` confirms WSL is not installed. No clean image/build/runtime
 success is claimed. [Deployment evidence](benchmarks/phase46-deployment.json).
 
-Phase 4.0–4.5 passed; 4.6 deployment verification is blocked. Final acceptance is pending. Tests must
-remain until all acceptance gates pass and passing evidence is committed.
+Phase 4.0–4.5 passed; 4.6 deployment verification and 4.7 performance acceptance
+are blocked. Implementation stopped under the owner's regression stop rule.
+Tests remain; the conditional cleanup was not performed.
+
+## 1. Executive result
+
+**NO-GO for production.** The standalone service and integration/deployment assets
+are implemented. Software, quality, real independent HTTP integration and retained
+data checks pass. Two gates remain unresolved: clean Docker deployment is
+unavailable on this host, and the matched retrieval timing comparison shows an
+11.39% warm-mean increase. No Phase 5, paid provider calls or remote pushes.
+
+## 2. Increment results
+
+| Increment | Result | Local commit |
+| --- | --- | --- |
+| 4.0 | Verified starting branch, clean tree, original 118 tests, parity, quality and integrity | `753a061` |
+| 4.1 | One service owner, graceful resource closure, synchronized retrieve workflow | `7b1a185` |
+| 4.2 | V1 routes/contracts, public IDs/metadata, OpenAPI, service-owned uploads | `785559a` |
+| 4.3 | Python/.NET examples and durable keyed ingestion | `b08bda1` |
+| 4.4 | Fail-closed auth, explicit scopes, shared legacy controls, limits/deadlines | `a88b6c7` |
+| 4.5 | Structured tracing, bounded metrics, model readiness | `9d895d5` |
+| 4.6 | Deployment assets complete; clean deployment blocked by absent WSL/engine | `5a7fade` |
+| 4.7 | Software/quality/integration/integrity pass; performance unresolved; cleanup withheld | Final evidence commit containing this report |
+| Integration correction | Buffered .NET Content-Length and authenticated workbench downloads | `77e5f29` |
+
+## 3. Actual folder structure
+
+The current runtime/support tree is in [architecture](architecture.md#current-application-layout-phase-4).
+`api/` contains server, v1, schemas, errors, settings, security, execution,
+observability, OpenAPI and healthcheck modules. Added `clients/python/`,
+`examples/invoice_inventory.py`, `examples/dotnet/`, document/idempotency services,
+`scripts/benchmark_api.py` and `scripts/report_phase4.py`. Existing `rag/core/`,
+`rag/infrastructure/`, independent `rag/evaluation_layer/`, compatibility facades,
+CLI files, `web/`, original data/indexes, benchmark scripts and `tests/` remain.
+Dockerfile, compose.yaml and dockerignore live at the root.
+
+## 4. API endpoints and contracts
+
+| Method | Route | Contract / permissions |
+| --- | --- | --- |
+| POST | `/api/v1/retrieve` | question, optional top_k/mode/source → evidence + retrieval metadata; retrieve |
+| POST | `/api/v1/ask` | same query → answer, citations, evidence, metadata; retrieve + generate |
+| POST | `/api/v1/ingest` | base64 document batch + Idempotency-Key → files/status/generation; ingest |
+| GET | `/api/v1/documents` | stable document IDs, relative source names, type/count metadata; retrieve |
+| GET | `/api/v1/metrics` | bounded operational aggregates; admin |
+| GET | `/api/v1/openapi.json` | OpenAPI 3.1 contract; valid credential |
+| GET | `/health/live` | public process liveness |
+| GET | `/health/ready` | public local dependency/reader readiness; no provider probe |
+
+V1 envelopes have api_version and generated request_id; errors use stable public
+codes/messages and HTTP statuses. X-Request-ID correlates logs and replies.
+Content-Length and UTF-8 application/json are required for v1 request bodies;
+chunked transfer is rejected. Default limits: 4,000 query characters, top_k 1–1,000,
+25 MiB request body, 20 files, 120 API requests/minute/client, 32 connections,
+four operations, 30-second response deadline. Source filters and three existing
+retrieval modes remain supported. See [full reference](api-reference.md).
+Legacy successful response shapes/entry points remain; errors/worker logs are
+intentionally sanitized. The workbench supplies keys for requests and downloads.
+
+## 5. Security and authorization
+
+Environment-provisioned scoped API keys, secure fixed-length digest comparison,
+explicit retrieve/generate/ingest/admin permissions, authentication by default,
+loopback-only explicit development bypass, exact CORS origins, bounded request
+state, finite provider/subprocess timeouts, safe errors and strict upload/path
+validation. Legacy APIs cannot bypass the checks. The durable journal suppresses
+duplicate ingestion after retries and uncertain failures; it requires operator
+reconciliation for interrupted operations. This is a **shared knowledge base**,
+without tenant/document ACL isolation. [Security model](security-model.md).
+
+## 6. External integration results
+
+Separate Python and .NET client processes consumed the actual local-model-backed
+service over loopback HTTP on disposable storage. Python retrieved real evidence,
+used grounded-answer transport, ingested a policy and replayed its key without
+another publication. .NET retrieved evidence, exercised answer transport and
+ingested a second document. Its initial chunked-body interoperability failure was
+fixed by buffering JSON; rebuild and complete rerun passed. Target is net8.0,
+SDK 10.0.401; Major runtime roll-forward was enabled in this host verification.
+
+Generation used an explicitly injected local stub throughout: no paid calls or
+live provider quality/availability claim. The canonical copy migrated offline,
+grew from 12 to 14 documents, handled 12 concurrent reads plus refresh, quarantined
+an injected worker failure without pointer change, rolled back and closed resources.
+Only disposable copies were changed. The actual Invoice-to-Inventory Assistant
+repository was untouched. [Integration evidence](benchmarks/phase47-integration.json).
+
+## 7. Performance — unresolved acceptance
+
+All measurements use the existing Phase 3 workload/configuration: 148 canonical
+calls plus six mode/source controls, one full warm-up, three repetitions, local
+CPU, offline cached models. Default candidate/expansion options stay disabled.
+No acceptance thresholds or workloads were changed.
+
+| Internal canonical retrieval | Mean ms | Median ms | P95 ms | First lazy retrieval ms |
+| --- | ---: | ---: | ---: | ---: |
+| Historical Phase 3 pooled | 70.352 | 53.867 | 170.651 | 5,272.446 |
+| Phase 4 preflight pooled | 73.322 | 56.881 | 179.556 | 5,436.691 |
+| Initial final pair pooled | 77.003 | 57.789 | 182.961 | 7,160.087 |
+| Matched untouched `cdbddcc` control | 77.935 | 60.104 | 189.515 | 7,702.387 |
+| Matched Phase 4 | 86.808 | 67.365 | 206.809 | 6,827.546 |
+
+Investigation used a clean detached Phase 3 checkout with the same interpreter,
+packages, canonical generation, offline models and output/workload fingerprints.
+Runs were sequential **baseline → Phase 4 → Phase 4 → baseline** with no concurrent
+model/test workloads. Warm means per run: **84.286 → 86.035 → 87.580 → 71.583 ms**.
+The pooled Phase 4 warm mean is **11.39% higher**, median **12.08% higher** and P95
+**9.13% higher**. This is unresolved. Large timing drift and exact normal-path AST
+equivalence do not prove the cause or justify accepting it as noise. No further
+implementation or repeated timing attempts were made after this result; the
+owner's stop rule applies. Historical absolute timings did not reproduce.
+
+The separate same-service direct/HTTP measurement reports **78.645 / 79.246 ms**
+means, **64.450 / 64.971 ms** medians, **186.175 / 180.902 ms** P95. HTTP includes
+authentication, serialization, transport and client JSON decoding. Startup with
+local model preparation took **8,973.362 ms**; the first HTTP call after the direct
+warm workload took **59.665 ms**, not a cold-model request. Four concurrent clients
+completed 24 authoritative-prefix requests at **18.27 requests/s**, zero errors,
+median **180.404 ms**, P95 **489.929 ms**. That prefix is a different throughput
+workload from the full canonical pair; no scaling claim is made.
+
+[All comparisons](benchmarks/phase47-comparison.json),
+[HTTP raw measurements](benchmarks/phase47-http.json),
+[before 1](benchmarks/phase47-control-before1.json),
+[after 1](benchmarks/phase47-control-after1.json),
+[after 2](benchmarks/phase47-control-after2.json),
+[before 2](benchmarks/phase47-control-before2.json).
+Initial final runs are retained rather than replaced or hidden.
+
+## 8. Retrieval quality and parity
+
+Default complete report **73/74**, **148/148 ordered outputs exactly equal**, all
+existing mode/source controls exact. Fresh opt-in expansion **74/74**, two
+intentional changed calls, no regressed cases. HTTP evidence equals the same
+expected outputs after deliberate public serialization. Structural verification
+finds identical retrieval AST after stripping only explicit model-preparation and
+static fallback/event instrumentation. Prompt builder, loader, chunker, evaluation
+dataset, metric definitions and both dependency files are unchanged from `cdbddcc`.
+[Expansion](benchmarks/phase47-evidence.json),
+[structural evidence](benchmarks/phase47-structural.json).
+
+## 9. Automated tests and cleanup status
+
+Final stable suite: **134/134**, **32.343 seconds**, explicit exit code zero. All
+original **118 cases** remain; two original assertions now require sanitized
+legacy errors, as documented above. Covered authorization, validation, limits,
+timeouts/capacity, safe failures, lifecycle/refresh, upload quarantine, journal
+replay/conflicts, metrics privacy/cardinality and original CLI/API behavior.
+[Software evidence](benchmarks/phase47-software.json),
+[full test log](benchmarks/phase47-tests.log).
+
+Verified software checkpoint containing the passing tests: **`77e5f29`**. This is
+not approval to delete tests: deployment/performance gates did not pass. `tests/`,
+`scripts/run_tests.py` and the Windows test CI workflow remain. No tests were
+relocated; the temporary baseline checkout was removed after measurement.
+**No cleanup commit and no post-cleanup verification occurred.** Post-implementation
+checks include real startup/readiness, independent HTTP clients, CLI compatibility,
+frontend JavaScript syntax, .NET compilation and dependency compatibility.
+
+No automated regression coverage has been removed. After any future approved
+cleanup, deleting the suite would lose software regression protection; evaluation
+and benchmarks cover retrieval quality/performance, not HTTP/security correctness.
+Historical recovery: `git restore --source 77e5f29 -- tests scripts/run_tests.py .github/workflows/tests.yml`.
+Keep `rag/evaluation_layer/`, production validation/integrity checks and benchmarks.
+
+## 10. Data and index integrity
+
+**53 canonical files**, **21 original local files**, **12 original source documents**,
+inventories, seals and active pointer unchanged. Original active generation remains
+`f0ef3fe89350476dbdccde1981269f8a`; **97 chunks / 12 documents**. Real migrations,
+uploads, injected failures and rollback touched isolated copies only.
+[Integrity evidence](benchmarks/phase47-integrity.json).
+
+## 11. Docker evidence
+
+Compose configuration validation passed. Docker client is 29.8.0. Starting Docker
+Desktop did not produce an operational Linux engine; WSL is absent. The engine
+version request failed, and Desktop was stopped afterward. No OS features were
+installed. Clean image build, Linux lock compatibility, non-root runtime, mounted
+storage, container health and SIGTERM shutdown are **unverified**. Source-level
+deployment assets are not runtime evidence. [Evidence](benchmarks/phase46-deployment.json),
+[deployment procedure](deployment-guide.md).
+
+## 12. Dependencies
+
+**None added, removed or upgraded.** Standard-library HTTP/client/concurrency,
+JSON, logging and journal files suffice. Existing pypdf validates uploaded PDFs;
+existing OpenAI and model/vector adapters remain. Both requirements files match
+Phase 3 exactly; `pip check` reports no broken requirements. No test-only external
+dependency was removed because cleanup was withheld.
+
+## 13. Local history
+
+The increment table records all implementation commits through `77e5f29`; this
+report and raw acceptance artifacts are in the following local evidence commit.
+No remote push. Two unrelated tracked deletions appeared during the task:
+`plans/001-ui-craft-pass.md` and `plans/README.md`. They were neither made nor
+staged by this implementation and remain outside its commits.
+
+## 14. Remaining risks and limitations
+
+- Unresolved matched performance increase; investigate on a controlled host before acceptance.
+- Clean Docker/Linux deployment remains blocked and unverified.
+- Live provider interoperability/availability and generated-answer quality were not paid-tested.
+- Shared KB, one process/replica, serialized retrieval/refresh; no tenant isolation.
+- Timed-out native/model work may finish later and retain capacity; a hung native call can delay shutdown.
+- Standard-library HTTP requires a private backend and production reverse proxy with absolute header/body deadlines.
+- Trusted publishers only: PDF validation is not a malware scanner or parser sandbox.
+- Existing snapshot disk overhead, Chroma shutdown internals and unpinned model revision provenance remain.
+- Journal maintenance/reconciliation is administrative; no silent replay-record expiry.
+- Hosted CI was not executed; local Windows suite passed. Tests/CI remain pending conditional cleanup.
+
+## 15. Artifact/reproduction index
+
+Use the linked JSON/raw logs above, the original Phase 3 benchmark scripts and
+the new `scripts/benchmark_api.py` / `scripts/report_phase4.py`. For internal runs,
+use the sanitized `.env.example` environment and offline model flags documented
+in Phase 3, an explicit preserved storage path and a NEW output filename. HTTP
+benchmarking sets its rate limit to 100,000/minute to measure the unchanged full
+workload, while retaining four operation slots and zero client retries; this is
+recorded in the artifact and does not change deployment defaults.
+
+```powershell
+rtk proxy ./.venv/Scripts/python.exe scripts/run_tests.py
+rtk proxy ./.venv/Scripts/python.exe scripts/benchmark_retrieval.py --storage .foundation/phase15-v2/storage --output docs/benchmarks/NEW-internal.json --warmups 1 --repetitions 3 --parity-capture .foundation/architecture-results.json
+rtk proxy ./.venv/Scripts/python.exe scripts/benchmark_api.py --storage .foundation/phase15-v2/storage --output docs/benchmarks/NEW-http.json --parity-capture .foundation/architecture-results.json
+rtk proxy ./.venv/Scripts/python.exe scripts/report_phase4.py --output docs/benchmarks/NEW-comparison.json
+rtk proxy docker compose --env-file .env.example config --quiet
+```
+
+## 16. Production recommendation
+
+**NO-GO.** Resolve the observed performance discrepancy and verify a clean
+container deployment before Phase 4 acceptance. Only after those gates pass and
+the evidence is committed may the requested test removal and post-cleanup checks
+proceed. Phase 5 was not started.
